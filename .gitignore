@@ -12,3 +12,4 @@ website/
 docs
 mochi
 mochi-lobby-demo/
+*.vsix
