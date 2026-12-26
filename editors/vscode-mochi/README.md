@@ -1,0 +1,59 @@
+# Mochi UI for VS Code
+
+![Mochi UI for VS Code banner](banner.png)
+
+Language support for Mochi `.luml` markup and `.luss` stylesheets.
+
+## Features
+
+- Syntax highlighting and language configuration
+- Tag, attribute, style-property, and value completions
+- Context-aware hover documentation and reference links
+- Basic `.luml` and `.luss` document formatting
+- `mochi check` diagnostics when a supported file opens or saves
+
+## Requirements
+
+- Visual Studio Code 1.90 or newer
+- The Mochi CLI available on `PATH`
+- Node.js 24 or newer for the CLI
+
+Install the CLI separately:
+
+```sh
+npm install --global mochi-roblox-ui
+```
+
+Open a folder containing `mochi.project.json` or `luml.toml`, then open a
+`.luml` or `.luss` file. Configure `mochi.command` if the executable is not
+available as `mochi` on `PATH`.
+
+## Settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `mochi.checkOnSave` | `true` | Run `mochi check` when a `.luml` or `.luss` file opens or saves |
+| `mochi.command` | `mochi` | CLI executable used for diagnostics |
+
+## Package locally
+
+From this directory:
+
+```sh
+npm install
+npm run package
+```
+
+This creates `mochi-language-0.1.0.vsix`. Install it in VS Code with:
+
+```sh
+code --install-extension mochi-language-0.1.0.vsix
+```
+
+The Marketplace publisher ID is `mochi`. Publishing requires access to that
+publisher account and is intentionally separate from packaging.
+
+## License
+
+The extension is licensed under the MIT License; the license text is included
+in the `LICENSE` file.

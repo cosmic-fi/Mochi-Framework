@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.log
+.superpowers/sdd/
+docs/
+AGENTS.md
+LUML+*.md
+tests/
+examples/
+design-previews/
+website/
+docs
+mochi
+mochi-lobby-demo/

@@ -1,0 +1,65 @@
+{
+  "name": "mochi-language",
+  "displayName": "Mochi UI",
+  "description": "Language tooling for Mochi .luml and .luss files.",
+  "version": "0.1.0",
+  "publisher": "Cosmic-fi",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages", "Linters", "Formatters"],
+  "scripts": {
+    "package": "vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.27"
+  },
+  "activationEvents": ["onLanguage:luml", "onLanguage:luss"],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "luml",
+        "aliases": ["LUML", "Mochi LUML"],
+        "extensions": [".luml"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "luss",
+        "aliases": ["LUSS", "Mochi LUSS"],
+        "extensions": [".luss"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "luml",
+        "scopeName": "text.html.luml",
+        "path": "./syntaxes/luml.tmLanguage.json"
+      },
+      {
+        "language": "luss",
+        "scopeName": "source.css.luss",
+        "path": "./syntaxes/luss.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Mochi",
+      "properties": {
+        "mochi.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run mochi check and publish diagnostics when a Mochi source file changes."
+        },
+        "mochi.command": {
+          "type": "string",
+          "default": "mochi",
+          "description": "Mochi CLI command used for diagnostics."
+        }
+      }
+    }
+  }
+}

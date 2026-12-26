@@ -1,0 +1,46 @@
+{
+  "name": "mochi-roblox-ui",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CLI and TypeScript library for Roblox projects and .luml/.luss UI",
+  "bin": {
+    "mochi": "dist/cli/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "runtime/",
+    "plugin/src/",
+    "plugin/README.md",
+    "README.md",
+    "icon.png"
+  ],
+  "keywords": [
+    "roblox",
+    "luau",
+    "ui",
+    "luml",
+    "luss",
+    "studio",
+    "cli"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs && tsc --project tsconfig.types.json && node ./scripts/rewrite-declaration-imports.mjs",
+    "prepack": "npm run build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts tests/parser/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

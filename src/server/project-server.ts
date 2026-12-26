@@ -1,0 +1,163 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
+
+import { resolveMochiProject, resolveMochiProjectPreview, type ProjectSnapshot } from "../project-resolver.ts";
+import type { ProjectDiagnostic } from "../project-manifest.ts";
+import type { PreviewUi } from "../preview/model.ts";
+
+export interface ProjectSyncServerOptions {
+	projectRoot: string;
+}
+
+interface ProjectSyncDiagnostic {
+	file: string;
+	line: number;
+	column: number;
+	message: string;
+	suggestedFix: string;
+}
+
+interface ProjectSyncResponse {
+	protocol: 2;
+	revision: number;
+	changed: boolean;
+	projectId: string | null;
+	projectName: string | null;
+	nodes: ProjectSnapshot["nodes"];
+	diagnostics: ProjectSyncDiagnostic[];
+}
+
+interface ProjectPreviewResponse {
+	previewProtocol: 2;
+	revision: number;
+	changed: boolean;
+	serverSessionId?: string;
+	projectId: string | null;
+	projectName: string | null;
+	uis: PreviewUi[];
+	diagnostics: ProjectSyncDiagnostic[];
+}
+
+export function createProjectSyncServer(options: ProjectSyncServerOptions): Server {
+	let revision = 0;
+	let lastGoodSnapshot: ProjectSnapshot | undefined;
+	let lastGoodSignature: string | undefined;
+	let previewRevision = 0;
+	const serverSessionId = randomUUID();
+	let lastGoodPreview: { projectId: string; projectName: string; uis: PreviewUi[] } | undefined;
+	let lastGoodPreviewSignature: string | undefined;
+	let responseQueue = Promise.resolve();
+
+	return createServer((request, response) => {
+		responseQueue = responseQueue.then(
+			() => respond(request, response),
+		).catch((error: unknown) => {
+			console.error(`Mochi project sync server error: ${error instanceof Error ? error.message : String(error)}`);
+			sendJson(response, 500, { error: "Unable to resolve the current Mochi project." });
+		});
+	});
+
+	async function respond(request: IncomingMessage, response: ServerResponse): Promise<void> {
+		if (Object.prototype.hasOwnProperty.call(request.headers, "origin")) {
+			sendJson(response, 403, { error: "Origin headers are not accepted." });
+			return;
+		}
+		if (request.method !== "GET") {
+			sendJson(response, 405, { error: "Only GET is supported." });
+			return;
+		}
+
+		let url: URL;
+		try {
+			url = new URL(request.url ?? "/", "http://127.0.0.1");
+		} catch {
+			sendJson(response, 400, { error: "Malformed request URL." });
+			return;
+		}
+		if (url.pathname !== "/v2/sync" && url.pathname !== "/v2/preview") {
+			sendJson(response, 404, { error: "Not found." });
+			return;
+		}
+		const revisionValue = url.searchParams.get("revision");
+		if (!revisionValue || !/^(0|[1-9]\d*)$/.test(revisionValue)
+			|| !Number.isSafeInteger(Number(revisionValue))) {
+			sendJson(response, 400, { error: "revision must be a non-negative safe integer." });
+			return;
+		}
+
+		if (url.pathname === "/v2/preview") {
+			const resolution = await resolveMochiProjectPreview(options.projectRoot);
+			if (resolution.snapshot) {
+				const preview = {
+					projectId: resolution.snapshot.projectId,
+					projectName: resolution.snapshot.projectName,
+					uis: resolution.uis,
+				};
+				const signature = JSON.stringify(preview);
+				if (signature !== lastGoodPreviewSignature) {
+					previewRevision += 1;
+					lastGoodPreviewSignature = signature;
+					lastGoodPreview = preview;
+				}
+			}
+
+			const changed = Number(revisionValue) !== previewRevision
+				|| (url.searchParams.has("serverSessionId")
+					&& url.searchParams.get("serverSessionId") !== serverSessionId);
+			const previewPayload: ProjectPreviewResponse = {
+				previewProtocol: 2,
+				revision: previewRevision,
+				changed,
+				projectId: lastGoodPreview?.projectId ?? null,
+				projectName: lastGoodPreview?.projectName ?? null,
+				uis: changed ? lastGoodPreview?.uis ?? [] : [],
+				diagnostics: resolution.diagnostics.map(toSyncDiagnostic),
+			};
+			if (url.searchParams.has("serverSessionId")) {
+				previewPayload.serverSessionId = serverSessionId;
+			}
+			sendJson(response, 200, previewPayload);
+			return;
+		}
+
+		const resolution = await resolveMochiProject(options.projectRoot);
+		const diagnostics = resolution.diagnostics.map(toSyncDiagnostic);
+		if (resolution.snapshot) {
+			const signature = JSON.stringify(resolution.snapshot);
+			if (signature !== lastGoodSignature) {
+				revision += 1;
+				lastGoodSignature = signature;
+				lastGoodSnapshot = resolution.snapshot;
+			}
+		}
+
+		const changed = Number(revisionValue) !== revision;
+		const payload: ProjectSyncResponse = {
+			protocol: 2,
+			revision,
+			changed,
+			projectId: lastGoodSnapshot?.projectId ?? null,
+			projectName: lastGoodSnapshot?.projectName ?? null,
+			nodes: changed ? lastGoodSnapshot?.nodes ?? [] : [],
+			diagnostics,
+		};
+		sendJson(response, 200, payload);
+	}
+}
+
+function toSyncDiagnostic(diagnostic: ProjectDiagnostic): ProjectSyncDiagnostic {
+	return {
+		file: diagnostic.file,
+		line: diagnostic.position.line,
+		column: diagnostic.position.column,
+		message: diagnostic.message,
+		suggestedFix: diagnostic.suggestedFix,
+	};
+}
+
+function sendJson(response: ServerResponse, status: number, body: object): void {
+	response.statusCode = status;
+	response.setHeader("Content-Type", "application/json; charset=utf-8");
+	response.setHeader("Cache-Control", "no-store");
+	response.end(JSON.stringify(body));
+}
