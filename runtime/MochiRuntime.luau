@@ -25,13 +25,35 @@ function Runtime.bindResponsive(screen, bindings)
 	local disposed = false
 	local refresh
 
+	-- Lay out in a virtual design resolution, then scale the whole UI to fit.
+	local DESIGN = Vector2.new(960, 500)
+	local factor = 1
+	local root, uiScale
+	if screen:IsA("ScreenGui") then
+		root = Instance.new("Frame")
+		root.Name = "__MochiScaleRoot"
+		root.BackgroundTransparency = 1
+		root.BorderSizePixel = 0
+		uiScale = Instance.new("UIScale")
+		uiScale.Parent = root
+		for _, child in screen:GetChildren() do
+			if child:IsA("GuiObject") then
+				child.Parent = root
+			end
+		end
+		root.Parent = screen
+		table.insert(connections, screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			refresh()
+		end))
+	end
+
 	local function parentSize(parent)
 		if parent:IsA("ScreenGui") then
-			return camera and camera.ViewportSize or Vector2.new(0, 0)
+			return screen.AbsoluteSize / factor
 		elseif parent:IsA("SurfaceGui") then
 			return parent.CanvasSize
 		elseif parent:IsA("GuiBase2d") then
-			return parent.AbsoluteSize
+			return parent.AbsoluteSize / factor
 		end
 		return camera and camera.ViewportSize or Vector2.new(0, 0)
 	end
@@ -63,6 +85,12 @@ function Runtime.bindResponsive(screen, bindings)
 	refresh = function()
 		if disposed or not screen.Parent then
 			return
+		end
+		local full = screen:IsA("ScreenGui") and screen.AbsoluteSize
+		if full and full.X > 0 and full.Y > 0 then
+			factor = math.min(full.X / DESIGN.X, full.Y / DESIGN.Y, 2.5)
+			uiScale.Scale = factor
+			root.Size = UDim2.fromScale(1 / factor, 1 / factor)
 		end
 		for _, binding in ipairs(bindings) do
 			watchParent(binding.parent)

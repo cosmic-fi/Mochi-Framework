@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+
+test("package metadata exposes the public CLI and typed library entrypoints", async () => {
+	const packagePath = path.resolve("package.json");
+	const packageJson = JSON.parse(await readFile(packagePath, "utf8")) as {
+		name: string;
+		private?: boolean;
+		bin: Record<string, string>;
+		types: string;
+		exports: Record<string, { types: string; import: string }>;
+		files: string[];
+	};
+
+	assert.equal(packageJson.private, undefined);
+	assert.equal(packageJson.name, "mochi-roblox-ui");
+	assert.deepEqual(packageJson.bin, {
+		mochi: "dist/cli/index.js",
+	});
+	assert.equal(packageJson.types, "./dist/index.d.ts");
+	assert.deepEqual(packageJson.exports["."], {
+		types: "./dist/index.d.ts",
+		import: "./dist/index.js",
+	});
+	assert.ok(packageJson.files.includes("icon.png"));
+
+	const declarations = await readFile(path.resolve("dist", "index.d.ts"), "utf8");
+	assert.doesNotMatch(declarations, /\.ts["']/);
+});

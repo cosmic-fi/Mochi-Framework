@@ -5,7 +5,6 @@ dist/
 docs/
 AGENTS.md
 LUML+*.md
-tests/
 examples/
 design-previews/
 website/
@@ -13,3 +12,4 @@ docs
 mochi
 mochi-lobby-demo/
 *.vsix
+*.patch

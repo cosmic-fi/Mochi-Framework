@@ -275,11 +275,17 @@ export function emitLuau(ir: UiIR): string {
 		if (!name || !root) continue;
 		lines.push(`\thandle.templates[${luaString(name)}] = function(templateParent, data)`);
 		const templateRoot = templateNodes.find((info) => info.variable === variable);
+		const flow = templateRoot ? generatedParent(templateRoot, "") : "";
+		// Use the caller's container, or its flex layout frame when it has one.
+		if (flow) lines.push(`\t\ttemplateParent = templateParent or ${flow}`);
+		lines.push(`\t\tfor _, child in if templateParent then templateParent:GetChildren() else {} do`);
+		lines.push(`\t\t\tif string.sub(child.Name, 1, 12) == "__MochiFlow_" then templateParent = child break end`);
+		lines.push(`\t\tend`);
 		emitTemplateNode(
 			lines,
 			root,
 			variable,
-			templateRoot ? generatedParent(templateRoot, "templateParent") : "templateParent",
+			"templateParent",
 			parent,
 			ir.rules,
 			templateRoot ? layoutOrders.get(templateRoot) : undefined,
@@ -455,15 +461,16 @@ function emitDirectStyleHelpers(
 			: row ? "Left" : "Top";
 		if (row) {
 			lines.push(`${indent}layout_${info.variable}.HorizontalAlignment = Enum.HorizontalAlignment.${mainAlignment}`);
-			lines.push(`${indent}layout_${info.variable}.VerticalAlignment = Enum.VerticalAlignment.Top`);
 		} else {
 			lines.push(`${indent}layout_${info.variable}.VerticalAlignment = Enum.VerticalAlignment.${mainAlignment}`);
-			lines.push(`${indent}layout_${info.variable}.HorizontalAlignment = Enum.HorizontalAlignment.Left`);
 		}
 		if (justify === "space-between") {
 			const axis = row ? "HorizontalFlex" : "VerticalFlex";
 			lines.push(`${indent}layout_${info.variable}.${axis} = Enum.UIFlexAlignment.SpaceBetween`);
 		}
+		const cross = align === "center" ? "Center" : align === "end" ? (row ? "Bottom" : "Right") : (row ? "Top" : "Left");
+		const crossProperty = row ? "VerticalAlignment" : "HorizontalAlignment";
+		lines.push(`${indent}layout_${info.variable}.${crossProperty} = Enum.${crossProperty}.${cross}`);
 		const lineAlignment = align === "center" ? "Center" : align === "end" ? "End" : align === "start" ? "Start" : "Stretch";
 		lines.push(`${indent}layout_${info.variable}.ItemLineAlignment = Enum.ItemLineAlignment.${lineAlignment}`);
 		lines.push(`${indent}layout_${info.variable}.Parent = ${flow}`);
@@ -803,7 +810,7 @@ function emitResponsiveStyleBindings(
 	if (radius?.offset) {
 		const corner = `corner_${info.variable}`;
 		emitResponsiveBinding(lines, info.variable, corner, bindings, indent, [
-			`${corner}.CornerRadius = UDim.new(${number(radius.offset)} / math.min(parentSize.X, parentSize.Y), 0)`,
+			`${corner}.CornerRadius = UDim.new(0, ${number(radius.offset)})`,
 		]);
 	}
 
@@ -962,7 +969,7 @@ function emitResponsiveMarkupBindings(
 		const radius = Number.parseFloat(info.element.attributes.radius);
 		if (Number.isFinite(radius) && radius > 0) {
 			emitResponsiveBinding(lines, parent, info.variable, bindings, "\t", [
-				`${info.variable}.CornerRadius = UDim.new(${number(radius)} / math.min(parentSize.X, parentSize.Y), 0)`,
+				`${info.variable}.CornerRadius = UDim.new(0, ${number(radius)})`,
 			]);
 		}
 	}
@@ -1216,6 +1223,7 @@ function styleComponentProperties(declarations: StyleDeclaration[]): Record<stri
 						: mochicolorToLua(color),
 					Transparency: number(1 - color.a),
 					Thickness: number(Number.parseFloat(border[1])),
+					ApplyStrokeMode: "Enum.ApplyStrokeMode.Border",
 				};
 				}
 			}

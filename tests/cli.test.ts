@@ -1,0 +1,280 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+import { parseServeOptions } from "../src/cli/serve-options.ts";
+
+const cliPath = fileURLToPath(new URL("../src/cli/index.ts", import.meta.url));
+
+async function createProject(): Promise<string> {
+	const root = await mkdtemp(path.join(os.tmpdir(), "luml-cli-"));
+	const input = path.join(root, "ui");
+	await mkdir(input);
+	await writeFile(
+		path.join(input, "shop.luml"),
+		'<ui name="Shop"><link href="shop.luss" /><text id="title">Shop</text></ui>',
+		"utf8",
+	);
+	await writeFile(path.join(input, "shop.luss"), "#title { color: #ffffff; }", "utf8");
+	return root;
+}
+
+function startCli(args: string[], env: NodeJS.ProcessEnv = process.env) {
+	const child = spawn(process.execPath, ["--experimental-strip-types", cliPath, ...args], {
+		windowsHide: true,
+		env: { ...env, NO_COLOR: "1" },
+	});
+	let stdout = "";
+	let stderr = "";
+	child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
+	child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
+	const closed = new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+		child.once("error", reject);
+		child.once("close", (code) => resolve({ code, stdout, stderr }));
+	});
+	return { child, closed, getOutput: () => ({ stdout, stderr }) };
+}
+
+test("serve parses --live before or after its optional project directory", () => {
+	assert.deepEqual(parseServeOptions(["--live", "demo"]), {
+		projectDirectory: "demo",
+		live: true,
+	});
+	assert.deepEqual(parseServeOptions(["demo", "--live"]), {
+		projectDirectory: "demo",
+		live: true,
+	});
+	assert.deepEqual(parseServeOptions([]), {
+		projectDirectory: undefined,
+		live: false,
+	});
+	assert.throws(() => parseServeOptions(["--unknown"]), /Unknown serve option/);
+});
+
+test("serve --live rejects legacy projects with a preview-specific message", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-live-legacy-"));
+	try {
+		await writeFile(path.join(root, "luml.toml"), "", "utf8");
+		const { closed } = startCli(["serve", "--live", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 1);
+		assert.match(result.stderr, /--live requires a manifest-based project/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("check reports source diagnostics and exits unsuccessfully", async () => {
+	const root = await createProject();
+	try {
+		await writeFile(path.join(root, "ui", "shop.luss"), "#title {\n  margin: 8px;\n}", "utf8");
+		const { closed } = startCli(["check", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 1);
+		assert.match(result.stderr, /shop\.luss:2:3/);
+		assert.match(result.stderr, /margin.*flex item/i);
+		assert.match(result.stderr, /Suggested fix:/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("init --yes creates a Mochi starter project using default settings", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-init-"));
+	try {
+		const { closed } = startCli(["init", root, "--yes"]);
+		const result = await closed;
+
+		assert.equal(result.code, 0);
+		assert.match(result.stdout, /Initialized Mochi project/);
+		assert.match(await readFile(path.join(root, "mochi.project.json"), "utf8"), /"uiTarget": "ReplicatedStorage\/MochiUI"/);
+		assert.match(await readFile(path.join(root, "src", "UI", "index.luml"), "utf8"), /<ui name="HelloWorld">/);
+		assert.match(await readFile(path.join(root, "src", "UI", "styl.luss"), "utf8"), /#message/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("init accepts project name, UI name, and Roblox target without prompting", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-init-"));
+	try {
+		const { closed } = startCli([
+			"init", root, "--project-name", "SettingsDemo",
+			"--ui-name", "Settings", "--target", "StarterGui/Settings",
+		]);
+		const result = await closed;
+
+		assert.equal(result.code, 0);
+		assert.match(await readFile(path.join(root, "mochi.project.json"), "utf8"), /"uiTarget": "StarterGui\/Settings"/);
+		assert.match(await readFile(path.join(root, "mochi.project.json"), "utf8"), /"name": "SettingsDemo"/);
+		assert.match(await readFile(path.join(root, "src", "UI", "index.luml"), "utf8"), /<ui name="Settings">/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("init explains how to proceed when prompts are unavailable", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-init-"));
+	try {
+		const { closed } = startCli(["init", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 1);
+		assert.match(result.stderr, /Interactive init requires a terminal/);
+		assert.match(result.stderr, /mochi init --yes/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("CLI default screen shows ASCII branding, package version, quick start, and commands", async () => {
+	const { closed } = startCli([]);
+	const result = await closed;
+	const packageMetadata = JSON.parse(await readFile(path.join(path.dirname(cliPath), "..", "..", "package.json"), "utf8")) as { version: string };
+
+	assert.equal(result.code, 0);
+	assert.match(result.stdout, /  __  __/);
+	assert.match(result.stdout, new RegExp(`Mochi CLI v${packageMetadata.version}`));
+	assert.match(result.stdout, /Quick start:/);
+	assert.match(result.stdout, /mochi init/);
+	assert.match(result.stdout, /mochi serve/);
+	assert.match(result.stdout, /mochi serve \[project-directory\] \[--live\]/);
+	assert.doesNotMatch(result.stdout, /^\s*luml(?:\s|$)/m);
+});
+
+test("CLI test subprocesses stay plain-text when color is forced by the parent", async () => {
+	const { closed } = startCli([], { ...process.env, FORCE_COLOR: "1" });
+	const result = await closed;
+
+	assert.equal(result.code, 0);
+	assert.doesNotMatch(result.stdout, /\u001b\[/);
+});
+
+test("build writes Mochi sync data and generated UI module paths", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-build-cli-"));
+	try {
+		const init = startCli(["init", root, "--yes"]);
+		assert.equal((await init.closed).code, 0);
+
+		const build = startCli(["build", root]);
+		const result = await build.closed;
+
+		assert.equal(result.code, 0);
+		assert.match(result.stdout, /project node\(s\)/);
+		const output = path.join(root, "out");
+		assert.match(await readFile(path.join(output, "mochi-sync.json"), "utf8"), /"projectId"/);
+		assert.match(
+			await readFile(path.join(output, "ReplicatedStorage", "MochiUI", "HelloWorld.luau"), "utf8"),
+			/function HelloWorld\.mount/,
+		);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("serve starts the project sync server using protocol v2", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-serve-"));
+	let serving: ReturnType<typeof startCli> | undefined;
+	try {
+		const init = startCli(["init", root, "--yes"]);
+		assert.equal((await init.closed).code, 0);
+
+		serving = startCli(["serve", root]);
+		try {
+			await waitFor(async () => serving!.getOutput().stdout.includes("protocol v2"));
+		} catch (error) {
+			throw new Error(`${error instanceof Error ? error.message : String(error)}\nstdout:\n${serving.getOutput().stdout}\nstderr:\n${serving.getOutput().stderr}`);
+		}
+		const response = await fetch("http://127.0.0.1:34900/v2/sync?revision=0");
+		const payload = await response.json();
+		assert.equal(response.status, 200);
+		assert.equal(payload.protocol, 2);
+		await waitFor(async () => serving!.getOutput().stdout.includes("Mochi watch:"));
+		const markup = path.join(root, "src", "UI", "index.luml");
+		await writeFile(markup, '<ui name="HelloWorld"><unknown /></ui>', "utf8");
+		await waitFor(async () => serving!.getOutput().stderr.includes("Unknown tag"));
+	} finally {
+		if (serving && serving.child.exitCode === null) serving.child.kill("SIGTERM");
+		if (serving) await serving.closed;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("check reports Mochi manifest diagnostics", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-check-"));
+	try {
+		await writeFile(path.join(root, "mochi.project.json"), '{"id":"bad"}', "utf8");
+		const { closed } = startCli(["check", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 1);
+		assert.match(result.stderr, /mochi\.project\.json:1:\d+/);
+		assert.match(result.stderr, /UUID/);
+		assert.match(result.stderr, /Suggested fix:/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("build writes modules and keeps the last output when compilation fails", async () => {
+	const root = await createProject();
+	const output = path.join(root, "generated");
+	try {
+		const first = startCli(["build", root, output]);
+		const built = await first.closed;
+		const modulePath = path.join(output, "Shop.luau");
+		const original = await readFile(modulePath, "utf8");
+		const runtime = await readFile(path.join(output, "MochiRuntime.luau"), "utf8");
+
+		assert.equal(built.code, 0);
+		assert.match(built.stdout, /Built 1 UI module/);
+		assert.match(original, /function Shop\.mount/);
+		assert.match(runtime, /function Runtime\.createHandle/);
+
+		await writeFile(path.join(root, "ui", "shop.luss"), "#title { margin: 8px; }", "utf8");
+		const second = startCli(["build", root, output]);
+		const failed = await second.closed;
+
+		assert.equal(failed.code, 1);
+		assert.equal(await readFile(modulePath, "utf8"), original);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("watch rebuilds generated modules when linked styles change", async () => {
+	const root = await createProject();
+	const output = path.join(root, "generated");
+	const { child, closed } = startCli(["watch", root, output]);
+	const modulePath = path.join(output, "Shop.luau");
+	try {
+		await waitFor(async () => (await readFile(modulePath, "utf8")).includes('Color3.fromHex("ffffff")'));
+		await writeFile(path.join(root, "ui", "shop.luss"), "#title { color: #00ff00; }", "utf8");
+		await waitFor(async () => (await readFile(modulePath, "utf8")).includes('Color3.fromHex("00ff00")'));
+	} finally {
+		if (child.exitCode === null) child.kill();
+		await closed;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+async function waitFor(check: () => Promise<boolean>): Promise<void> {
+	const deadline = Date.now() + 10000;
+	while (Date.now() < deadline) {
+		try {
+			if (await check()) return;
+		} catch (error) {
+			if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+				throw error;
+			}
+		}
+		await new Promise((resolve) => setTimeout(resolve, 50));
+	}
+	throw new Error("Timed out waiting for the CLI output to update.");
+}

@@ -523,9 +523,9 @@ function validateValue(property: string, value: string): string | null {
 				? null
 				: "Use a positive px value.";
 		case "font-family":
-			return ["Gotham", "Arial", "SourceSansPro", "BuilderSans"].includes(value)
+			return ["Gotham", "Arial", "SourceSansPro", "BuilderSans", "FredokaOne", "LuckiestGuy", "Bangers", "GothamBold", "GothamBlack", "Arcade", "Cartoon"].includes(value)
 				? null
-				: "Use Gotham, Arial, SourceSansPro, or BuilderSans.";
+				: "Use a supported font, such as Gotham, BuilderSans, or FredokaOne.";
 		case "flex-grow":
 		case "flex-shrink":
 			return /^(?:\d+\.?\d*|\.\d+)$/.test(value) &&
@@ -582,7 +582,7 @@ function isNonNegativeDimension(value: string): boolean {
 function isFiniteDimension(value: string): boolean {
 	const simple = value.match(/^(-?(?:\d+\.?\d*|\.\d+))(px|%)$/);
 	if (simple) return Number.isFinite(Number(simple[1]));
-	const calc = value.match(/^calc\(\s*(-?(?:\d+\.?\d*|\.\d+))(px|%)\s*[+-]\s*(?:\d+\.?\d*|\.\d+)(px|%)\s*\)$/);
+	const calc = value.match(/^calc\(\s*(-?(?:\d+\.?\d*|\.\d+))(px|%)\s*[+-]\s*(\d+\.?\d*|\.\d+)(?:px|%)\s*\)$/);
 	if (!calc) return false;
 	return Number.isFinite(Number(calc[1])) && Number.isFinite(Number(calc[3]));
 }

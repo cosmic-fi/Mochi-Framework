@@ -169,7 +169,7 @@
     "background": {"documentation":"Solid or linear-gradient background.","values":["transparent","#ffffff","rgb(255, 140, 168)","rgba(255, 140, 168, 0.5)","linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],"context":"GuiObject","example":"background: #ffe6ed;"},
     "color": {"documentation":"Text/foreground color.","values":["transparent","#ffffff","rgb(255, 140, 168)","hsl(345, 100%, 78%)","rebeccapurple"],"context":"Text elements","example":"color: #2a2a2f;"},
     "font-size": {"documentation":"Positive text size in pixels.","values":["12px","14px","16px","24px"],"context":"Text elements","example":"font-size: 16px;"},
-    "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans"],"context":"Text elements","example":"font-family: BuilderSans;"}
+    "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"context":"Text elements","example":"font-family: BuilderSans;"}
   },
   "attributes": {
     "enabled": {"documentation":"Initial enabled state.","values":["true","false"]},
