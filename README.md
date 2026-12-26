@@ -1,10 +1,12 @@
-# Mochi
+# Mochi — Roblox UI Framework
 
-Mochi is a Node.js library and CLI for organizing Roblox projects, compiling
-strict `.luml` UI markup and `.luss` stylesheets to Luau, and syncing project
-files into Roblox Studio through the Mochi Studio plugin. Game logic stays in
-plain Luau. Mochi does not use Rojo: its manifest, CLI, and Studio plugin own
-the project mapping and sync workflow.
+Mochi is a file-driven UI framework for Roblox. Define interface structure
+with `.luml`, style it using `.luss`, compile it to Luau, and mount the
+generated modules in-game with Mochi's Luau runtime. It also includes a Node.js
+CLI and compiler for organizing Roblox projects and syncing them to Studio
+through the Mochi plugin. Game logic stays in plain Luau. Mochi does not use
+Rojo: its manifest, CLI, and Studio plugin own the project mapping and sync
+workflow.
 
 The Node side parses, checks, and compiles source. The Studio plugin applies a
 complete protocol-v2 snapshot; it never parses `.luml` or `.luss`.
@@ -31,54 +33,6 @@ if (result.diagnostics.length > 0) {
   console.error(result.diagnostics);
 }
 ```
-
-## Mochi website
-
-The public marketing and documentation site lives in `website/` as an isolated
-SvelteKit project. It uses JavaScript, vanilla CSS, a static adapter, and
-Markdown articles under `website/src/content/docs/`.
-
-```powershell
-cd website
-npm.cmd install
-npm.cmd run dev
-```
-
-Build and preview the prerendered static site with:
-
-```powershell
-cd website
-npm.cmd run check
-npm.cmd run build
-npm.cmd run preview
-```
-
-Deploy the contents of `website/build/` to a static host. Public documentation
-routes are prerendered automatically.
-
-### Authoring documentation
-
-Add a `.md` file beneath `website/src/content/docs/` to publish it without
-creating a Svelte route. Use optional YAML frontmatter:
-
-```md
----
-title: Article title
-description: A short article summary.
-category: Getting Started
-order: 1
-draft: false
-hidden: false
----
-
-# Article title
-
-Article content...
-```
-
-Root-relative public images belong under `website/static/images/`. Markdown
-image URLs such as `./images/example.png` resolve through the generated article
-slug directory to `/images/<article-slug>/example.png`.
 
 ## Use from this checkout
 

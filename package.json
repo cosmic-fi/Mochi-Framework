@@ -2,7 +2,15 @@
   "name": "mochi-roblox-ui",
   "version": "0.1.0",
   "type": "module",
-  "description": "CLI and TypeScript library for Roblox projects and .luml/.luss UI",
+  "description": "A UI framework for Roblox with a TypeScript CLI, .luml markup, .luss styles, and Studio sync.",
+  "author": {
+    "name": "Cosmic-fi",
+    "url": "https://github.com/cosmic-fi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cosmic-fi/Mochi-Framework.git"
+  },
   "bin": {
     "mochi": "dist/cli/index.js"
   },
