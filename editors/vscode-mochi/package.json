@@ -5,6 +5,11 @@
   "version": "0.1.0",
   "publisher": "Cosmic-fi",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cosmic-fi/Mochi-Framework.git",
+    "directory": "editors/vscode-mochi"
+  },
   "icon": "icon.png",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Programming Languages", "Linters", "Formatters"],
