@@ -363,3 +363,10 @@ development dependencies only; installing Mochi does not require them.
 The build performs strict type-checking for the published source.
 Automated tests cannot verify Roblox Studio behavior. Complete the Studio checklist in
 [plugin/README.md](plugin/README.md) before release.
+
+## Community and policies
+
+- [License](LICENSE)
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)

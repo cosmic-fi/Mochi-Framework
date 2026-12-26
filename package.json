@@ -3,6 +3,7 @@
   "version": "0.1.1",
   "type": "module",
   "description": "A UI framework for Roblox with a TypeScript CLI, .luml markup, .luss styles, and Studio sync.",
+  "license": "MIT",
   "author": {
     "name": "Cosmic-fi",
     "url": "https://github.com/cosmic-fi"
@@ -28,6 +29,7 @@
     "plugin/src/",
     "plugin/README.md",
     "README.md",
+    "LICENSE",
     "icon.png"
   ],
   "keywords": [

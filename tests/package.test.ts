@@ -7,6 +7,7 @@ test("package metadata exposes the public CLI and typed library entrypoints", as
 	const packagePath = path.resolve("package.json");
 	const packageJson = JSON.parse(await readFile(packagePath, "utf8")) as {
 		name: string;
+		license: string;
 		private?: boolean;
 		bin: Record<string, string>;
 		types: string;
@@ -16,6 +17,8 @@ test("package metadata exposes the public CLI and typed library entrypoints", as
 
 	assert.equal(packageJson.private, undefined);
 	assert.equal(packageJson.name, "mochi-roblox-ui");
+	assert.equal(packageJson.license, "MIT");
+	assert.ok(packageJson.files.includes("LICENSE"));
 	assert.deepEqual(packageJson.bin, {
 		mochi: "dist/cli/index.js",
 	});
