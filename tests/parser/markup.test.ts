@@ -21,6 +21,31 @@ test("parses a nested ui, frame, and text tree", () => {
 	assert.equal(text?.text, "Shop");
 });
 
+test("ignores HTML comments around and inside the UI root", () => {
+	const source = [
+		"<!-- before -->",
+		'<ui name="Shop"><!-- inside --><text>Hi<!-- between -->!</text></ui>',
+		"<!-- after -->",
+	].join("\n");
+	const result = parseMarkup(source, "shop.luml");
+
+	assert.deepEqual(result.diagnostics, []);
+	assert.equal(result.document?.root.children.length, 1);
+	assert.equal(result.document?.root.children[0]?.text, "Hi!");
+});
+
+test("reports unterminated HTML comments with a suggested close", () => {
+	const result = parseMarkup('<ui name="Shop"><!-- unfinished</ui>', "shop.luml");
+
+	assert.equal(result.document, null);
+	assert.ok(result.diagnostics.some((diagnostic) =>
+		diagnostic.message.includes("Unterminated LUML comment."),
+	));
+	assert.ok(result.diagnostics.some((diagnostic) =>
+		diagnostic.suggestedFix.includes("-->"),
+	));
+});
+
 test("rejects duplicate ids", () => {
 	const source = '<ui name="Shop"><text id="title">A</text><text id="title">B</text></ui>';
 	const result = parseMarkup(source, "shop.luml");

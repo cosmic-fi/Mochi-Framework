@@ -9,8 +9,10 @@ Language support for Mochi `.luml` markup and `.luss` stylesheets.
 - Syntax highlighting and language configuration
 - Tag, attribute, style-property, and value completions
 - Context-aware hover documentation and reference links
+- Language-specific `<!-- ... -->` LUML and `/* ... */` LUSS comments with formatting support
 - Component definitions, imports, slots, and imported component completion
 - `@keyframes` animation completions and context-aware property documentation
+- Luau completions and type hovers for UI handles returned by literal `mount("Name")` calls
 - Deterministic `.luml` and `.luss` formatting that follows VS Code's indentation settings and preserves content
 - `mochi check` diagnostics when a supported file opens or saves
 
@@ -30,6 +32,13 @@ Open a folder containing `mochi.project.json` or `luml.toml`, then open a
 `.luml` or `.luss` file. Configure `mochi.command` if the executable is not
 available as `mochi` on `PATH`.
 
+In Luau files, Mochi UI handle IntelliSense supports bindings such as
+`local hud = mount("Hud")`. Completions after `hud.` show the generated UI
+fields, templates, and handle methods; hovering a generated field shows its
+Roblox instance class. Metadata is loaded through `mochi ui-types --json` and
+refreshed when `.luml`, `.luss`, `mochi.project.json`, or `luml.toml` files
+change.
+
 Formatting uses the active editor's `insertSpaces` and `tabSize` settings.
 Run **Format Document** to format the current `.luml` or `.luss` file.
 
@@ -38,7 +47,7 @@ Run **Format Document** to format the current `.luml` or `.luss` file.
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `mochi.checkOnSave` | `true` | Run `mochi check` when a `.luml` or `.luss` file opens or saves |
-| `mochi.command` | `mochi` | CLI executable used for diagnostics |
+| `mochi.command` | `mochi` | CLI executable used for diagnostics and UI handle IntelliSense |
 
 ## Package locally
 

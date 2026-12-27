@@ -3,7 +3,10 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const { getMochiMemberContext } = require("../editors/vscode-mochi/ui-intellisense.cjs");
+const {
+	getMochiMemberContext,
+	getMochiModuleNameForMemberAccess,
+} = require("../editors/vscode-mochi/ui-intellisense.cjs");
 
 const catalog = {
 	schemaVersion: 1,
@@ -38,6 +41,16 @@ test("resolves the mounted handle and field type from a literal module name", ()
 	assert.equal(result.section, "fields");
 	assert.equal(result.member.name, "coins");
 	assert.equal(result.member.type, "TextLabel");
+});
+
+test("identifies local literal mounts before loading a UI type catalog", () => {
+	const source = 'local hud = mount("Hud")\nhud.coins';
+	const unrelated = "local widgets = {}\nwidgets.";
+	const dynamic = "local hud = mount(moduleName)\nhud.";
+
+	assert.equal(getMochiModuleNameForMemberAccess(source, source.length), "Hud");
+	assert.equal(getMochiModuleNameForMemberAccess(unrelated, unrelated.length), undefined);
+	assert.equal(getMochiModuleNameForMemberAccess(dynamic, dynamic.length), undefined);
 });
 
 test("completion contexts distinguish handle fields from named templates", () => {

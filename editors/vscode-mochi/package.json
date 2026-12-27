@@ -22,7 +22,7 @@
   "overrides": {
     "minimatch": "11.0.27"
   },
-  "activationEvents": ["onLanguage:luml", "onLanguage:luss"],
+  "activationEvents": ["onLanguage:luml", "onLanguage:luss", "onLanguage:luau"],
   "main": "./extension.js",
   "contributes": {
     "languages": [
@@ -30,13 +30,13 @@
         "id": "luml",
         "aliases": ["LUML", "Mochi LUML"],
         "extensions": [".luml"],
-        "configuration": "./language-configuration.json"
+        "configuration": "./luml-language-configuration.json"
       },
       {
         "id": "luss",
         "aliases": ["LUSS", "Mochi LUSS"],
         "extensions": [".luss"],
-        "configuration": "./language-configuration.json"
+        "configuration": "./luss-language-configuration.json"
       }
     ],
     "grammars": [
@@ -62,7 +62,7 @@
         "mochi.command": {
           "type": "string",
           "default": "mochi",
-          "description": "Mochi CLI command used for diagnostics."
+          "description": "Mochi CLI command used for diagnostics and UI handle IntelliSense."
         }
       }
     }

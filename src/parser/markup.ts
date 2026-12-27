@@ -150,14 +150,14 @@ class MarkupParser {
 	}
 
 	parse(): ParseResult {
-		this.skipWhitespace();
+		this.skipWhitespaceAndComments();
 		if (this.atEnd()) {
 			this.report(this.position(), "Missing root <ui> element.", 'Add an <ui name="Name">...</ui> root element.');
 			return { document: null, diagnostics: this.diagnostics };
 		}
 
 		const root = this.parseElement();
-		this.skipWhitespace();
+		this.skipWhitespaceAndComments();
 		if (!this.atEnd()) {
 			this.report(
 				this.position(),
@@ -306,6 +306,10 @@ class MarkupParser {
 
 		let closed = false;
 		while (!this.atEnd()) {
+			if (this.startsWith("<!--")) {
+				this.skipMarkupComment();
+				continue;
+			}
 			if (this.startsWith("</")) {
 				const closePosition = this.position();
 				this.advance();
@@ -380,6 +384,25 @@ class MarkupParser {
 		while (!this.atEnd() && /\s/.test(this.current() ?? "")) {
 			this.advance();
 		}
+	}
+
+	private skipWhitespaceAndComments(): void {
+		while (!this.atEnd()) {
+			this.skipWhitespace();
+			if (!this.startsWith("<!--")) return;
+			this.skipMarkupComment();
+		}
+	}
+
+	private skipMarkupComment(): void {
+		const position = this.position();
+		const end = this.source.indexOf("-->", this.index + 4);
+		if (end < 0) {
+			this.report(position, "Unterminated LUML comment.", "Close the comment with -->.");
+			while (!this.atEnd()) this.advance();
+			return;
+		}
+		while (this.index < end + 3) this.advance();
 	}
 
 	private advanceUntilTagEnd(): void {

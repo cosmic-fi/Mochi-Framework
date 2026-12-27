@@ -5,6 +5,10 @@ const fs = require("node:fs");
 const { formatLuml: formatLumlText, formatLuss: formatLussText } = require("./formatters.cjs");
 const { getImportedComponents } = require("./component-support.cjs");
 const { getKeyframeNames, getPropertyInfo, isInsideKeyframes } = require("./animation-support.cjs");
+const {
+	getMochiMemberContext,
+	getMochiModuleNameForMemberAccess,
+} = require("./ui-intellisense.cjs");
 
 const richReference = JSON.parse(fs.readFileSync(path.join(__dirname, "reference.json"), "utf8"));
 
@@ -21,6 +25,26 @@ const lumlAttributes = [
 	"name", "props", "from", "type", "enum", "value", "id",
 ];
 const lussProperties = Object.keys(richReference.lussProperties);
+
+function isUiTypeCatalog(value) {
+	return value?.schemaVersion === 1
+		&& Array.isArray(value.modules)
+		&& value.modules.every((module) =>
+			module !== null
+			&& typeof module === "object"
+			&& typeof module.name === "string"
+			&& typeof module.sourceFile === "string"
+			&& Array.isArray(module.fields)
+			&& module.fields.every((field) =>
+				field !== null
+				&& typeof field === "object"
+				&& typeof field.name === "string"
+				&& typeof field.type === "string",
+			)
+			&& Array.isArray(module.templates)
+			&& module.templates.every((template) => typeof template === "string"),
+		);
+}
 
 const lussPropertyDocs = {
 	width: "**Mochi `width`**\n\nAccepted: `auto`, non-negative `px`, `%`, or supported `calc()`.\n\nThe axis is emitted as a Roblox `UDim2` dimension.",
@@ -195,6 +219,141 @@ function activate(context) {
 
 	context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(runCheck));
 	context.subscriptions.push(vscode.workspace.onDidOpenTextDocument((document) => runCheck(document)));
+
+	const uiIntelliSenseOutput = vscode.window.createOutputChannel("Mochi UI IntelliSense");
+	const uiTypeCatalogs = new Map();
+	const uiTypeCatalogRequests = new Map();
+	const uiTypeCatalogVersions = new Map();
+	context.subscriptions.push(uiIntelliSenseOutput);
+
+	const invalidateUiTypeCatalog = (uri) => {
+		const folder = vscode.workspace.getWorkspaceFolder(uri);
+		if (!folder) return;
+		const root = folder.uri.fsPath;
+		uiTypeCatalogs.delete(root);
+		uiTypeCatalogVersions.set(root, (uiTypeCatalogVersions.get(root) ?? 0) + 1);
+		uiTypeCatalogRequests.delete(root);
+	};
+	const isUiMetadataSource = (filePath) =>
+		/\.(?:luml|luss)$/i.test(filePath)
+		|| ["mochi.project.json", "luml.toml"].includes(path.basename(filePath));
+	for (const pattern of ["**/*.{luml,luss}", "**/mochi.project.json", "**/luml.toml"]) {
+		const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+		context.subscriptions.push(watcher);
+		for (const event of ["onDidChange", "onDidCreate", "onDidDelete"]) {
+			context.subscriptions.push(watcher[event](invalidateUiTypeCatalog));
+		}
+	}
+	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument((event) => {
+		if (isUiMetadataSource(event.document.uri.fsPath)) {
+			invalidateUiTypeCatalog(event.document.uri);
+		}
+	}));
+
+	const readUiTypeCatalog = (document) => {
+		const folder = vscode.workspace.getWorkspaceFolder(document.uri);
+		if (!folder) return Promise.resolve(undefined);
+		const root = folder.uri.fsPath;
+		if (uiTypeCatalogs.has(root)) return Promise.resolve(uiTypeCatalogs.get(root));
+		if (uiTypeCatalogRequests.has(root)) return uiTypeCatalogRequests.get(root);
+
+		const version = uiTypeCatalogVersions.get(root) ?? 0;
+		const command = vscode.workspace.getConfiguration("mochi").get("command", "mochi");
+		let request;
+		request = new Promise((resolve, reject) => {
+			cp.execFile(command, ["ui-types", "--json", root], {
+				cwd: root,
+				shell: process.platform === "win32",
+				maxBuffer: 5 * 1024 * 1024,
+			}, (error, stdout, stderr) => {
+				if (error) {
+					reject(new Error(`${error.message}${stderr ? `\n${stderr}` : ""}`));
+					return;
+				}
+				let catalog;
+				try {
+					catalog = JSON.parse(stdout);
+				} catch (parseError) {
+					reject(new Error(`Mochi returned invalid UI metadata JSON: ${parseError.message}`));
+					return;
+				}
+				if (!isUiTypeCatalog(catalog)) {
+					reject(new Error("Mochi returned an unsupported UI metadata response."));
+					return;
+				}
+				if ((uiTypeCatalogVersions.get(root) ?? 0) === version) {
+					uiTypeCatalogs.set(root, catalog);
+				}
+				resolve(catalog);
+			});
+		}).catch((error) => {
+			uiIntelliSenseOutput.appendLine(`Unable to load UI handle metadata for ${root}: ${error.message}`);
+			throw error;
+		}).finally(() => {
+			if (uiTypeCatalogRequests.get(root) === request) {
+				uiTypeCatalogRequests.delete(root);
+			}
+		});
+		uiTypeCatalogRequests.set(root, request);
+		return request;
+	};
+
+	context.subscriptions.push(vscode.languages.registerCompletionItemProvider("luau", {
+		async provideCompletionItems(document, position) {
+			const source = document.getText();
+			const offset = document.offsetAt(position);
+			if (!getMochiModuleNameForMemberAccess(source, offset)) return undefined;
+			const catalog = await readUiTypeCatalog(document).catch(() => undefined);
+			if (!catalog) return undefined;
+			const context = getMochiMemberContext(source, offset, catalog);
+			if (!context || context.member) return undefined;
+			const members = context.section === "templates"
+				? context.module.templates.map((name) => ({ name, type: "Mochi UI template" }))
+				: [
+					...context.module.fields,
+					{ name: "templates", type: "TemplateCollection" },
+					{ name: "getByClass", type: "(className: string) -> {Instance}" },
+					{ name: "destroy", type: "() -> ()" },
+				];
+			return members.map((member) => {
+				const kind = member.type === "Mochi UI template"
+					? vscode.CompletionItemKind.Function
+					: member.type.includes(" -> ")
+						? vscode.CompletionItemKind.Method
+						: vscode.CompletionItemKind.Property;
+				const item = new vscode.CompletionItem(member.name, kind);
+				item.detail = member.type;
+				item.insertText = member.name;
+				item.documentation = new vscode.MarkdownString(
+					`**${context.module.name}.${member.name}**\n\nType: \`${member.type}\`\n\nSource: \`${context.module.sourceFile}\``,
+				);
+				return item;
+			});
+		},
+	}, "."));
+
+	context.subscriptions.push(vscode.languages.registerHoverProvider("luau", {
+		async provideHover(document, position) {
+			const range = document.getWordRangeAtPosition(position, /[A-Za-z_]\w*/);
+			if (!range) return undefined;
+			const source = document.getText();
+			const offset = document.offsetAt(range.end);
+			if (!getMochiModuleNameForMemberAccess(source, offset)) return undefined;
+			const catalog = await readUiTypeCatalog(document).catch(() => undefined);
+			if (!catalog) return undefined;
+			const context = getMochiMemberContext(source, offset, catalog);
+			if (!context?.member) return undefined;
+			const memberName = context.section === "templates"
+				? `templates.${context.member.name}`
+				: context.member.name;
+			return new vscode.Hover(
+				new vscode.MarkdownString(
+					`**Mochi UI \`${context.module.name}.${memberName}\`**\n\nType: \`${context.member.type}\`\n\nSource: \`${context.module.sourceFile}\``,
+				),
+				range,
+			);
+		},
+	}));
 
 	context.subscriptions.push(vscode.languages.registerCompletionItemProvider("luml", {
 		provideCompletionItems(document, position) {

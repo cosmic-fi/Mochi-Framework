@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
 const { formatLuml, formatLuss } = require("../editors/vscode-mochi/formatters.cjs");
+const extensionDirectory = join(dirname(fileURLToPath(import.meta.url)), "../editors/vscode-mochi");
 
 test("formats nested LUML elements using configured spaces", () => {
 	const source = '<ui name="Shop"><frame id="card"><text>Hi</text><image src="rbxassetid://1"/></frame></ui>';
@@ -19,6 +23,24 @@ test("preserves LUML comments and mixed inline text", () => {
 		formatLuml(source, { tabSize: 4, insertSpaces: false }),
 		"<ui>\n\t<!-- before -->\n\t<text>Hello <frame id=\"nested\" /> world</text>\n</ui>",
 	);
+});
+
+test("configures language-specific comment commands and highlighting", () => {
+	const extension = JSON.parse(readFileSync(join(extensionDirectory, "package.json"), "utf8"));
+	const languages = extension.contributes.languages;
+	const luml = languages.find((language) => language.id === "luml");
+	const luss = languages.find((language) => language.id === "luss");
+	const lumlConfiguration = JSON.parse(readFileSync(join(extensionDirectory, luml.configuration), "utf8"));
+	const lussConfiguration = JSON.parse(readFileSync(join(extensionDirectory, luss.configuration), "utf8"));
+	const lumlGrammar = JSON.parse(readFileSync(join(extensionDirectory, "syntaxes/luml.tmLanguage.json"), "utf8"));
+	const lussGrammar = JSON.parse(readFileSync(join(extensionDirectory, "syntaxes/luss.tmLanguage.json"), "utf8"));
+
+	assert.deepEqual(lumlConfiguration.comments.blockComment, ["<!--", "-->"]);
+	assert.deepEqual(lussConfiguration.comments.blockComment, ["/*", "*/"]);
+	assert.ok(lumlGrammar.patterns.some((pattern) =>
+		pattern.name === "comment.block.luml" && pattern.begin === "<!--" && pattern.end === "-->",
+	));
+	assert.ok(lussGrammar.patterns.some((pattern) => pattern.name === "comment.block.luss"));
 });
 
 test("formats LUSS selector blocks and declarations without changing values", () => {
