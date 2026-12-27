@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Added Luau completion and hover support for Mochi UI handles, including generated fields and templates.
+- Added language-specific comments: `<!-- ... -->` in `.luml` and `/* ... */` in `.luss`; LUML comments are parsed and preserved by formatting.
+
 ## 0.1.1
 
 - Added completion, hover, reference, and syntax support for component definitions, imports, slots, and imported components.

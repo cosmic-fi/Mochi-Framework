@@ -2,7 +2,7 @@
   "name": "mochi-lang-tool",
   "displayName": "Mochi Language",
   "description": "Language tooling for Mochi .luml and .luss files.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "Cosmicfi",
   "license": "MIT",
   "repository": {
