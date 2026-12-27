@@ -14,6 +14,7 @@ import {
 	checkMochiProject,
 	checkProject,
 	formatDiagnostic,
+	getUiTypeCatalog,
 	resolveProjectMode,
 	resolveProjectPaths,
 	watchMochiProject,
@@ -50,6 +51,22 @@ async function main(): Promise<number> {
 					}
 					console.log(statusLine("✓", "Project checked", `${result.files.length} UI module(s)`));
 				}
+				return 0;
+			}
+			case "ui-types": {
+				if (args[0] !== "--json" || args.length > 2) {
+					throw new Error('Usage: mochi ui-types --json [project-directory]');
+				}
+				const root = path.resolve(args[1] ?? ".");
+				const result = await getUiTypeCatalog(root);
+				if (result.diagnostics.length > 0) {
+					console.error(errorText("!"), formatDiagnostic(result));
+					return 1;
+				}
+				if (!result.catalog) {
+					throw new Error("UI handle metadata could not be produced.");
+				}
+				process.stdout.write(`${JSON.stringify(result.catalog)}\n`);
 				return 0;
 			}
 			case "build": {
@@ -224,6 +241,7 @@ async function printHelp(): Promise<void> {
 	console.log(bold("Commands:", color));
 	console.log("  mochi init [directory] [-y|--yes] [--project-name <name>] [--ui-name <name>] [--target <roblox-path>]");
 	console.log("  mochi check [project-directory]");
+	console.log("  mochi ui-types --json [project-directory]");
 	console.log("  mochi build [project-directory] [output-directory]");
 	console.log("  mochi watch [project-directory] [output-directory]");
 	console.log("  mochi serve [project-directory] [--live]  (live preview is manifest-project only)");

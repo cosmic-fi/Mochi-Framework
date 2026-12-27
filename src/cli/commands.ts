@@ -3,9 +3,10 @@ import { access, mkdir, readFile, rename, rm, watch, writeFile } from "node:fs/p
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { compileProject, type CompileResult, type CompiledFile } from "../compiler.ts";
-import { resolveMochiProject, type ProjectResolution } from "../project-resolver.ts";
+import { compileProject, compileProjectForPreview, type CompileResult, type CompiledFile } from "../compiler.ts";
+import { resolveMochiProject, resolveMochiProjectPreview, type ProjectResolution } from "../project-resolver.ts";
 import { readMochiProject } from "../project-manifest.ts";
+import type { PreviewNode, PreviewUi } from "../preview/model.ts";
 
 export interface ProjectPaths {
 	inputDir: string;
@@ -16,6 +17,30 @@ export interface ProjectPaths {
 export type ResolvedProject =
 	| { kind: "mochi"; root: string }
 	| { kind: "legacy"; paths: ProjectPaths };
+
+export interface UiTypeField {
+	name: string;
+	type: string;
+}
+
+export interface UiTypeModule {
+	name: string;
+	sourceFile: string;
+	fields: UiTypeField[];
+	templates: string[];
+}
+
+export interface UiTypeCatalog {
+	schemaVersion: 1;
+	modules: UiTypeModule[];
+}
+
+interface UiTypeDiagnostic {
+	file: string;
+	position: { line: number; column: number };
+	message: string;
+	suggestedFix: string;
+}
 
 async function pathExists(filePath: string): Promise<boolean> {
 	try {
@@ -94,7 +119,46 @@ export async function resolveProjectPaths(root: string, output?: string): Promis
 	};
 }
 
-export function formatDiagnostic(result: CompileResult | ProjectResolution): string {
+export async function getUiTypeCatalog(root: string): Promise<{
+	catalog?: UiTypeCatalog;
+	diagnostics: UiTypeDiagnostic[];
+}> {
+	const project = await resolveProjectMode(root);
+	const legacySourcePrefix = project.kind === "legacy"
+		? path.relative(path.resolve(root), project.paths.inputDir).split(path.sep).join("/")
+		: undefined;
+	const result = project.kind === "mochi"
+		? await resolveMochiProjectPreview(project.root)
+		: await compileProjectForPreview(project.paths.inputDir);
+	if (result.diagnostics.length > 0) {
+		return { diagnostics: result.diagnostics };
+	}
+
+	return {
+		catalog: {
+			schemaVersion: 1,
+			modules: result.uis.map((ui) => uiTypeModule(ui, legacySourcePrefix)),
+		},
+		diagnostics: [],
+	};
+}
+
+function uiTypeModule(ui: PreviewUi, sourcePrefix?: string): UiTypeModule {
+	const fields: UiTypeField[] = [{ name: "screen", type: ui.root.className }];
+	const collectFields = (node: PreviewNode): void => {
+		if (node.id) fields.push({ name: node.id, type: node.className });
+		node.children.forEach(collectFields);
+	};
+	collectFields(ui.root);
+	return {
+		name: ui.name,
+		sourceFile: sourcePrefix ? path.posix.join(sourcePrefix, ui.sourceFile) : ui.sourceFile,
+		fields,
+		templates: ui.templates,
+	};
+}
+
+export function formatDiagnostic(result: { diagnostics: readonly UiTypeDiagnostic[] }): string {
 	return result.diagnostics
 		.map((diagnostic) =>
 			`${diagnostic.file}:${diagnostic.position.line}:${diagnostic.position.column} ${diagnostic.message}\n` +

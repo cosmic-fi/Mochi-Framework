@@ -156,6 +156,90 @@ test("CLI test subprocesses stay plain-text when color is forced by the parent",
 	assert.doesNotMatch(result.stdout, /\u001b\[/);
 });
 
+test("ui-types reports generated handle metadata for a manifest project", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi ui-types-"));
+	try {
+		const init = startCli(["init", root, "--yes"]);
+		assert.equal((await init.closed).code, 0);
+		await writeFile(
+			path.join(root, "src", "UI", "index.luml"),
+			'<ui name="Hud"><frame><text id="coins">0</text><template name="ItemCard"><button><text>{name}</text></button></template></frame></ui>',
+			"utf8",
+		);
+
+		const { closed } = startCli(["ui-types", "--json", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 0);
+		assert.deepEqual(JSON.parse(result.stdout), {
+			schemaVersion: 1,
+			modules: [{
+				name: "Hud",
+				sourceFile: "src/UI/index.luml",
+				fields: [
+					{ name: "screen", type: "ScreenGui" },
+					{ name: "coins", type: "TextLabel" },
+				],
+				templates: ["ItemCard"],
+			}],
+		});
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("ui-types reports generated handle metadata for a legacy project", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-ui-types-legacy-"));
+	const input = path.join(root, "ui");
+	await mkdir(input);
+	try {
+		await writeFile(path.join(root, "luml.toml"), 'input = "ui"\n', "utf8");
+		await writeFile(
+			path.join(input, "shop.luml"),
+			'<ui name="Shop"><text id="title">Shop</text></ui>',
+			"utf8",
+		);
+
+		const { closed } = startCli(["ui-types", "--json", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 0);
+		assert.deepEqual(JSON.parse(result.stdout), {
+			schemaVersion: 1,
+			modules: [{
+				name: "Shop",
+				sourceFile: "ui/shop.luml",
+				fields: [
+					{ name: "screen", type: "ScreenGui" },
+					{ name: "title", type: "TextLabel" },
+				],
+				templates: [],
+			}],
+		});
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("ui-types reports diagnostics and emits no catalog for invalid UI", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-ui-types-invalid-"));
+	const input = path.join(root, "ui");
+	await mkdir(input);
+	try {
+		await writeFile(path.join(root, "luml.toml"), 'input = "ui"\n', "utf8");
+		await writeFile(path.join(input, "broken.luml"), '<ui name="Broken"><unknown /></ui>', "utf8");
+
+		const { closed } = startCli(["ui-types", "--json", root]);
+		const result = await closed;
+
+		assert.equal(result.code, 1);
+		assert.equal(result.stdout, "");
+		assert.match(result.stderr, /Unknown tag/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test("build writes Mochi sync data and generated UI module paths", async () => {
 	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-build-cli-"));
 	try {
