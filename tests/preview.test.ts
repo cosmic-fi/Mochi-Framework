@@ -51,6 +51,27 @@ test("compileProjectForPreview returns named UI trees and resolved style values"
 	}
 });
 
+test("compileProjectForPreview exposes template names and preserves handle field classes", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-preview-handle-"));
+	try {
+		await writeFile(
+			path.join(root, "hud.luml"),
+			'<ui name="Hud"><frame><text id="coins">0</text><template name="ItemCard"><button><text>{name}</text></button></template></frame></ui>',
+			"utf8",
+		);
+
+		const result = await compileProjectForPreview(root);
+
+		assert.deepEqual(result.diagnostics, []);
+		assert.equal(result.uis[0].root.className, "ScreenGui");
+		assert.equal(result.uis[0].root.children[0].children[0].id, "coins");
+		assert.equal(result.uis[0].root.children[0].children[0].className, "TextLabel");
+		assert.deepEqual(result.uis[0].templates, ["ItemCard"]);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test("compileProjectForPreview preserves resolved layout styles for visual preview", async () => {
 	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-preview-layout-"));
 	try {

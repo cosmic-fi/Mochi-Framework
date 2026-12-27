@@ -48,6 +48,7 @@ export interface PreviewUi {
 	name: string;
 	sourceFile: string;
 	root: PreviewNode;
+	templates: string[];
 	styleRules: PreviewStyleRule[];
 }
 
@@ -116,11 +117,24 @@ export function createPreviewUi(ir: UiIR, sourceFile: string): PreviewUi {
 		name: ir.moduleName,
 		sourceFile,
 		root: createPreviewNode(ir.root, resolvedStyles),
+		templates: collectTemplateNames(ir.root),
 		styleRules: ir.rules.map((rule) => ({
 			selector: robloxSelectorForPreview(rule.selector),
 			properties: previewStyleProperties(rule.selector === "ui", rule.declarations),
 		})).filter((rule) => Object.keys(rule.properties).length > 0),
 	};
+}
+
+function collectTemplateNames(element: LumlElement, names: string[] = []): string[] {
+	for (const child of element.children) {
+		if (child.tag === "template") {
+			const name = child.attributes.name;
+			if (name) names.push(name);
+		} else {
+			collectTemplateNames(child, names);
+		}
+	}
+	return names;
 }
 
 function createPreviewNode(element: LumlElement, resolvedStyles: Map<LumlElement, Record<string, string>>): PreviewNode {
