@@ -4,6 +4,7 @@ import path from "node:path";
 import { checkStyles, checkUiTree, resolveRuleValues } from "./checker/index.ts";
 import { emitLuau } from "./emitter/luau.ts";
 import { createUiIR } from "./ir/index.ts";
+import { expandComponents, scopeStyles } from "./components.ts";
 import { parseMarkup, type LumlDiagnostic } from "./parser/markup.ts";
 import { parseStyles, type StyleDeclaration, type StyleRule } from "./parser/style.ts";
 import { createPreviewUi, type PreviewCompileResult, type PreviewUi } from "./preview/model.ts";
@@ -63,6 +64,10 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 		if (!parsed.document) continue;
 
 		const root = parsed.document.root;
+		// Component files are compiled where they are imported, not as UIs of their own.
+		if (root.tag === "component") continue;
+		const expansion = await expandComponents(root, relativeMarkupPath, absoluteInput);
+		diagnostics.push(...expansion.diagnostics);
 		diagnostics.push(...checkUiTree(root, relativeMarkupPath));
 		const moduleName = root.attributes.name ?? "";
 		const firstFile = usedModuleNames.get(moduleName);
@@ -133,6 +138,21 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 			if (!styleParseResult.styleSheet) continue;
 			Object.assign(variables, styleParseResult.styleSheet.variables);
 			styleRules.push(...styleParseResult.styleSheet.rules);
+		}
+
+		for (const style of expansion.styles) {
+			let styleSource: string;
+			try {
+				styleSource = await readFile(path.join(absoluteInput, style.file), "utf8");
+			} catch {
+				diagnostics.push({ file: style.file, position: { line: 1, column: 1 }, message: "Component stylesheet does not exist.", suggestedFix: "Create it or fix the href." });
+				continue;
+			}
+			const result = parseStyles(scopeStyles(styleSource, style.scope), style.file);
+			diagnostics.push(...result.diagnostics);
+			if (!result.styleSheet) continue;
+			Object.assign(variables, result.styleSheet.variables);
+			styleRules.push(...result.styleSheet.rules);
 		}
 
 		const checkedStyles = { rules: styleRules, variables };

@@ -37,10 +37,15 @@ export type LumlTag =
 	| "flex-item"
 	| "property"
 	| "link"
-	| "template";
+	| "template"
+	| "component"
+	| "import"
+	| "slot";
 
 export interface LumlElement {
 	tag: LumlTag;
+	/** Set for capitalized tags, which refer to an imported component. */
+	component?: string;
 	position: LumlPosition;
 	attributes: Record<string, string>;
 	attributePositions: Record<string, LumlPosition>;
@@ -91,6 +96,9 @@ const TAGS: readonly LumlTag[] = [
 	"property",
 	"link",
 	"template",
+	"component",
+	"import",
+	"slot",
 ];
 
 const ATTRIBUTES: Record<LumlTag, readonly string[]> = {
@@ -121,6 +129,9 @@ const ATTRIBUTES: Record<LumlTag, readonly string[]> = {
 	property: ["name", "type", "enum", "value", "id"],
 	link: ["href"],
 	template: ["name"],
+	component: ["name", "props"],
+	import: ["name", "from"],
+	slot: [],
 };
 
 export function parseMarkup(source: string, fileName: string): ParseResult {
@@ -157,7 +168,7 @@ class MarkupParser {
 				"Place exactly one <ui>...</ui> element at the document root.",
 			);
 		}
-		if (root.tag !== "ui") {
+		if (root.tag !== "ui" && root.tag !== "component") {
 			this.report(root.position, 'The document root must be "ui".', "Wrap the document in <ui>...</ui>.");
 		}
 		if (this.diagnostics.length > 0) {
@@ -171,14 +182,15 @@ class MarkupParser {
 		this.advance();
 		const tagPosition = this.position();
 		const tagName = this.readName();
-		if (!TAGS.includes(tagName as LumlTag)) {
+		const isComponent = /^[A-Z]/.test(tagName);
+		if (!isComponent && !TAGS.includes(tagName as LumlTag)) {
 			this.report(
 				tagPosition,
 				`Unknown tag "${tagName}". Supported tags: ${TAGS.join(", ")}.`,
 				`Use one of ${TAGS.join(", ")}, or remove the unsupported element.`,
 			);
 		}
-		const tag = (TAGS.includes(tagName as LumlTag) ? tagName : "ui") as LumlTag;
+		const tag = (isComponent ? "frame" : TAGS.includes(tagName as LumlTag) ? tagName : "ui") as LumlTag;
 
 		const attributes: Attribute[] = [];
 		let selfClosing = false;
@@ -244,7 +256,7 @@ class MarkupParser {
 		const values: Record<string, string> = {};
 		const attributePositions: Record<string, LumlPosition> = {};
 		for (const attribute of attributes) {
-			if (!ATTRIBUTES[tag].includes(attribute.name)) {
+			if (!isComponent && !ATTRIBUTES[tag].includes(attribute.name)) {
 				const allowed = ATTRIBUTES[tag];
 				this.report(
 					attribute.position,
@@ -283,6 +295,7 @@ class MarkupParser {
 
 		const element: LumlElement = {
 			tag,
+			...(isComponent ? { component: tagName } : {}),
 			position,
 			attributes: values,
 			attributePositions,
@@ -314,7 +327,7 @@ class MarkupParser {
 			}
 
 			if (this.current() === "<") {
-				if (tag === "text" || tag === "input" || tag === "image" || tag === "video" || tag === "link" || tag === "property") {
+				if (tag === "text" || tag === "input" || tag === "image" || tag === "video" || tag === "link" || tag === "property" || tag === "import" || tag === "slot") {
 					this.report(
 						this.position(),
 						`Tag "${tag}" cannot contain child elements.`,
