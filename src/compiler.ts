@@ -4,6 +4,7 @@ import path from "node:path";
 import { checkStyles, checkUiTree, resolveRuleValues } from "./checker/index.ts";
 import { emitLuau } from "./emitter/luau.ts";
 import { createUiIR } from "./ir/index.ts";
+import { emitAnimations, extractAnimations, type Animation } from "./animation.ts";
 import { expandComponents, scopeStyles } from "./components.ts";
 import { parseMarkup, type LumlDiagnostic } from "./parser/markup.ts";
 import { parseStyles, type StyleDeclaration, type StyleRule } from "./parser/style.ts";
@@ -83,6 +84,7 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 		}
 
 		const styleRules: StyleRule[] = [];
+		const animations: Animation[] = [];
 		const variables: Record<string, StyleDeclaration> = {};
 		const links = root.children.filter((child) => child.tag === "link");
 		for (const link of links) {
@@ -133,7 +135,10 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 				}
 				throw error;
 			}
-			const styleParseResult = parseStyles(styleSource, relativeStylePath);
+			const extracted = extractAnimations(styleSource, relativeStylePath);
+			diagnostics.push(...extracted.diagnostics);
+			animations.push(...extracted.animations);
+			const styleParseResult = parseStyles(extracted.source, relativeStylePath);
 			diagnostics.push(...styleParseResult.diagnostics);
 			if (!styleParseResult.styleSheet) continue;
 			Object.assign(variables, styleParseResult.styleSheet.variables);
@@ -148,7 +153,10 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 				diagnostics.push({ file: style.file, position: { line: 1, column: 1 }, message: "Component stylesheet does not exist.", suggestedFix: "Create it or fix the href." });
 				continue;
 			}
-			const result = parseStyles(scopeStyles(styleSource, style.scope), style.file);
+			const extracted = extractAnimations(scopeStyles(styleSource, style.scope), style.file);
+			diagnostics.push(...extracted.diagnostics);
+			animations.push(...extracted.animations);
+			const result = parseStyles(extracted.source, style.file);
 			diagnostics.push(...result.diagnostics);
 			if (!result.styleSheet) continue;
 			Object.assign(variables, result.styleSheet.variables);
@@ -172,7 +180,8 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 			})),
 		}));
 		const ir = createUiIR(moduleName, root, resolvedRules);
-		files.push({ path: moduleName, source: emitLuau(ir) });
+		const luau = emitLuau(ir).replace("\treturn handle\n", () => `${emitAnimations(animations)}\treturn handle\n`);
+		files.push({ path: moduleName, source: luau });
 		if (includePreview) uis.push(createPreviewUi(ir, relativeMarkupPath));
 	}
 

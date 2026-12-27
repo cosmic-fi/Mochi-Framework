@@ -154,4 +154,246 @@ function Runtime.createHandle(screen, ids, templates, cleanup)
 	return handle
 end
 
+local TweenService = game:GetService("TweenService")
+local CollectionService = game:GetService("CollectionService")
+
+-- Keeps scaling centred without fighting the layout code that sets Position.
+local function centerAnchor(object)
+	local applied
+	local function apply()
+		if object.Position == applied then
+			return
+		end
+		local delta = Vector2.new(0.5, 0.5) - object.AnchorPoint
+		local size, position = object.Size, object.Position
+		applied = UDim2.new(
+			position.X.Scale + size.X.Scale * delta.X, position.X.Offset + size.X.Offset * delta.X,
+			position.Y.Scale + size.Y.Scale * delta.Y, position.Y.Offset + size.Y.Offset * delta.Y
+		)
+		object.AnchorPoint = Vector2.new(0.5, 0.5)
+		object.Position = applied
+	end
+	object:GetPropertyChangedSignal("Position"):Connect(apply)
+	apply()
+end
+
+function Runtime.animate(screen, className, frames, options)
+	local function start(object)
+		if not object:IsA("GuiObject") or not CollectionService:HasTag(object, className) then
+			return
+		end
+		local uiScale
+		local fades = {}
+		for _, frame in frames do
+			if frame.values.scale and not uiScale then
+				centerAnchor(object)
+				uiScale = object:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+				uiScale.Parent = object
+			end
+		end
+
+		local function goals(values)
+			local list = {}
+			if values.scale then
+				table.insert(list, { uiScale, { Scale = values.scale } })
+			end
+			local own = {}
+			if values.rotate then
+				own.Rotation = values.rotate
+			end
+			if values.background then
+				own.BackgroundColor3 = values.background
+			end
+			if values.color and (object:IsA("TextLabel") or object:IsA("TextButton")) then
+				own.TextColor3 = values.color
+			end
+			if values.opacity then
+				for property, base in fades do
+					own[property] = 1 - (1 - base) * values.opacity
+				end
+			end
+			if values.width or values.height then
+				own.Size = UDim2.new(values.width or object.Size.X, values.height or object.Size.Y)
+			end
+			if values.left or values.top then
+				-- left and top describe the top-left corner, whatever the anchor is.
+				local anchor, size = object.AnchorPoint, own.Size or object.Size
+				own.Position = UDim2.new(
+					if values.left then values.left + UDim.new(size.X.Scale * anchor.X, size.X.Offset * anchor.X) else object.Position.X,
+					if values.top then values.top + UDim.new(size.Y.Scale * anchor.Y, size.Y.Offset * anchor.Y) else object.Position.Y
+				)
+			end
+			if values.right or values.bottom then
+				local anchor, size = object.AnchorPoint, own.Size or object.Size
+				local position = own.Position or object.Position
+				local function far(value, length, point)
+					local rest = 1 - point
+					return UDim.new(1 - value.Scale - length.Scale * rest, -value.Offset - length.Offset * rest)
+				end
+				own.Position = UDim2.new(
+					if values.right then far(values.right, size.X, anchor.X) else position.X,
+					if values.bottom then far(values.bottom, size.Y, anchor.Y) else position.Y
+				)
+			end
+			if values.zIndex then
+				own.ZIndex = values.zIndex
+			end
+			if values.order then
+				own.LayoutOrder = values.order
+			end
+			if values.fontFamily and (object:IsA("TextLabel") or object:IsA("TextButton")) then
+				own.Font = values.fontFamily
+			end
+			if values.fontSize and (object:IsA("TextLabel") or object:IsA("TextButton")) then
+				own.TextSize = values.fontSize
+			end
+			local function child(class)
+				local found = object:FindFirstChildOfClass(class) or Instance.new(class)
+				found.Parent = object
+				return found
+			end
+			if values.borderWidth or values.borderColor then
+				local stroke = child("UIStroke")
+				stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				table.insert(list, { stroke, { Thickness = values.borderWidth, Color = values.borderColor } })
+			end
+			if values.borderRadius then
+				table.insert(list, { child("UICorner"), { CornerRadius = UDim.new(0, values.borderRadius) } })
+			end
+			local pad = {}
+			for _, side in { "Top", "Right", "Bottom", "Left" } do
+				local amount = values["padding" .. side] or values.padding
+				if amount then
+					pad["Padding" .. side] = UDim.new(0, amount)
+				end
+			end
+			if next(pad) then
+				table.insert(list, { child("UIPadding"), pad })
+			end
+			if values.gap then
+				local layout = object:FindFirstChildWhichIsA("UIListLayout", true)
+				if layout then
+					table.insert(list, { layout, { Padding = UDim.new(0, values.gap) } })
+				end
+			end
+			if values.minWidth or values.minHeight or values.maxWidth or values.maxHeight then
+				local limit = child("UISizeConstraint")
+				local low, high = limit.MinSize, limit.MaxSize
+				table.insert(list, { limit, {
+					MinSize = Vector2.new(values.minWidth or low.X, values.minHeight or low.Y),
+					MaxSize = Vector2.new(values.maxWidth or high.X, values.maxHeight or high.Y),
+				} })
+			end
+			table.insert(list, { object, own })
+			return list
+		end
+
+		local run = 0
+		local function play()
+			run += 1
+			local mine = run
+			-- Read the styled transparency once, before the first fade.
+			if next(fades) == nil then
+				fades.BackgroundTransparency = object.BackgroundTransparency
+				if object:IsA("TextLabel") or object:IsA("TextButton") then
+					fades.TextTransparency = object.TextTransparency
+				elseif object:IsA("ImageLabel") or object:IsA("ImageButton") then
+					fades.ImageTransparency = object.ImageTransparency
+				end
+			end
+			task.spawn(function()
+				local cycle = 0
+				while mine == run and object.Parent and (options.count < 0 or cycle < options.count) do
+					local reverse = options.alternate and cycle % 2 == 1
+					for step = 1, #frames do
+						local frame = frames[if reverse then #frames - step + 1 else step]
+						local previous = if step == 1 then nil else frames[if reverse then #frames - step + 2 else step - 1]
+						local duration = if previous then math.abs(frame.at - previous.at) * options.duration else 0
+						for _, goal in goals(frame.values) do
+							for _, name in { "Font", "ZIndex", "LayoutOrder" } do
+								if goal[2][name] ~= nil then
+									goal[1][name] = goal[2][name]
+									goal[2][name] = nil
+								end
+							end
+							if duration > 0 then
+								TweenService:Create(goal[1], TweenInfo.new(duration, options.style, options.direction), goal[2]):Play()
+							else
+								for property, value in goal[2] do
+									goal[1][property] = value
+								end
+							end
+						end
+						if duration > 0 then
+							task.wait(duration)
+						end
+						if mine ~= run then
+							return
+						end
+					end
+					cycle += 1
+				end
+			end)
+		end
+
+		if options.trigger then
+			-- A transition remembers the current values, then tweens to the state and back.
+			local previous
+			local function set(active)
+				if next(fades) == nil then
+					fades.BackgroundTransparency = object.BackgroundTransparency
+					if object:IsA("TextLabel") or object:IsA("TextButton") then
+						fades.TextTransparency = object.TextTransparency
+					end
+				end
+				local list = goals(frames[1].values)
+				if not previous then
+					previous = {}
+					for _, goal in list do
+						local old = {}
+						for property in goal[2] do
+							old[property] = goal[1][property]
+						end
+						table.insert(previous, { goal[1], old })
+					end
+				end
+				for _, goal in if active then list else previous do
+					local smooth = {}
+					for property, value in goal[2] do
+						if property == "Font" or property == "ZIndex" or property == "LayoutOrder" then
+							goal[1][property] = value
+						else
+							smooth[property] = value
+						end
+					end
+					TweenService:Create(goal[1], TweenInfo.new(options.duration, options.style, options.direction), smooth):Play()
+				end
+			end
+			if options.trigger == "hover" then
+				object.MouseEnter:Connect(function() set(true) end)
+				object.MouseLeave:Connect(function() set(false) end)
+			else
+				local function pressed(input)
+					return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+				end
+				object.InputBegan:Connect(function(input) if pressed(input) then set(true) end end)
+				object.InputEnded:Connect(function(input) if pressed(input) then set(false) end end)
+			end
+			return
+		end
+
+		object:GetPropertyChangedSignal("Visible"):Connect(function()
+			if object.Visible then
+				play()
+			end
+		end)
+		play()
+	end
+
+	for _, object in screen:GetDescendants() do
+		start(object)
+	end
+	screen.DescendantAdded:Connect(start)
+end
+
 return Runtime
