@@ -66,6 +66,11 @@ const lussPropertyDocs = {
 const lussValueDocs = {
 	flex: "A flex container.",
 	none: "Hides a GUI object or disables flex.",
+	hidden: "Clips content to the GuiObject bounds.",
+	visible: "Allows content to render outside the GuiObject bounds.",
+	cover: "Crops a background image to fill its bounds.",
+	contain: "Fits the complete background image inside its bounds.",
+	stretch: "Stretches a background image to fill its bounds.",
 	row: "Flex items are laid out horizontally.",
 	column: "Flex items are laid out vertically.",
 	start: "Align at the start edge.",
@@ -283,7 +288,7 @@ function activate(context) {
 			const propertyMatch = line.match(/([A-Za-z][A-Za-z0-9-]*)\s*:/);
 			if (!propertyMatch) return undefined;
 			const valueProperty = propertyMatch[1];
-			const accepted = lussValues[valueProperty];
+			const accepted = richReference.lussProperties[valueProperty]?.values ?? lussValues[valueProperty];
 			const valueDoc = lussValueDocs[word];
 			const markdown = [
 				`**Mochi value for \`${valueProperty}\`: \`${word}\`**`,

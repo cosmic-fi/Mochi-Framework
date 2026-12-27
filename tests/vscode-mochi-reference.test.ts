@@ -19,3 +19,28 @@ test("VS Code Mochi reference covers LUSS properties and values", async () => {
 		assert.ok(reference.lussProperties[property]?.values?.length, `missing values for ${property}`);
 	}
 });
+
+test("VS Code Mochi reference and grammar cover recent LUSS features", async () => {
+	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
+	const reference = JSON.parse(source);
+	const properties = ["overflow", "background-image", "background-size", "background-slice"];
+	for (const property of properties) {
+		const entry = reference.lussProperties[property];
+		assert.ok(entry?.documentation, `missing docs for ${property}`);
+		assert.ok(entry?.values?.length, `missing values for ${property}`);
+		assert.ok(entry?.context, `missing context for ${property}`);
+		assert.ok(entry?.example, `missing example for ${property}`);
+	}
+	assert.deepEqual(reference.lussProperties.overflow.values, ["hidden", "visible"]);
+	assert.match(reference.lussProperties["background-image"].documentation, /Roblox asset/i);
+	assert.deepEqual(reference.lussProperties["background-size"].values, ["cover", "contain", "stretch"]);
+
+	const lussGrammar = await readFile(new URL("../editors/vscode-mochi/syntaxes/luss.tmLanguage.json", import.meta.url), "utf8");
+	for (const property of properties) {
+		assert.ok(lussGrammar.includes(property), `missing syntax highlighting for ${property}`);
+	}
+
+	const lumlGrammar = await readFile(new URL("../editors/vscode-mochi/syntaxes/luml.tmLanguage.json", import.meta.url), "utf8");
+	assert.ok(!reference.elements["image-button"], "image-button must remain unsupported");
+	assert.doesNotMatch(lumlGrammar, /\bimage-button\b/, "image-button must remain unsupported in syntax highlighting");
+});
