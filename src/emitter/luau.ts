@@ -1140,7 +1140,9 @@ function styleRuleProperties(declarations: StyleDeclaration[], isUiRoot = false)
 				break;
 			case "background":
 				if (parseLinearGradient(declaration.value)) {
-					result.BackgroundTransparency = "1";
+					// UIGradient multiplies the background, so it needs an opaque white base.
+					result.BackgroundColor3 = "Color3.new(1, 1, 1)";
+					result.BackgroundTransparency = "0";
 				} else {
 					const color = parseMochiColor(declaration.value);
 					if (color) {
