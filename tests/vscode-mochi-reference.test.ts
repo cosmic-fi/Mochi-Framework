@@ -5,7 +5,7 @@ import test from "node:test";
 test("VS Code Mochi reference covers every public tag and rich hover data", async () => {
 	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
 	const reference = JSON.parse(source);
-	for (const tag of ["ui", "frame", "scroll", "text", "button", "input", "image", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"]) {
+	for (const tag of ["ui", "frame", "scroll", "text", "button", "input", "image", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property", "component", "import", "slot"]) {
 		assert.ok(reference.elements[tag]?.documentation, `missing rich docs for ${tag}`);
 		assert.ok(reference.elements[tag]?.attributes, `missing attributes for ${tag}`);
 	}
@@ -43,4 +43,40 @@ test("VS Code Mochi reference and grammar cover recent LUSS features", async () 
 	const lumlGrammar = await readFile(new URL("../editors/vscode-mochi/syntaxes/luml.tmLanguage.json", import.meta.url), "utf8");
 	assert.ok(!reference.elements["image-button"], "image-button must remain unsupported");
 	assert.doesNotMatch(lumlGrammar, /\bimage-button\b/, "image-button must remain unsupported in syntax highlighting");
+});
+
+test("VS Code Mochi reference and grammar cover component syntax", async () => {
+	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
+	const reference = JSON.parse(source);
+	for (const tag of ["component", "import", "slot"]) {
+		assert.ok(reference.elements[tag]?.documentation, `missing docs for ${tag}`);
+		assert.ok(reference.elements[tag]?.attributes, `missing attributes for ${tag}`);
+		assert.ok(reference.elements[tag]?.example, `missing example for ${tag}`);
+	}
+	assert.ok(reference.elements.component.documentation.includes("exactly one root"));
+	assert.ok(reference.attributes.props?.documentation);
+	assert.ok(reference.attributes.from?.documentation);
+
+	const grammar = await readFile(new URL("../editors/vscode-mochi/syntaxes/luml.tmLanguage.json", import.meta.url), "utf8");
+	for (const token of ["component", "import", "slot", "props", "from", "A-Z"]) {
+		assert.ok(grammar.includes(token), `missing component syntax token ${token}`);
+	}
+});
+
+test("VS Code Mochi reference and grammar cover keyframe animations", async () => {
+	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
+	const reference = JSON.parse(source);
+	assert.ok(reference.lussAtRules.keyframes.documentation);
+	assert.ok(reference.lussProperties.animation.documentation);
+	assert.ok(reference.lussProperties.transition.documentation);
+	for (const property of ["scale", "rotate", "opacity", "border-width", "border-color", "font-family"]) {
+		assert.ok(reference.animationProperties[property]?.documentation, `missing animation docs for ${property}`);
+		assert.ok(reference.animationProperties[property]?.values?.length, `missing animation values for ${property}`);
+	}
+
+	const grammar = await readFile(new URL("../editors/vscode-mochi/syntaxes/luss.tmLanguage.json", import.meta.url), "utf8");
+	for (const token of ["@keyframes", "from", "to", "scale", "rotate", "infinite", "alternate", "ms"]) {
+		assert.ok(grammar.includes(token), `missing animation syntax token ${token}`);
+	}
+	assert.ok(!reference.lussProperties.scale, "keyframe-only properties must not be suggested as regular LUSS properties");
 });

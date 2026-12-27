@@ -129,6 +129,21 @@
       "documentation": "Defines a reusable template with exactly one root element.",
       "attributes": ["name"],
       "example": "<template name=\"Card\">$0</template>"
+    },
+    "component": {
+      "documentation": "Defines a reusable component source file. The component root contains exactly one root element and may include direct child imports and stylesheet links. Props can be interpolated as {name}; slot elements receive children from component usages.",
+      "attributes": ["name", "props"],
+      "example": "<component name=\"Card\" props=\"title: string, count: number = 0\">\n  <frame><text>{title}</text><slot /></frame>\n</component>"
+    },
+    "import": {
+      "documentation": "Imports a component definition into a ui or component root. The capitalized name must match the imported file's component name; from is a path inside the input directory.",
+      "attributes": ["name", "from"],
+      "example": "<import name=\"Card\" from=\"./Card.luml\" />"
+    },
+    "slot": {
+      "documentation": "A component placeholder replaced by child elements supplied at the component usage site.",
+      "attributes": [],
+      "example": "<slot />"
     }
   },
   "lussProperties": {
@@ -164,13 +179,54 @@
     "background": {"documentation":"Solid or linear-gradient background.","values":["transparent","#ffffff","rgb(255, 140, 168)","rgba(255, 140, 168, 0.5)","linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],"context":"GuiObject","example":"background: #ffe6ed;"},
     "color": {"documentation":"Text/foreground color.","values":["transparent","#ffffff","rgb(255, 140, 168)","hsl(345, 100%, 78%)","rebeccapurple"],"context":"Text elements","example":"color: #2a2a2f;"},
     "overflow": {"documentation":"Controls whether a GuiObject clips content to its bounds. Use hidden to clip descendants, or visible to allow content outside the bounds; use a <scroll> element when content must scroll.","values":["hidden","visible"],"context":"GuiObject; <scroll> is the scrolling alternative","example":"overflow: hidden;"},
+    "animation": {"documentation":"Runs a named @keyframes animation on a single class selector in the same stylesheet. Start with the keyframe name and a positive duration; optional easing, iteration count or infinite, and alternate options may follow.","values":["pulse 0.6s","pulse 0.8s ease-in-out infinite","pulse 1s linear 2 alternate"],"context":"Single class selector; keyframes must be declared in this stylesheet","example":"animation: pulse 0.8s ease-in-out infinite;"},
+    "transition": {"documentation":"Transitions supported property changes on a single class selector. Requires a positive duration; easing is optional.","values":["all 0.2s","all 0.2s ease-out","0.5s linear"],"context":"Single class selector; applies to :hover and :active rules","example":"transition: all 0.2s ease-out;"},
     "background-image": {"documentation":"Adds an image background to a single class selector on frame, canvas, button, or text. The url() must use a Roblox asset address (rbxassetid://, rbxasset://, or rbxthumb://); keep background-size and background-slice in the same rule when needed.","values":["url(\"rbxassetid://123456\")","url(\"rbxasset://textures/ui/GuiImagePlaceholder.png\")","url(\"rbxthumb://type=Asset&id=123456&w=150&h=150\")"],"context":"Single class selector; supported elements: frame, canvas, button, and text","example":"background-image: url(\"rbxassetid://123456\");"},
     "background-size": {"documentation":"Controls how a background image is scaled: cover crops to fill, contain fits the full image, and stretch stretches to fill. Use with background-image in the same class rule.","values":["cover","contain","stretch"],"context":"Same single class selector as background-image","example":"background-size: cover;"},
     "background-slice": {"documentation":"Sets nine-slice borders for a background image using inset, source image width, and source image height, all in px. The width and height must each be greater than twice the inset.","values":["12px 100px 100px"],"context":"Same single class selector as background-image","example":"background-slice: 12px 100px 100px;"},
     "font-size": {"documentation":"Positive text size in pixels.","values":["12px","14px","16px","24px"],"context":"Text elements","example":"font-size: 16px;"},
     "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"context":"Text elements","example":"font-family: BuilderSans;"}
   },
+  "lussAtRules": {
+    "keyframes": {"documentation":"Defines a named sequence of animation stops in the same stylesheet as its animation declaration. Use from, to, or percentage stops; at least two stops are required.","values":["from","50%","to"],"example":"@keyframes pulse { from { scale: 1; } to { scale: 1.1; } }"}
+  },
+  "animationOptions": {
+    "documentation":"Animation durations use a positive number followed by ms or s. Optional easing, positive iteration count or infinite, and alternate options may follow the keyframe name and duration.",
+    "values":["0.2s","0.6s","1s","100ms","linear","ease-in","ease-out","ease-in-out","back-out","bounce-out","infinite","alternate"]
+  },
+  "animationProperties": {
+    "scale": {"documentation":"Numeric scale value in a keyframe.","values":["0.9","1","1.1"],"example":"scale: 1.1;"},
+    "rotate": {"documentation":"Rotation in degrees in a keyframe.","values":["0deg","5deg","-5deg"],"example":"rotate: 5deg;"},
+    "opacity": {"documentation":"Numeric opacity value in a keyframe.","values":["0","0.5","1"],"example":"opacity: 0.5;"},
+    "width": {"documentation":"Animated width as px or percent.","values":["10px","50%"],"example":"width: 50%;"},
+    "height": {"documentation":"Animated height as px or percent.","values":["10px","50%"],"example":"height: 50%;"},
+    "left": {"documentation":"Animated left edge as px or percent.","values":["0px","50%"],"example":"left: 50%;"},
+    "right": {"documentation":"Animated right edge as px or percent.","values":["0px","20px"],"example":"right: 20px;"},
+    "top": {"documentation":"Animated top edge as px or percent.","values":["0px","50%"],"example":"top: 50%;"},
+    "bottom": {"documentation":"Animated bottom edge as px or percent.","values":["0px","20px"],"example":"bottom: 20px;"},
+    "border-width": {"documentation":"Animated border width in px.","values":["1px","4px"],"example":"border-width: 4px;"},
+    "border-radius": {"documentation":"Animated corner radius in px.","values":["0px","8px"],"example":"border-radius: 8px;"},
+    "border-color": {"documentation":"Animated border color as a six-digit hex color.","values":["#000000","#ff8ca8"],"example":"border-color: #ff8ca8;"},
+    "font-size": {"documentation":"Animated text size in px.","values":["12px","24px"],"example":"font-size: 24px;"},
+    "font-family": {"documentation":"Animated Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"example":"font-family: GothamBold;"},
+    "background": {"documentation":"Animated solid background color as a six-digit hex color.","values":["#ffffff","#ff8ca8"],"example":"background: #ff8ca8;"},
+    "color": {"documentation":"Animated text color as a six-digit hex color.","values":["#ffffff","#2a2a2f"],"example":"color: #2a2a2f;"},
+    "gap": {"documentation":"Animated layout gap in px.","values":["0px","8px"],"example":"gap: 8px;"},
+    "padding": {"documentation":"Animated padding in px.","values":["0px","8px"],"example":"padding: 8px;"},
+    "padding-top": {"documentation":"Animated top padding in px.","values":["0px","8px"],"example":"padding-top: 8px;"},
+    "padding-right": {"documentation":"Animated right padding in px.","values":["0px","8px"],"example":"padding-right: 8px;"},
+    "padding-bottom": {"documentation":"Animated bottom padding in px.","values":["0px","8px"],"example":"padding-bottom: 8px;"},
+    "padding-left": {"documentation":"Animated left padding in px.","values":["0px","8px"],"example":"padding-left: 8px;"},
+    "min-width": {"documentation":"Animated minimum width in px.","values":["0px","100px"],"example":"min-width: 100px;"},
+    "max-width": {"documentation":"Animated maximum width in px.","values":["100px","320px"],"example":"max-width: 320px;"},
+    "min-height": {"documentation":"Animated minimum height in px.","values":["0px","100px"],"example":"min-height: 100px;"},
+    "max-height": {"documentation":"Animated maximum height in px.","values":["100px","200px"],"example":"max-height: 200px;"},
+    "z-index": {"documentation":"Animated integer stacking order.","values":["0","1","10"],"example":"z-index: 10;"},
+    "order": {"documentation":"Animated integer flex order.","values":["-1","0","1"],"example":"order: 1;"}
+  },
   "attributes": {
+    "props": {"documentation":"Comma-separated component prop declarations using name: string, number, or boolean, optionally followed by = default. Prop values can be interpolated with {propName}.","values":["title: string","price: number = 0","enabled: boolean = true"]},
+    "from": {"documentation":"Path to a component file inside the input directory.","values":["./Card.luml","./components/Badge.luml"]},
     "enabled": {"documentation":"Initial enabled state.","values":["true","false"]},
     "visible": {"documentation":"Initial visibility state.","values":["true","false"]},
     "active": {"documentation":"Initial active/input state.","values":["true","false"]},

@@ -7,7 +7,11 @@
       "name": "comment.block.luml"
     },
     {
-      "match": "</?(?:ui|frame|scroll|text|button|input|image|canvas|viewport|video|billboard|surface|grid|table|pages|corner|stroke|gradient|padding|aspect-ratio|size-constraint|text-size-constraint|flex-item|property|link|template)(?=[\\s/>])",
+      "match": "</?(?:ui|frame|scroll|text|button|input|image|canvas|viewport|video|billboard|surface|grid|table|pages|corner|stroke|gradient|padding|aspect-ratio|size-constraint|text-size-constraint|flex-item|property|link|template|component|import|slot)(?=[\\s/>])",
+      "name": "entity.name.tag.luml"
+    },
+    {
+      "match": "</?[A-Z][A-Za-z0-9_-]*(?=[\\s/>])",
       "name": "entity.name.tag.luml"
     },
     {
@@ -15,7 +19,7 @@
       "name": "invalid.illegal.tag.luml"
     },
     {
-      "match": "\\b(?:name|enabled|reset-on-spawn|ignore-inset|z-index-behavior|display-order|auto-localize|clips-descendants|id|class|visible|active|selectable|interactable|rotation|z-index|rich-text|text-wrapped|text-scaled|text-truncate|text-editable|clear-text-on-focus|multi-line|scrolling-enabled|scroll-bar-thickness|elastic-behavior|automatic-canvas-size|scroll-direction|scale-type|src|href|adornee|always-on-top|brightness|max-distance|light-influence|pixels-per-stud|sizing-mode|tool-punch-through-distance|z-offset|fill-direction|horizontal-alignment|vertical-alignment|sort-order|radius|thickness|ratio|min-text-size|max-text-size|top|right|bottom|left|type|enum|value)\\b(?=\\s*=)",
+      "match": "\\b(?:name|props|from|enabled|reset-on-spawn|ignore-inset|z-index-behavior|display-order|auto-localize|clips-descendants|id|class|visible|active|selectable|interactable|rotation|z-index|rich-text|text-wrapped|text-scaled|text-truncate|text-editable|clear-text-on-focus|multi-line|scrolling-enabled|scroll-bar-thickness|elastic-behavior|automatic-canvas-size|scroll-direction|scale-type|src|href|adornee|always-on-top|brightness|max-distance|light-influence|pixels-per-stud|sizing-mode|tool-punch-through-distance|z-offset|fill-direction|horizontal-alignment|vertical-alignment|sort-order|radius|thickness|ratio|min-text-size|max-text-size|top|right|bottom|left|type|enum|value)\\b(?=\\s*=)",
       "name": "entity.other.attribute-name.luml"
     },
     {

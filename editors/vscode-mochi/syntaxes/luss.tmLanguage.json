@@ -2,11 +2,13 @@
   "scopeName": "source.css.luss",
   "patterns": [
     { "match": "/\\*[\\s\\S]*?\\*/", "name": "comment.block.luss" },
+    { "match": "@keyframes\\s+[A-Za-z_][A-Za-z0-9_-]*", "name": "keyword.control.at-rule.luss" },
+    { "match": "\\b(?:from|to)\\b|\\b\\d+(?:\\.\\d+)?%(?=\\s*\\{)", "name": "constant.numeric.keyframe-stop.luss" },
     { "match": "^\\s*([.#:]?[A-Za-z][A-Za-z0-9_.:#> &*-]*)\\s*(?=\\{)", "captures": { "1": { "name": "entity.name.tag.css" } } },
-    { "match": "(--[A-Za-z0-9_-]+|\\b(?:width|height|min-width|max-width|min-height|max-height|display|flex-direction|flex-grow|flex-shrink|flex-basis|align-self|order|gap|justify-content|align-items|place-content|place-items|place-self|position|left|right|top|bottom|margin|margin-top|margin-right|margin-bottom|margin-left|padding|padding-top|padding-right|padding-bottom|padding-left|border-radius|border|background|background-image|background-size|background-slice|color|overflow|font-size|font-family)\\b)(?=\\s*:)", "name": "support.type.property-name.luss" },
-    { "match": "\\b(?:auto|none|flex|row|column|start|center|end|stretch|space-between|absolute|transparent|hidden|visible|cover|contain|Gotham|Arial|SourceSansPro|BuilderSans)\\b", "name": "constant.language.luss" },
+    { "match": "(--[A-Za-z0-9_-]+|\\b(?:width|height|min-width|max-width|min-height|max-height|display|flex-direction|flex-grow|flex-shrink|flex-basis|align-self|order|gap|justify-content|align-items|place-content|place-items|place-self|position|left|right|top|bottom|margin|margin-top|margin-right|margin-bottom|margin-left|padding|padding-top|padding-right|padding-bottom|padding-left|border-radius|border|background|background-image|background-size|background-slice|color|overflow|font-size|font-family|animation|transition|scale|rotate|opacity|border-width|border-color)\\b)(?=\\s*:)", "name": "support.type.property-name.luss" },
+    { "match": "\\b(?:auto|none|flex|row|column|start|center|end|stretch|space-between|absolute|transparent|hidden|visible|cover|contain|linear|ease-in|ease-out|ease-in-out|back-out|bounce-out|infinite|alternate|from|to|Gotham|Arial|SourceSansPro|BuilderSans)\\b", "name": "constant.language.luss" },
     { "match": "#[0-9A-Fa-f]{6}\\b", "name": "constant.numeric.hex.luss" },
-    { "match": "(?:-?(?:\\d+\\.?\\d*|\\.\\d+))(?:px|%)", "name": "constant.numeric.unit.luss" },
+    { "match": "(?:-?(?:\\d+\\.?\\d*|\\.\\d+))(?:px|%|deg|ms|s)", "name": "constant.numeric.unit.luss" },
     { "match": "\\b(?:calc)\\b", "name": "support.function.luss" }
   ]
 }

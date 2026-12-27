@@ -2,6 +2,9 @@ const vscode = require("vscode");
 const cp = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");
+const { formatLuml: formatLumlText, formatLuss: formatLussText } = require("./formatters.cjs");
+const { getImportedComponents } = require("./component-support.cjs");
+const { getKeyframeNames, getPropertyInfo, isInsideKeyframes } = require("./animation-support.cjs");
 
 const richReference = JSON.parse(fs.readFileSync(path.join(__dirname, "reference.json"), "utf8"));
 
@@ -15,7 +18,7 @@ const lumlAttributes = [
 	"pixels-per-stud", "sizing-mode", "tool-punch-through-distance", "z-offset",
 	"fill-direction", "horizontal-alignment", "vertical-alignment", "sort-order",
 	"radius", "thickness", "ratio", "min-text-size", "max-text-size", "top", "right", "bottom", "left",
-	"name", "type", "enum", "value", "id",
+	"name", "props", "from", "type", "enum", "value", "id",
 ];
 const lussProperties = Object.keys(richReference.lussProperties);
 
@@ -81,6 +84,16 @@ const lussValueDocs = {
 	auto: "Use Mochi/Roblox automatic sizing or behavior.",
 	absolute: "Use edge-based positioning.",
 	transparent: "No color or fully transparent visual fill.",
+	linear: "Use a constant animation rate.",
+	"ease-in": "Start the animation slowly.",
+	"ease-out": "End the animation slowly.",
+	"ease-in-out": "Start and end the animation slowly.",
+	"back-out": "Ease out with a slight overshoot.",
+	"bounce-out": "Ease out with a bounce.",
+	infinite: "Repeat the animation without stopping.",
+	alternate: "Alternate direction on each animation iteration.",
+	"0.6s": "Animation duration of six tenths of a second.",
+	"100ms": "Animation duration of one tenth of a second.",
 	Gotham: "Roblox Gotham font.",
 	Arial: "Roblox Arial font.",
 	SourceSansPro: "Roblox SourceSansPro font.",
@@ -226,11 +239,18 @@ function activate(context) {
 					return item;
 				});
 			}
-			return lumlTags.map((name) => {
+			const importedComponents = getImportedComponents(document.getText());
+			const componentNames = new Set(importedComponents.map((component) => component.name));
+			return [...new Set([...lumlTags, ...componentNames])].map((name) => {
 				const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Class);
 				const rich = richReference.elements[name];
-				item.documentation = new vscode.MarkdownString(`${rich.documentation}\n\nExample:\n\n\`\`\`luml\n${rich.example}\n\`\`\``);
-				item.insertText = new vscode.SnippetString(rich.example?.replace("$0", "$0") ?? `<${name}>$0</${name}>`);
+				const imported = importedComponents.find((component) => component.name === name);
+				item.documentation = rich
+					? new vscode.MarkdownString(`${rich.documentation}\n\nExample:\n\n\`\`\`luml\n${rich.example}\n\`\`\``)
+					: new vscode.MarkdownString(`**Imported Mochi component <${name}>**\n\nImported from \`${imported.from}\`. Component props are defined by its \`<component>\` root.`);
+				item.insertText = new vscode.SnippetString(
+					rich?.example?.replace("$0", "$0") ?? `<${name}>$0</${name}>`,
+				);
 				return item;
 			});
 		},
@@ -239,14 +259,39 @@ function activate(context) {
 	context.subscriptions.push(vscode.languages.registerCompletionItemProvider("luss", {
 		provideCompletionItems(document, position) {
 			const linePrefix = document.lineAt(position).text.slice(0, position.character);
+			const source = document.getText();
+			const insideKeyframes = isInsideKeyframes(source, document.offsetAt(position));
+			const atRulePrefix = linePrefix.match(/@[\w-]*$/);
+			if (atRulePrefix) {
+				const item = new vscode.CompletionItem("@keyframes", vscode.CompletionItemKind.Keyword);
+				const start = position.character - atRulePrefix[0].length;
+				item.range = new vscode.Range(position.line, start, position.line, position.character);
+				item.insertText = new vscode.SnippetString("@keyframes ${1:pulse} {\n\tfrom {\n\t\tscale: 1;\n\t}\n\tto {\n\t\tscale: 1.1;\n\t}\n}");
+				item.documentation = richReference.lussAtRules.keyframes.documentation;
+				return [item];
+			}
 			const valueContext = linePrefix.match(/([A-Za-z][A-Za-z0-9-]*)\s*:\s*([^;}]*)$/);
 			if (valueContext) {
 				const property = valueContext[1];
 				const valuePrefix = valueContext[2];
-				const values = richReference.lussProperties[property]?.values ?? lussValues[property] ?? [];
+				let values = insideKeyframes
+					? getPropertyInfo(richReference, property, true)?.values ?? []
+					: getPropertyInfo(richReference, property, false)?.values ?? lussValues[property] ?? [];
+				let start = position.character - valuePrefix.length;
+				if (property === "animation" && !insideKeyframes) {
+					const names = getKeyframeNames(source);
+					const parts = valuePrefix.trim().split(/\s+/).filter(Boolean);
+					if (parts.length <= 1 && !/\s$/.test(valuePrefix)) {
+						const typedName = parts[0] ?? "";
+						values = names.filter((name) => name.startsWith(typedName)).map((name) => `${name} 0.6s ease-in-out`);
+					} else {
+						const typedOption = valuePrefix.match(/\S+$/)?.[0] ?? "";
+						values = richReference.animationOptions.values.filter((value) => value.startsWith(typedOption));
+						start = position.character - typedOption.length;
+					}
+				}
 				const generic = ["0", "1px", "8px", "16px", "100%", "calc(100% - 20px)", "transparent", "#ffffff"];
-				const candidates = values.length > 0 ? values : generic;
-				const start = position.character - valuePrefix.length;
+				const candidates = values.length > 0 ? values : property === "animation" || insideKeyframes ? [] : generic;
 				return candidates.map((value) => {
 					const item = new vscode.CompletionItem(value, vscode.CompletionItemKind.Value);
 					item.range = new vscode.Range(position.line, start, position.line, position.character);
@@ -255,29 +300,43 @@ function activate(context) {
 					return item;
 				});
 			}
-			return lussProperties.map((name) => {
+			const properties = insideKeyframes ? Object.keys(richReference.animationProperties) : lussProperties;
+			return properties.map((name) => {
 				const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Property);
 				item.insertText = new vscode.SnippetString(`${name}: $1;`);
-				const rich = richReference.lussProperties[name];
+				const rich = insideKeyframes
+					? richReference.animationProperties[name]
+					: richReference.lussProperties[name];
 				item.documentation = new vscode.MarkdownString(
 					`${rich?.documentation ?? lussPropertyDocs[name] ?? ""}\n\n` +
-					`Context: ${rich?.context ?? "Mochi LUSS"}\n\n` +
+					`Context: ${rich?.context ?? (insideKeyframes ? "Keyframe declaration" : "Mochi LUSS")}\n\n` +
 					`Example: \`${rich?.example ?? ""}\`\n\n` +
 					(rich?.values?.length ? `Values:\n\n${rich.values.map((value) => `- \`${value}\``).join("\n")}` : ""),
 				);
 				return item;
 			});
 		},
-	}, "-", " ", ":"));
+	}, "-", " ", ":", "@"));
 
 	context.subscriptions.push(vscode.languages.registerHoverProvider("luss", {
 		provideHover(document, position) {
-			const range = document.getWordRangeAtPosition(position, /[A-Za-z][A-Za-z0-9_-]*|#[0-9A-Fa-f]{6}/);
+			const range = document.getWordRangeAtPosition(position, /[A-Za-z][A-Za-z0-9_-]*|#[0-9A-Fa-f]{6}|\d+(?:\.\d+)?%/);
 			if (!range) return undefined;
 			const word = document.getText(range);
-			const property = (richReference.lussProperties[word] || lussPropertyDocs[word]) ? word : null;
+			const source = document.getText();
+			const insideKeyframes = isInsideKeyframes(source, document.offsetAt(position));
+			const atRule = richReference.lussAtRules?.[word];
+			if (atRule) {
+				const markdown = `**Mochi \`@${word}\`**\n\n${atRule.documentation}\n\nExample:\n\n\`\`\`luss\n${atRule.example}\n\`\`\``;
+				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+			}
+			if (insideKeyframes && /^(from|to|\d+(?:\.\d+)?%)$/.test(word)) {
+				return new vscode.Hover(new vscode.MarkdownString(`**Keyframe stop \`${word}\`**\n\nUse \`from\`, \`to\`, or a percentage from \`0%\` through \`100%\` to set the animation progress.`), range);
+			}
+			const richProperty = getPropertyInfo(richReference, word, insideKeyframes);
+			const property = richProperty || (!insideKeyframes && lussPropertyDocs[word]) ? word : null;
 			if (property) {
-				const rich = richReference.lussProperties[property];
+				const rich = richProperty;
 				const markdown = rich
 					? `**Mochi ${property}**\n\n${rich.documentation}\n\nContext: ${rich.context}\n\nExample: \`${rich.example}\`\n\nValues:\n\n${rich.values.map((value) => `- \`${value}\``).join("\n")}`
 					: lussPropertyDocs[property];
@@ -288,8 +347,10 @@ function activate(context) {
 			const propertyMatch = line.match(/([A-Za-z][A-Za-z0-9-]*)\s*:/);
 			if (!propertyMatch) return undefined;
 			const valueProperty = propertyMatch[1];
-			const accepted = richReference.lussProperties[valueProperty]?.values ?? lussValues[valueProperty];
-			const valueDoc = lussValueDocs[word];
+			const accepted = insideKeyframes
+				? richReference.animationProperties[valueProperty]?.values
+				: richReference.lussProperties[valueProperty]?.values ?? lussValues[valueProperty];
+			const valueDoc = lussValueDocs[word] ?? (insideKeyframes ? `Animation value for ${valueProperty}.` : undefined);
 			const markdown = [
 				`**Mochi value for \`${valueProperty}\`: \`${word}\`**`,
 				valueDoc ?? "",
@@ -304,6 +365,11 @@ function activate(context) {
 			const range = document.getWordRangeAtPosition(position, /[A-Za-z][A-Za-z0-9_-]*/);
 			if (!range) return undefined;
 			const word = document.getText(range);
+			const imported = getImportedComponents(document.getText()).find((component) => component.name === word);
+			if (imported) {
+				const markdown = `**Imported Mochi component <${word}>**\n\nImported from \`${imported.from}\`. Its props are defined by the component file.\n\nExample:\n\n\`\`\`luml\n<${word}>$0</${word}>\n\`\`\``;
+				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+			}
 			const element = richReference.elements[word];
 			if (element) {
 				const markdown = `**Mochi <${word}>**\n\n${element.documentation}\n\nAttributes:\n\n${element.attributes.map((attribute) => `- \`${attribute}\``).join("\n")}\n\nExample:\n\n\`\`\`luml\n${element.example}\n\`\`\``;
@@ -333,40 +399,12 @@ function activate(context) {
 	}));
 
 	context.subscriptions.push(vscode.languages.registerDocumentFormattingEditProvider(["luml", "luss"], {
-		provideDocumentFormattingEdits(document) {
-			const text = document.getText();
-			if (document.languageId === "luml") return formatLuml(document, text);
-			return formatLuss(document, text);
+		provideDocumentFormattingEdits(document, options) {
+			const format = document.languageId === "luml" ? formatLumlText : formatLussText;
+			const formatted = format(document.getText(), options);
+			return [vscode.TextEdit.replace(fullRange(document), formatted)];
 		},
 	}));
-}
-
-function formatLuml(document, text) {
-	const lines = text.replace(/>\s*</g, ">\n<").split(/\r?\n/);
-	let depth = 0;
-	const formatted = lines.map((raw) => {
-		const line = raw.trim();
-		if (!line) return "";
-		if (/^<\//.test(line)) depth = Math.max(0, depth - 1);
-		const output = `${"\t".repeat(depth)}${line}`;
-		if (/^<[A-Za-z][^>]*>$/.test(line) && !/^<[/!?]/.test(line) && !/<\/[A-Za-z]/.test(line) && !/\/>$/.test(line)) depth += 1;
-		return output;
-	});
-	return [vscode.TextEdit.replace(fullRange(document), formatted.join("\n").replace(/\n{3,}/g, "\n\n"))];
-}
-
-function formatLuss(document, text) {
-	const lines = text.split(/\r?\n/);
-	let indent = 0;
-	const formatted = lines.map((raw) => {
-		const line = raw.trim();
-		if (!line) return "";
-		if (/^}/.test(line)) indent = Math.max(0, indent - 1);
-		const output = `${"\t".repeat(indent)}${line}`;
-		if (/{[^}]*$/.test(line)) indent += 1;
-		return output;
-	});
-	return [vscode.TextEdit.replace(fullRange(document), formatted.join("\n"))];
 }
 
 function fullRange(document) {

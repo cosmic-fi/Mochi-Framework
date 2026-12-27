@@ -9,7 +9,9 @@ Language support for Mochi `.luml` markup and `.luss` stylesheets.
 - Syntax highlighting and language configuration
 - Tag, attribute, style-property, and value completions
 - Context-aware hover documentation and reference links
-- Basic `.luml` and `.luss` document formatting
+- Component definitions, imports, slots, and imported component completion
+- `@keyframes` animation completions and context-aware property documentation
+- Deterministic `.luml` and `.luss` formatting that follows VS Code's indentation settings and preserves content
 - `mochi check` diagnostics when a supported file opens or saves
 
 ## Requirements
@@ -27,6 +29,9 @@ npm install --global mochi-roblox-ui
 Open a folder containing `mochi.project.json` or `luml.toml`, then open a
 `.luml` or `.luss` file. Configure `mochi.command` if the executable is not
 available as `mochi` on `PATH`.
+
+Formatting uses the active editor's `insertSpaces` and `tabSize` settings.
+Run **Format Document** to format the current `.luml` or `.luss` file.
 
 ## Settings
 
