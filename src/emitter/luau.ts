@@ -11,7 +11,6 @@ const ROBLOX_CLASSES: Record<string, string> = {
 	button: "TextButton",
 	input: "TextBox",
 	image: "ImageLabel",
-	"image-button": "ImageButton",
 	canvas: "CanvasGroup",
 	viewport: "ViewportFrame",
 	video: "VideoFrame",
@@ -66,13 +65,13 @@ export function resolvedStyleDeclarationsForUi(ir: UiIR): Map<LumlElement, Recor
 		const inherited: Record<string, string> = {};
 		for (const node of chain) {
 			const declarations = effectiveDeclarations(node);
-			for (const property of ["color", "font-size", "font-family"]) {
+			for (const property of ["color", "font-size", "overflow", "font-family"]) {
 				if (declarations[property]) inherited[property] = declarations[property].value;
 			}
 		}
 		const own = resolved.get(info.element);
 		if (!own) continue;
-		for (const property of ["color", "font-size", "font-family"]) {
+		for (const property of ["color", "font-size", "overflow", "font-family"]) {
 			if (own[property] === undefined && inherited[property] !== undefined) own[property] = inherited[property];
 		}
 	}
@@ -353,7 +352,7 @@ function emitNode(
 		lines.push(`\t${info.variable}.Text = ${luaString(element.text ?? "")}`);
 	} else if (element.tag === "button") {
 		lines.push(`\t${info.variable}.Text = ${luaString(element.children.length === 0 ? element.text ?? "" : "")}`);
-	} else if (element.tag === "image" || element.tag === "image-button") {
+	} else if (element.tag === "image") {
 		lines.push(`\t${info.variable}.Image = ${luaString(element.attributes.src ?? "")}`);
 	} else if (element.tag === "video") {
 		lines.push(`\t${info.variable}.Video = ${luaString(element.attributes.src ?? "")}`);
@@ -391,7 +390,7 @@ function emitTemplateNode(
 		lines.push(`\t\t${variable}.Text = ${templateValue(element.text ?? "")}`);
 	} else if (element.tag === "button") {
 		lines.push(`\t\t${variable}.Text = ${templateValue(element.children.length === 0 ? element.text ?? "" : "")}`);
-	} else if (element.tag === "image" || element.tag === "image-button") {
+	} else if (element.tag === "image") {
 		lines.push(`\t\t${variable}.Image = ${templateValue(element.attributes.src ?? "")}`);
 	} else if (element.tag === "video") {
 		lines.push(`\t\t${variable}.Video = ${templateValue(element.attributes.src ?? "")}`);
@@ -1032,7 +1031,7 @@ function inheritedTextProperties(info: NodeInfo): Record<string, string> {
 	const computed: Record<string, StyleDeclaration> = {};
 	for (const node of chain) {
 		const declarations = effectiveDeclarations(node);
-		for (const property of ["color", "font-size", "font-family"]) {
+		for (const property of ["color", "font-size", "overflow", "font-family"]) {
 			if (declarations[property]) computed[property] = declarations[property];
 		}
 	}
@@ -1137,6 +1136,9 @@ function styleRuleProperties(declarations: StyleDeclaration[], isUiRoot = false)
 			case "height":
 				sizes.height = dimension(declaration.value);
 				if (declaration.value === "auto") result.AutomaticSize = "Enum.AutomaticSize.Y";
+				break;
+			case "overflow":
+				result.ClipsDescendants = String(declaration.value === "hidden");
 				break;
 			case "background":
 				if (parseLinearGradient(declaration.value)) {

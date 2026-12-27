@@ -35,11 +35,6 @@
       "attributes": ["id", "class", "src", "visible", "scale-type", "image-color", "image-opacity"],
       "example": "<image src=\"rbxassetid://123456\" />"
     },
-    "image-button": {
-      "documentation": "A native ImageButton. Requires src and supports button/image state.",
-      "attributes": ["id", "class", "src", "visible", "active", "selectable", "interactable", "scale-type"],
-      "example": "<image-button id=\"icon\" src=\"rbxassetid://123456\" />"
-    },
     "canvas": {
       "documentation": "A native CanvasGroup for grouped compositing.",
       "attributes": ["id", "class", "visible", "clips-descendants", "group-color", "opacity"],
@@ -168,6 +163,7 @@
     "box-shadow": {"documentation":"Mochi box shadow lowered to Roblox UIShadow.","values":["4px 8px 12px #00000080","inset 0px 2px 4px #00000040"],"context":"GuiObject","example":"box-shadow: 4px 8px 12px #00000080;"},
     "background": {"documentation":"Solid or linear-gradient background.","values":["transparent","#ffffff","rgb(255, 140, 168)","rgba(255, 140, 168, 0.5)","linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],"context":"GuiObject","example":"background: #ffe6ed;"},
     "color": {"documentation":"Text/foreground color.","values":["transparent","#ffffff","rgb(255, 140, 168)","hsl(345, 100%, 78%)","rebeccapurple"],"context":"Text elements","example":"color: #2a2a2f;"},
+    "overflow": {"documentation":"Clips children to the element bounds.","values":["hidden","visible"],"context":"GuiObject","example":"overflow: hidden;"},
     "font-size": {"documentation":"Positive text size in pixels.","values":["12px","14px","16px","24px"],"context":"Text elements","example":"font-size: 16px;"},
     "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"context":"Text elements","example":"font-family: BuilderSans;"}
   },

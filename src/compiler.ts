@@ -5,8 +5,9 @@ import { checkStyles, checkUiTree, resolveRuleValues } from "./checker/index.ts"
 import { emitLuau } from "./emitter/luau.ts";
 import { createUiIR } from "./ir/index.ts";
 import { emitAnimations, extractAnimations, type Animation } from "./animation.ts";
+import { emitBackgrounds, extractBackgrounds, type Background } from "./background.ts";
 import { expandComponents, scopeStyles } from "./components.ts";
-import { parseMarkup, type LumlDiagnostic } from "./parser/markup.ts";
+import { parseMarkup, type LumlDiagnostic, type LumlElement } from "./parser/markup.ts";
 import { parseStyles, type StyleDeclaration, type StyleRule } from "./parser/style.ts";
 import { createPreviewUi, type PreviewCompileResult, type PreviewUi } from "./preview/model.ts";
 
@@ -85,6 +86,7 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 
 		const styleRules: StyleRule[] = [];
 		const animations: Animation[] = [];
+		const backgrounds: Background[] = [];
 		const variables: Record<string, StyleDeclaration> = {};
 		const links = root.children.filter((child) => child.tag === "link");
 		for (const link of links) {
@@ -135,7 +137,10 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 				}
 				throw error;
 			}
-			const extracted = extractAnimations(styleSource, relativeStylePath);
+			const images = extractBackgrounds(styleSource, relativeStylePath);
+			diagnostics.push(...images.diagnostics);
+			backgrounds.push(...images.backgrounds);
+			const extracted = extractAnimations(images.source, relativeStylePath);
 			diagnostics.push(...extracted.diagnostics);
 			animations.push(...extracted.animations);
 			const styleParseResult = parseStyles(extracted.source, relativeStylePath);
@@ -153,7 +158,10 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 				diagnostics.push({ file: style.file, position: { line: 1, column: 1 }, message: "Component stylesheet does not exist.", suggestedFix: "Create it or fix the href." });
 				continue;
 			}
-			const extracted = extractAnimations(scopeStyles(styleSource, style.scope), style.file);
+			const images = extractBackgrounds(scopeStyles(styleSource, style.scope), style.file);
+			diagnostics.push(...images.diagnostics);
+			backgrounds.push(...images.backgrounds);
+			const extracted = extractAnimations(images.source, style.file);
 			diagnostics.push(...extracted.diagnostics);
 			animations.push(...extracted.animations);
 			const result = parseStyles(extracted.source, style.file);
@@ -168,6 +176,16 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 			? path.relative(absoluteInput, path.resolve(absoluteInput, path.dirname(relativeMarkupPath), links[0].attributes.href)).split(path.sep).join("/")
 			: relativeMarkupPath;
 		diagnostics.push(...checkStyles(checkedStyles, styleFile, root));
+		// The image is layered inside the element, which only works for these tags.
+		const supported = ["frame", "canvas", "button", "text"];
+		const checkBackgrounds = (element: LumlElement) => {
+			const classes = (element.attributes.class ?? "").split(/\s+/);
+			if (!supported.includes(element.tag) && backgrounds.some((item) => classes.includes(item.className))) {
+				diagnostics.push({ file: relativeMarkupPath, position: element.position, message: `background-image is not supported on <${element.tag}>.`, suggestedFix: `Use it on ${supported.join(", ")}.` });
+			}
+			element.children.forEach(checkBackgrounds);
+		};
+		checkBackgrounds(root);
 		if (diagnostics.length > diagnosticsBeforeFile) {
 			continue;
 		}
@@ -180,7 +198,7 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 			})),
 		}));
 		const ir = createUiIR(moduleName, root, resolvedRules);
-		const luau = emitLuau(ir).replace("\treturn handle\n", () => `${emitAnimations(animations)}\treturn handle\n`);
+		const luau = emitLuau(ir).replace("\treturn handle\n", () => `${emitBackgrounds(backgrounds)}${emitAnimations(animations)}\treturn handle\n`);
 		files.push({ path: moduleName, source: luau });
 		if (includePreview) uis.push(createPreviewUi(ir, relativeMarkupPath));
 	}

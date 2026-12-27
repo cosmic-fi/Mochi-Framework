@@ -5,7 +5,7 @@ import test from "node:test";
 test("VS Code Mochi reference covers every public tag and rich hover data", async () => {
 	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
 	const reference = JSON.parse(source);
-	for (const tag of ["ui", "frame", "scroll", "text", "button", "input", "image", "image-button", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"]) {
+	for (const tag of ["ui", "frame", "scroll", "text", "button", "input", "image", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"]) {
 		assert.ok(reference.elements[tag]?.documentation, `missing rich docs for ${tag}`);
 		assert.ok(reference.elements[tag]?.attributes, `missing attributes for ${tag}`);
 	}

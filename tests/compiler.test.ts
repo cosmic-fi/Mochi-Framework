@@ -117,7 +117,7 @@ test("preserves ancestor hover and active shadow selectors when rebinding sizes"
 
 test("emits additional Roblox GUI element classes", async () => {
 	const root = await createProject(
-		'<ui name="RichGui"><canvas id="canvas" /><image-button id="imageButton" src="rbxassetid://123" /><viewport id="viewport" /><video id="video" src="rbxassetid://456" looped="true" playing="false" volume="0.5" /></ui>',
+		'<ui name="RichGui"><canvas id="canvas" /><viewport id="viewport" /><video id="video" src="rbxassetid://456" looped="true" playing="false" volume="0.5" /></ui>',
 		"",
 	);
 	try {
@@ -125,7 +125,6 @@ test("emits additional Roblox GUI element classes", async () => {
 		assert.deepEqual(result.diagnostics, []);
 		assert.equal(result.files.length, 1);
 		assert.match(result.files[0].source, /Instance\.new\("CanvasGroup"\)/);
-		assert.match(result.files[0].source, /Instance\.new\("ImageButton"\)/);
 		assert.match(result.files[0].source, /Instance\.new\("ViewportFrame"\)/);
 		assert.match(result.files[0].source, /Instance\.new\("VideoFrame"\)/);
 		assert.match(result.files[0].source, /\.Looped = true/);

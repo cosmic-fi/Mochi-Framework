@@ -2,7 +2,7 @@ import type { LumlDiagnostic, LumlElement } from "../parser/markup.ts";
 import type { StyleDeclaration, StyleSheet, StyleRule } from "../parser/style.ts";
 import { parseLinearGradient, parseMochiColor } from "../color.ts";
 
-const TAGS = new Set(["ui", "frame", "scroll", "text", "button", "input", "image", "image-button", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"]);
+const TAGS = new Set(["ui", "frame", "scroll", "text", "button", "input", "image", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"]);
 const STYLE_PROPERTIES = new Set([
 	"width", "height", "min-width", "max-width", "min-height", "max-height",
 	"display", "flex-direction", "flex-grow", "flex-shrink", "flex-basis",
@@ -10,7 +10,7 @@ const STYLE_PROPERTIES = new Set([
 	"left", "right", "top", "bottom", "margin", "margin-top", "margin-right",
 	"margin-bottom", "margin-left", "padding", "padding-top", "padding-right",
 	"padding-bottom", "padding-left", "border-radius", "border", "background",
-	"color", "font-size", "font-family", "place-content", "place-items", "place-self", "box-shadow",
+	"color", "font-size", "font-family", "overflow", "place-content", "place-items", "place-self", "box-shadow",
 ]);
 
 const FLEX_CONTAINER_PROPERTIES = new Set([
@@ -139,7 +139,7 @@ export function checkUiTree(root: LumlElement, file: string): LumlDiagnostic[] {
 				suggestedFix: "Use plain button text or move the text into a child element.",
 			});
 		}
-		if ((element.tag === "image" || element.tag === "image-button" || element.tag === "video") && !element.attributes.src) {
+		if ((element.tag === "image" || element.tag === "video") && !element.attributes.src) {
 			diagnostics.push({
 				file,
 				position: element.position,
@@ -522,6 +522,8 @@ function validateValue(property: string, value: string): string | null {
 				Number.isFinite(Number.parseFloat(value)) && Number.parseFloat(value) > 0
 				? null
 				: "Use a positive px value.";
+		case "overflow":
+			return value === "hidden" || value === "visible" ? null : "Use hidden or visible. For scrolling, use the <scroll> element.";
 		case "font-family":
 			return ["Gotham", "Arial", "SourceSansPro", "BuilderSans", "FredokaOne", "LuckiestGuy", "Bangers", "GothamBold", "GothamBlack", "Arcade", "Cartoon"].includes(value)
 				? null
@@ -807,7 +809,7 @@ function isSupportedSelector(selector: string): boolean {
 	for (let index = 0; index < significant.length; index += 1) {
 		const token = significant[index];
 		if (token === ">" && (significant[index - 1] === ">" || significant[index + 1] === ">")) return false;
-		if (!["ui", "frame", "scroll", "text", "button", "input", "image", "image-button", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"].includes(token) &&
+		if (!["ui", "frame", "scroll", "text", "button", "input", "image", "canvas", "viewport", "video", "billboard", "surface", "grid", "table", "pages", "corner", "stroke", "gradient", "padding", "aspect-ratio", "size-constraint", "text-size-constraint", "flex-item", "property"].includes(token) &&
 			!token.startsWith(".") && !token.startsWith("#") && token !== ">") return false;
 	}
 	return true;

@@ -115,7 +115,8 @@ const lussValues = {
 	background: ["transparent", "#fff", "#ffffff", "#ffffff80", "rgb(255, 140, 168)", "rgba(255, 140, 168, 0.5)", "hsl(345, 100%, 78%)", "linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],
 	color: ["transparent", "#fff", "#ffffff", "#ffffff80", "rgb(255, 140, 168)", "rgba(255, 140, 168, 0.5)", "hsl(345, 100%, 78%)", "red", "rebeccapurple"],
 	"font-size": ["12px", "14px", "16px", "24px"],
-	"font-family": ["Gotham", "Arial", "SourceSansPro", "BuilderSans", "FredokaOne", "LuckiestGuy", "Bangers", "GothamBold", "GothamBlack", "Arcade", "Cartoon"],
+	overflow: ["hidden", "visible"],
+        "font-family": ["Gotham", "Arial", "SourceSansPro", "BuilderSans", "FredokaOne", "LuckiestGuy", "Bangers", "GothamBold", "GothamBlack", "Arcade", "Cartoon"],
 };
 
 const lumlAttributeValues = {

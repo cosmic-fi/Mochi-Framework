@@ -396,4 +396,66 @@ function Runtime.animate(screen, className, frames, options)
 	screen.DescendantAdded:Connect(start)
 end
 
+function Runtime.backgroundImage(screen, className, options)
+	local tags = game:GetService("CollectionService")
+	-- Children must draw above their parent for the image to sit behind the content.
+	if screen:IsA("ScreenGui") then
+		screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	end
+
+	local function apply(object)
+		if not object:IsA("GuiObject") or not tags:HasTag(object, className) then
+			return
+		end
+		local image = Instance.new("ImageLabel")
+		image.Name = "__MochiBackground"
+		image.Size = UDim2.fromScale(1, 1)
+		image.BackgroundTransparency = 1
+		image.Image = options.image
+		image.ScaleType = options.scaleType
+		if options.slice then
+			image.ScaleType = Enum.ScaleType.Slice
+			image.SliceCenter = options.slice
+		end
+		image.ZIndex = 0
+		local corner = object:FindFirstChildOfClass("UICorner")
+		if corner then
+			local copy = corner:Clone()
+			copy.Parent = image
+		end
+		image.Parent = object
+
+		if not (object:IsA("TextButton") or object:IsA("TextLabel")) then
+			return
+		end
+		-- The image covers the button's own text, so mirror the text above it (buttons and text).
+		local label = Instance.new("TextLabel")
+		label.Name = "__MochiLabel"
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.Parent = object
+		local properties = { "Text", "TextColor3", "TextSize", "FontFace", "TextScaled", "RichText" }
+		local function sync()
+			for _, property in properties do
+				local ok, styled = pcall(object.GetStyled, object, property)
+				label[property] = if ok and styled ~= nil then styled else object[property]
+			end
+		end
+		for _, property in properties do
+			object:GetPropertyChangedSignal(property):Connect(sync)
+		end
+		object:GetPropertyChangedSignal("GuiState"):Connect(function()
+			task.defer(sync)
+		end)
+		object.TextTransparency = 1
+		sync()
+		task.defer(sync)
+	end
+
+	for _, object in screen:GetDescendants() do
+		apply(object)
+	end
+	screen.DescendantAdded:Connect(apply)
+end
+
 return Runtime

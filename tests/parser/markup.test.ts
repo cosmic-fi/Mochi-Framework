@@ -76,11 +76,11 @@ test("parses curated behavior attributes", () => {
 });
 
 test("parses additional Roblox GUI element tags", () => {
-	const source = '<ui name="RichGui"><canvas /><image-button src="rbxassetid://123" /><viewport /><video src="rbxassetid://456" looped="true" /></ui>';
+	const source = '<ui name="RichGui"><canvas /><viewport /><video src="rbxassetid://456" looped="true" /></ui>';
 	const result = parseMarkup(source, "rich.luml");
 
 	assert.equal(result.diagnostics.length, 0);
-	assert.equal(result.document?.root.children.map((child) => child.tag).join(","), "canvas,image-button,viewport,video");
+	assert.equal(result.document?.root.children.map((child) => child.tag).join(","), "canvas,viewport,video");
 });
 
 test("parses world GUI tags with explicit adornee bindings", () => {

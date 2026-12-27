@@ -18,7 +18,6 @@ export type LumlTag =
 	| "button"
 	| "input"
 	| "image"
-	| "image-button"
 	| "canvas"
 	| "viewport"
 	| "video"
@@ -76,8 +75,7 @@ const TAGS: readonly LumlTag[] = [
 	"button",
 	"input",
 	"image",
-	"image-button",
-	"canvas",
+		"canvas",
 	"viewport",
 	"video",
 	"billboard",
@@ -109,7 +107,6 @@ const ATTRIBUTES: Record<LumlTag, readonly string[]> = {
 	button: ["id", "class", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "rich-text", "text-wrapped", "text-scaled", "text-truncate"],
 	input: ["id", "class", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "rich-text", "text-wrapped", "text-scaled", "text-editable", "clear-text-on-focus", "multi-line"],
 	image: ["id", "class", "src", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "scale-type"],
-	"image-button": ["id", "class", "src", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "scale-type"],
 	canvas: ["id", "class", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "group-color", "opacity"],
 	viewport: ["id", "class", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize"],
 	video: ["id", "class", "src", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize", "looped", "playing", "volume"],

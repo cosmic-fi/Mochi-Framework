@@ -7,7 +7,7 @@
       "name": "comment.block.luml"
     },
     {
-      "match": "</?(?:ui|frame|scroll|text|button|input|image|image-button|canvas|viewport|video|billboard|surface|grid|table|pages|corner|stroke|gradient|padding|aspect-ratio|size-constraint|text-size-constraint|flex-item|property|link|template)(?=[\\s/>])",
+      "match": "</?(?:ui|frame|scroll|text|button|input|image|canvas|viewport|video|billboard|surface|grid|table|pages|corner|stroke|gradient|padding|aspect-ratio|size-constraint|text-size-constraint|flex-item|property|link|template)(?=[\\s/>])",
       "name": "entity.name.tag.luml"
     },
     {

@@ -181,7 +181,7 @@ function attributesToProperties(element: LumlElement): Record<string, PreviewVal
 	if (["text", "button"].includes(element.tag)) {
 		properties.Text = element.tag === "button" && element.children.length > 0 ? "" : element.text ?? "";
 	}
-	if (element.tag === "image" || element.tag === "image-button") {
+	if (element.tag === "image") {
 		properties.Image = element.attributes.src ?? "";
 	}
 	if (element.tag === "video") properties.Video = element.attributes.src ?? "";
