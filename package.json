@@ -26,8 +26,6 @@
   "files": [
     "dist/",
     "runtime/",
-    "plugin/src/",
-    "plugin/README.md",
     "README.md",
     "LICENSE",
     "icon.png"

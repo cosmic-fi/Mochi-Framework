@@ -19,6 +19,8 @@ test("package metadata exposes the public CLI and typed library entrypoints", as
 	assert.equal(packageJson.name, "mochi-roblox-ui");
 	assert.equal(packageJson.license, "MIT");
 	assert.ok(packageJson.files.includes("LICENSE"));
+	assert.ok(packageJson.files.includes("runtime/"));
+	assert.ok(!packageJson.files.some((file) => file.startsWith("plugin/")));
 	assert.deepEqual(packageJson.bin, {
 		mochi: "dist/cli/index.js",
 	});

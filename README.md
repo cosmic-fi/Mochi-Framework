@@ -90,8 +90,8 @@ mochi.cmd init . --project-name MyGame --ui-name Settings --target StarterGui/Se
 
 `mochi serve` serves the current full project snapshot on
 `127.0.0.1:34900` using protocol v2. Keep it running while the Studio plugin is
-connected. See [plugin/README.md](plugin/README.md) for plugin installation,
-permissions, and the manual verification checklist.
+connected. See the [plugin installation guide][plugin-installation-guide] for
+permissions and the manual verification checklist.
 
 ## CLI
 
@@ -312,11 +312,11 @@ anything; mount it to see the UI during Play.
 
 ## Studio sync and ownership
 
-Install or refresh the Mochi Studio plugin using
-[plugin/README.md](plugin/README.md), start `mochi serve` in the manifest
-project, then connect from the **Mochi** toolbar widget. The server listens
-only on loopback and rejects requests carrying an `Origin` header. The plugin
-uses `http://localhost:34900/v2/sync`.
+Install or refresh the Mochi Studio plugin using the
+[plugin installation guide][plugin-installation-guide], start `mochi serve` in
+the manifest project, then connect from the **Mochi** toolbar widget. The
+server listens only on loopback and rejects requests carrying an `Origin`
+header. The plugin uses `http://localhost:34900/v2/sync`.
 
 Each changed full snapshot is preflighted and applied in one
 `ChangeHistoryService` recording. Project nodes written by sync carry
@@ -361,8 +361,9 @@ The build creates the JavaScript package output, TypeScript declarations, and
 the `mochi` CLI entry point. TypeScript and Node.js type declarations are
 development dependencies only; installing Mochi does not require them.
 The build performs strict type-checking for the published source.
-Automated tests cannot verify Roblox Studio behavior. Complete the Studio checklist in
-[plugin/README.md](plugin/README.md) before release.
+Automated tests cannot verify Roblox Studio behavior. Complete the Studio
+checklist in the [plugin installation guide][plugin-installation-guide] before
+release.
 
 ## Community and policies
 
@@ -370,3 +371,5 @@ Automated tests cannot verify Roblox Studio behavior. Complete the Studio checkl
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security policy](SECURITY.md)
+
+[plugin-installation-guide]: https://github.com/cosmic-fi/Mochi-Framework/blob/main/plugin/README.md
