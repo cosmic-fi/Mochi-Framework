@@ -407,6 +407,41 @@ test("lowers explicit flex containers and items through deterministic flow conta
 	}
 });
 
+test("sizes flex content to its children inside scrolling frames", async () => {
+	const root = await createProject(
+		'<ui name="Scroll"><scroll id="steps" class="steps"><text class="step">First</text><text class="autoStep" text-wrapped="true">Second</text></scroll><frame id="panel" class="panel" /><scroll id="plain" /><scroll id="horizontal" class="horizontal" /></ui>',
+		[
+			".steps { display: flex; flex-direction: column; width: 100%; height: 60%; gap: 2%; padding: 10px 0px 10px 0px; }",
+			".step { width: 100%; height: 48px; }",
+			".autoStep { width: 100%; height: auto; }",
+			".panel { display: flex; flex-direction: column; padding: 6px 0px 6px 0px; }",
+			".horizontal { display: flex; flex-direction: row; }",
+		].join("\n"),
+	);
+
+	try {
+		const result = await compileProject(path.join(root, "ui"));
+
+		assert.deepEqual(result.diagnostics, []);
+		assert.match(result.files[0].source, /flow_node1\.Parent = node1/);
+		assert.match(result.files[0].source, /flow_node1\.AutomaticSize = Enum\.AutomaticSize\.Y/);
+		assert.match(result.files[0].source, /flow_node1\.Size = UDim2\.new\(1, 0, 0, 0\)/);
+		assert.match(result.files[0].source, /layout_node1\.Padding = UDim\.new\(0, 0\)/);
+		assert.match(result.files[0].source, /parent = node1,\n\t\ttarget = layout_node1,[\s\S]*?layout_node1\.Padding = UDim\.new\(0, 0\.02 \* parentSize\.Y\)/);
+		assert.match(result.files[0].source, /parent = node1,\n\t\ttarget = node2,[\s\S]*?node2\.Size = UDim2\.new\(1, 0, 0, 48\)/);
+		assert.match(result.files[0].source, /node2\.Size = UDim2\.new\(1, 0, 0, 48\)/);
+		assert.match(result.files[0].source, /padding_node1\.Parent = flow_node1/);
+		assert.match(result.files[0].source, /padding_node1\.PaddingBottom = UDim\.new\(0, 10\)/);
+		assert.match(result.files[0].source, /padding_node4\.Parent = node4/);
+		assert.doesNotMatch(result.files[0].source, /flow_node5/);
+		assert.match(result.files[0].source, /flow_node6\.Size = UDim2\.new\(1, 0, 1, 0\)/);
+		assert.doesNotMatch(result.files[0].source, /flow_node6\.AutomaticSize/);
+		assert.match(result.files[0].source, /\["AutomaticSize"\] = Enum\.AutomaticSize\.Y/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test("computes edge positioning and canonical visual styles from the cascade", async () => {
 	const root = await createProject(
 		'<ui name="Position"><frame class="stage"><frame id="left" class="left" /><frame id="right" class="right" /><frame id="edge" class="edge" /><frame id="origin" class="origin" /><frame id="box" class="box" /></frame></ui>',

@@ -20,6 +20,17 @@ test("ships the helpers required by generated UI modules", async () => {
 	assert.match(source, /GetAttribute\("MochiRuntimeManaged"\) == true/);
 });
 
+test("uses SurfaceGui canvas coordinates for nested responsive parents", async () => {
+	const source = await readFile(runtimePath, "utf8");
+
+	assert.match(source, /return parent\.CanvasSize/);
+	assert.match(source, /parent\.AbsoluteSize\.X \* surface\.CanvasSize\.X \/ surfaceSize\.X/);
+	assert.match(source, /parent\.AbsoluteSize\.Y \* surface\.CanvasSize\.Y \/ surfaceSize\.Y/);
+	assert.match(source, /surfaceSize\.X <= 0 or surfaceSize\.Y <= 0/);
+	assert.match(source, /return screen\.AbsoluteSize \/ factor/);
+	assert.match(source, /return parent\.AbsoluteSize \/ factor/);
+});
+
 test("cleans up responsive bindings when the screen was already detached", async () => {
 	const source = await readFile(runtimePath, "utf8");
 	const start = source.indexOf("function handle:destroy()");

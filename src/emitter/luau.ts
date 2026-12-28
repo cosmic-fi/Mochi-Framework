@@ -448,13 +448,21 @@ function emitDirectStyleHelpers(
 		lines.push(`${indent}${flow}.BackgroundTransparency = 1`);
 		lines.push(`${indent}${flow}.BorderSizePixel = 0`);
 		lines.push(`${indent}${flow}.Position = UDim2.new(0, 0, 0, 0)`);
-		lines.push(`${indent}${flow}.Size = UDim2.new(1, 0, 1, 0)`);
+		if (isVerticalFlexScroll(info)) {
+			lines.push(`${indent}${flow}.AutomaticSize = Enum.AutomaticSize.Y`);
+			lines.push(`${indent}${flow}.Size = UDim2.new(1, 0, 0, 0)`);
+		} else {
+			lines.push(`${indent}${flow}.Size = UDim2.new(1, 0, 1, 0)`);
+		}
 		lines.push(`${indent}${flow}.Parent = ${info.variable}`);
 		lines.push(`${indent}local layout_${info.variable} = Runtime.managed(Instance.new("UIListLayout"))`);
 		lines.push(`${indent}layout_${info.variable}.SortOrder = Enum.SortOrder.LayoutOrder`);
 		lines.push(`${indent}layout_${info.variable}.FillDirection = Enum.FillDirection.${row ? "Horizontal" : "Vertical"}`);
 		lines.push(`${indent}layout_${info.variable}.Wraps = false`);
-		lines.push(`${indent}layout_${info.variable}.Padding = UDim.new(${number(gap.scale)}, 0)`);
+		const initialGap = isVerticalFlexScroll(info)
+			? `UDim.new(0, ${number(gap.offset)})`
+			: `UDim.new(${number(gap.scale)}, 0)`;
+		lines.push(`${indent}layout_${info.variable}.Padding = ${initialGap}`);
 		const mainAlignment = justify === "center" ? "Center" : justify === "end"
 			? row ? "Right" : "Bottom"
 			: row ? "Left" : "Top";
@@ -531,7 +539,8 @@ function emitDirectStyleHelpers(
 		for (const [index, side] of ["Top", "Right", "Bottom", "Left"].entries()) {
 			lines.push(`${indent}padding_${info.variable}.Padding${side} = UDim.new(0, 0)`);
 		}
-		lines.push(`${indent}padding_${info.variable}.Parent = ${info.variable}`);
+		const paddingParent = isVerticalFlexScroll(info) ? flowVariable(info) : info.variable;
+		lines.push(`${indent}padding_${info.variable}.Parent = ${paddingParent}`);
 	}
 
 	if (declarations["border-radius"]) {
@@ -595,6 +604,13 @@ function generatedParent(info: NodeInfo, fallback: string): string {
 
 function isFlexContainer(info: NodeInfo): boolean {
 	return effectiveDeclarations(info).display?.value === "flex";
+}
+
+function isVerticalFlexScroll(info: NodeInfo): boolean {
+	const declarations = effectiveDeclarations(info);
+	return info.element.tag === "scroll" &&
+		declarations.display?.value === "flex" &&
+		declarations["flex-direction"]?.value === "column";
 }
 
 function isRowFlexContainer(info: NodeInfo): boolean {
@@ -770,19 +786,32 @@ function emitResponsiveStyleBindings(
 	};
 	if (width.offset !== 0 || height.offset !== 0) {
 		const target = hasWrapper ? marginWrapperVariable(info) : info.variable;
-		emitResponsiveBinding(lines, parent, target, bindings, indent, [
-			`${target}.Size = UDim2.new(${scaleExpression(width, "X")}, 0, ${scaleExpression(height, "Y")}, 0)`,
+		const verticalScrollParent = info.parent && isVerticalFlexScroll(info.parent) ? info.parent : null;
+		const heightSize = verticalScrollParent
+			? `${number(height.scale)}, ${number(height.offset)}`
+			: `${scaleExpression(height, "Y")}, 0`;
+		const sizeParent = verticalScrollParent ? verticalScrollParent.variable : parent;
+		emitResponsiveBinding(lines, sizeParent, target, bindings, indent, [
+			`${target}.Size = UDim2.new(${scaleExpression(width, "X")}, 0, ${heightSize})`,
 		]);
 	}
 
 	if (declarations.display?.value === "flex" && declarations.gap) {
 		const gap = dimension(declarations.gap.value);
-		if (gap?.offset) {
+		const verticalScrollFlow = isVerticalFlexScroll(info);
+		if (gap && (gap.offset !== 0 || (verticalScrollFlow && gap.scale !== 0))) {
 			const row = declarations["flex-direction"]?.value !== "column";
 			const axis = row ? "X" : "Y";
 			const layout = `layout_${info.variable}`;
-			emitResponsiveBinding(lines, flowVariable(info), layout, bindings, indent, [
-				`${layout}.Padding = UDim.new(${scaleExpression(gap, axis)}, 0)`,
+			const gapPixels = gap.offset === 0
+				? `${number(gap.scale)} * parentSize.Y`
+				: `${number(gap.scale)} * parentSize.Y + ${number(gap.offset)}`;
+			const gapParent = verticalScrollFlow ? info.variable : flowVariable(info);
+			const gapSize = verticalScrollFlow
+				? `UDim.new(0, ${gapPixels})`
+				: `UDim.new(${scaleExpression(gap, axis)}, 0)`;
+			emitResponsiveBinding(lines, gapParent, layout, bindings, indent, [
+				`${layout}.Padding = ${gapSize}`,
 			]);
 		}
 	}
@@ -795,10 +824,18 @@ function emitResponsiveStyleBindings(
 	];
 	if (paddingValues.some((value) => value > 0)) {
 		const padding = `padding_${info.variable}`;
+		const verticalScrollFlow = isVerticalFlexScroll(info);
+		const paddingParent = verticalScrollFlow ? flowVariable(info) : info.variable;
+		const top = verticalScrollFlow
+			? `UDim.new(0, ${number(paddingValues[0])})`
+			: `UDim.new(${number(paddingValues[0])} / parentSize.Y, 0)`;
+		const bottom = verticalScrollFlow
+			? `UDim.new(0, ${number(paddingValues[2])})`
+			: `UDim.new(${number(paddingValues[2])} / parentSize.Y, 0)`;
 		emitResponsiveBinding(lines, info.variable, padding, bindings, indent, [
-			`${padding}.PaddingTop = UDim.new(${number(paddingValues[0])} / parentSize.Y, 0)`,
+			`${padding}.PaddingTop = ${top}`,
 			`${padding}.PaddingRight = UDim.new(${number(paddingValues[1])} / parentSize.X, 0)`,
-			`${padding}.PaddingBottom = UDim.new(${number(paddingValues[2])} / parentSize.Y, 0)`,
+			`${padding}.PaddingBottom = ${bottom}`,
 			`${padding}.PaddingLeft = UDim.new(${number(paddingValues[3])} / parentSize.X, 0)`,
 		]);
 	}

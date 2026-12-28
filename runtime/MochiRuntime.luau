@@ -53,6 +53,20 @@ function Runtime.bindResponsive(screen, bindings)
 		elseif parent:IsA("SurfaceGui") then
 			return parent.CanvasSize
 		elseif parent:IsA("GuiBase2d") then
+			local surface = parent.Parent
+			while surface and not surface:IsA("SurfaceGui") do
+				surface = surface.Parent
+			end
+			if surface then
+				local surfaceSize = surface.AbsoluteSize
+				if surfaceSize.X <= 0 or surfaceSize.Y <= 0 then
+					return Vector2.zero
+				end
+				return Vector2.new(
+					parent.AbsoluteSize.X * surface.CanvasSize.X / surfaceSize.X,
+					parent.AbsoluteSize.Y * surface.CanvasSize.Y / surfaceSize.Y
+				)
+			end
 			return parent.AbsoluteSize / factor
 		end
 		return camera and camera.ViewportSize or Vector2.new(0, 0)
@@ -398,15 +412,163 @@ end
 
 function Runtime.backgroundImage(screen, className, options)
 	local tags = game:GetService("CollectionService")
+	local styleSheet = screen:FindFirstChildOfClass("StyleSheet")
+	local connections = {}
+	local watchedWorldGuis = {}
+	local watchedAncestry = {}
+	local applied = {}
+	local cleanup
+
 	-- Children must draw above their parent for the image to sit behind the content.
 	if screen:IsA("ScreenGui") then
 		screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	end
 
-	local function apply(object)
-		if not object:IsA("GuiObject") or not tags:HasTag(object, className) then
+	local function connect(signal, callback)
+		table.insert(connections, signal:Connect(callback))
+	end
+
+	local function disconnectConnection(connection)
+		connection:Disconnect()
+		local index = table.find(connections, connection)
+		if index then
+			table.remove(connections, index)
+		end
+	end
+
+	local function disconnect()
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		table.clear(connections)
+		for object in applied do
+			cleanup(object)
+		end
+		table.clear(watchedAncestry)
+		for worldGui, previousBehavior in watchedWorldGuis do
+			if worldGui.Parent and worldGui.ZIndexBehavior == Enum.ZIndexBehavior.Sibling then
+				worldGui.ZIndexBehavior = previousBehavior
+			end
+		end
+		table.clear(watchedWorldGuis)
+	end
+
+	local function ownsWorldGui(worldGui)
+		local styleLink = worldGui:FindFirstChildOfClass("StyleLink")
+		return styleSheet ~= nil and styleLink ~= nil and styleLink.StyleSheet == styleSheet
+	end
+
+	local apply
+	cleanup = function(object)
+		local layers = applied[object]
+		if not layers then
 			return
 		end
+		for _, connection in layers.connections do
+			connection:Disconnect()
+		end
+		if layers.label then
+			layers.label:Destroy()
+		end
+		layers.image:Destroy()
+		if layers.textTransparency ~= nil and object.Parent and object.TextTransparency == 1 then
+			object.TextTransparency = layers.textTransparency
+		end
+		applied[object] = nil
+	end
+
+	local function unwatchAncestry(object)
+		local watcher = watchedAncestry[object]
+		if not watcher then
+			return
+		end
+		watchedAncestry[object] = nil
+		disconnectConnection(watcher.ancestry)
+		disconnectConnection(watcher.destroying)
+	end
+
+	local function watchWorldGui(worldGui)
+		if watchedWorldGuis[worldGui] or not ownsWorldGui(worldGui) then
+			return
+		end
+		watchedWorldGuis[worldGui] = worldGui.ZIndexBehavior
+		worldGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		connect(worldGui.DescendantAdded, apply)
+		local styleLink = worldGui:FindFirstChildOfClass("StyleLink")
+		if styleLink then
+			connect(styleLink:GetPropertyChangedSignal("StyleSheet"), function()
+				if not ownsWorldGui(worldGui) then
+					for object in applied do
+						if object:IsDescendantOf(worldGui) then
+							cleanup(object)
+						end
+					end
+				end
+			end)
+		end
+		connect(worldGui.ChildRemoved, function(child)
+			if child:IsA("StyleLink") and not ownsWorldGui(worldGui) then
+				for object in applied do
+					if object:IsDescendantOf(worldGui) then
+						cleanup(object)
+					end
+				end
+			end
+		end)
+	end
+
+	local function findWorldGui(object)
+		local ancestor = object.Parent
+		while ancestor do
+			if ancestor:IsA("SurfaceGui") or ancestor:IsA("BillboardGui") then
+				return ancestor, ownsWorldGui(ancestor)
+			end
+			ancestor = ancestor.Parent
+		end
+	end
+
+	local function watchAncestry(object)
+		if watchedAncestry[object] then
+			return
+		end
+		local watcher = {}
+		watcher.ancestry = object.AncestryChanged:Connect(function()
+			apply(object)
+		end)
+		watcher.destroying = object.Destroying:Connect(function()
+			cleanup(object)
+			unwatchAncestry(object)
+		end)
+		watchedAncestry[object] = watcher
+		table.insert(connections, watcher.ancestry)
+		table.insert(connections, watcher.destroying)
+	end
+
+	apply = function(object)
+		if not object:IsA("GuiObject") then
+			return
+		end
+		if not tags:HasTag(object, className) then
+			cleanup(object)
+			unwatchAncestry(object)
+			return
+		end
+		watchAncestry(object)
+		local worldGui, worldGuiOwned = findWorldGui(object)
+		if worldGui and not worldGuiOwned then
+			cleanup(object)
+			return
+		end
+		if worldGui then
+			watchWorldGui(worldGui)
+		elseif not object:IsDescendantOf(screen) then
+			cleanup(object)
+			return
+		end
+		if applied[object] then
+			return
+		end
+
 		local image = Instance.new("ImageLabel")
 		image.Name = "__MochiBackground"
 		image.Size = UDim2.fromScale(1, 1)
@@ -423,17 +585,21 @@ function Runtime.backgroundImage(screen, className, options)
 			local copy = corner:Clone()
 			copy.Parent = image
 		end
+		local layers = { image = image, connections = {} }
+		applied[object] = layers
 		image.Parent = object
 
 		if not (object:IsA("TextButton") or object:IsA("TextLabel")) then
 			return
 		end
 		-- The image covers the button's own text, so mirror the text above it (buttons and text).
+		layers.textTransparency = object.TextTransparency
 		local label = Instance.new("TextLabel")
 		label.Name = "__MochiLabel"
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
 		label.Parent = object
+		layers.label = label
 		local properties = { "Text", "TextColor3", "TextSize", "FontFace", "TextScaled", "RichText" }
 		local function sync()
 			for _, property in properties do
@@ -442,20 +608,30 @@ function Runtime.backgroundImage(screen, className, options)
 			end
 		end
 		for _, property in properties do
-			object:GetPropertyChangedSignal(property):Connect(sync)
+			table.insert(layers.connections, object:GetPropertyChangedSignal(property):Connect(sync))
 		end
-		object:GetPropertyChangedSignal("GuiState"):Connect(function()
+		table.insert(layers.connections, object:GetPropertyChangedSignal("GuiState"):Connect(function()
 			task.defer(sync)
-		end)
+		end))
 		object.TextTransparency = 1
 		sync()
 		task.defer(sync)
 	end
 
+	connect(screen.DescendantAdded, apply)
+	connect(tags:GetInstanceAddedSignal(className), apply)
+	connect(tags:GetInstanceRemovedSignal(className), function(object)
+		cleanup(object)
+		unwatchAncestry(object)
+	end)
+	connect(screen.Destroying, disconnect)
+
 	for _, object in screen:GetDescendants() do
 		apply(object)
 	end
-	screen.DescendantAdded:Connect(apply)
+	for _, object in tags:GetTagged(className) do
+		apply(object)
+	end
 end
 
 return Runtime
