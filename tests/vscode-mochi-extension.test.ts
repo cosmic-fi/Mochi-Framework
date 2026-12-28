@@ -12,6 +12,7 @@ const outputChannels = [];
 const execFileCalls = [];
 let workspaceRoot = "C:\\Mochi Workspace";
 let uiTypeResponse = { schemaVersion: 1, modules: [] };
+let mochiDocsBaseUrl;
 
 class Range {
 	constructor(startLine, startCharacter, endLine, endCharacter) {
@@ -81,7 +82,11 @@ const vscode = {
 		registerDocumentFormattingEditProvider: () => disposable,
 	},
 	workspace: {
-		getConfiguration: () => ({ get: (_key, fallback) => fallback }),
+		getConfiguration: (section) => ({
+			get: (key, fallback) => section === "mochi" && key === "docsBaseUrl"
+				? mochiDocsBaseUrl ?? fallback
+				: fallback,
+		}),
 		getWorkspaceFolder: () => ({ uri: { fsPath: workspaceRoot } }),
 		createFileSystemWatcher(glob) {
 			const callbacks = [];
@@ -124,6 +129,7 @@ try {
 
 afterEach(() => {
 	childProcess.execFile = originalExecFile;
+	mochiDocsBaseUrl = undefined;
 });
 
 test("keyframe completion and hover use animation context references", () => {
@@ -144,6 +150,74 @@ test("keyframe completion and hover use animation context references", () => {
 	assert.match(widthHover.contents.value, /Animated width as px or percent/);
 });
 
+test("adds a configured docs link to LUML element and attribute hovers", () => {
+	mochiDocsBaseUrl = "https://docs.example.test/mochi/";
+	activate({ subscriptions: [] });
+	const hover = registrations.luml.hover;
+	const element = hover.provideHover(documentFor('<frame id="panel" />'), { line: 0, character: 3 });
+	const attribute = hover.provideHover(documentFor('<frame id="panel" />'), { line: 0, character: 8 });
+
+	assert.match(element.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/mochi\/docs\/reference\/luml-elements#frame\)/);
+	assert.match(attribute.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/mochi\/docs\/reference\/luml-attributes#id\)/);
+});
+
+test("links LUSS property and value hovers to their owning property section", () => {
+	mochiDocsBaseUrl = "https://docs.example.test";
+	activate({ subscriptions: [] });
+	const hover = registrations.luss.hover;
+	const source = ".card {\n  background-size: cover;\n}";
+	const property = hover.provideHover(documentFor(source), { line: 1, character: 10 });
+	const value = hover.provideHover(documentFor(source), { line: 1, character: 23 });
+
+	assert.match(property.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#background-size\)/);
+	assert.match(value.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#background-size\)/);
+});
+
+test("links animation option value hovers to animation option documentation", () => {
+	mochiDocsBaseUrl = "https://docs.example.test";
+	activate({ subscriptions: [] });
+	const hover = registrations.luss.hover;
+	const source = ".card {\n  animation: pulse 0.6s ease-in-out infinite;\n}";
+	const option = hover.provideHover(documentFor(source), { line: 1, character: 28 });
+
+	assert.match(option.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#animation-options\)/);
+});
+
+test("links keyframe hovers to keyframe documentation", () => {
+	mochiDocsBaseUrl = "https://docs.example.test";
+	activate({ subscriptions: [] });
+	const hover = registrations.luss.hover;
+	const source = "@keyframes pulse {\n  from { scale: 1; }\n  to { scale: 1.1; }\n}";
+	const atRule = hover.provideHover(documentFor(source), { line: 0, character: 4 });
+	const property = hover.provideHover(documentFor(source), { line: 1, character: 11 });
+	const stop = hover.provideHover(documentFor(source), { line: 1, character: 3 });
+
+	assert.match(atRule.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#keyframes\)/);
+	assert.match(property.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#keyframe-scale\)/);
+	assert.match(stop.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#keyframes\)/);
+});
+
+test("uses GitHub Markdown links when the docs base URL is unset or blank", () => {
+	const expected = /\[Read more\]\(https:\/\/github\.com\/cosmic-fi\/Mochi-Framework\/blob\/main\/website\/src\/content\/docs\/reference\/luml-elements\.md#button\)/;
+	for (const value of [undefined, "   "]) {
+		mochiDocsBaseUrl = value;
+		activate({ subscriptions: [] });
+		const hover = registrations.luml.hover.provideHover(documentFor("<button>Buy</button>"), { line: 0, character: 3 });
+		assert.match(hover.contents.value, expected);
+	}
+});
+
+test("preserves a configured docs path prefix and removes trailing slashes", () => {
+	mochiDocsBaseUrl = "  https://docs.example.test/deploy/prefix///  ";
+	activate({ subscriptions: [] });
+	const hover = registrations.luss.hover.provideHover(
+		documentFor(".welcome { background-image: url(\"rbxassetid://123\"); }"),
+		{ line: 0, character: 14 },
+	);
+
+	assert.match(hover.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/deploy\/prefix\/docs\/reference\/luss-properties#background-image\)/);
+});
+
 function documentFor(source, filePath = `${workspaceRoot}\\src\\Client\\init.client.luau`) {
 	const lines = source.split("\n");
 	const offsetAt = (position) => lines.slice(0, position.line).join("\n").length
@@ -161,7 +235,7 @@ function documentFor(source, filePath = `${workspaceRoot}\\src\\Client\\init.cli
 		},
 		offsetAt,
 		getWordRangeAtPosition(position) {
-			const word = /[A-Za-z_]\w*/g;
+			const word = /[A-Za-z_][A-Za-z0-9_-]*/g;
 			for (const match of lines[position.line].matchAll(word)) {
 				if (position.character >= match.index && position.character <= match.index + match[0].length) {
 					return new Range(position.line, match.index, position.line, match.index + match[0].length);

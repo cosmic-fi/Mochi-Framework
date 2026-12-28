@@ -13,18 +13,21 @@ const {
 const richReference = JSON.parse(fs.readFileSync(path.join(__dirname, "reference.json"), "utf8"));
 
 const lumlTags = Object.keys(richReference.elements);
-const lumlAttributes = [
-	"name", "enabled", "reset-on-spawn", "ignore-inset", "z-index-behavior", "display-order", "auto-localize", "clips-descendants",
-	"id", "class", "visible", "active", "selectable", "interactable", "rotation", "z-index", "rich-text",
-	"text-wrapped", "text-scaled", "text-truncate", "text-editable", "clear-text-on-focus", "multi-line",
-	"scrolling-enabled", "scroll-bar-thickness", "elastic-behavior", "automatic-canvas-size", "scroll-direction", "scale-type", "src", "href",
-	"adornee", "always-on-top", "brightness", "max-distance", "light-influence",
-	"pixels-per-stud", "sizing-mode", "tool-punch-through-distance", "z-offset",
-	"fill-direction", "horizontal-alignment", "vertical-alignment", "sort-order",
-	"radius", "thickness", "ratio", "min-text-size", "max-text-size", "top", "right", "bottom", "left",
-	"name", "props", "from", "type", "enum", "value", "id",
-];
+const lumlAttributes = Object.keys(richReference.attributes);
 const lussProperties = Object.keys(richReference.lussProperties);
+const githubDocsBaseUrl = "https://github.com/cosmic-fi/Mochi-Framework/blob/main/website/src/content/docs";
+
+function getDocsUrl(docs) {
+	if (!docs?.route || !docs?.source) return null;
+	const configuredBaseUrl = vscode.workspace.getConfiguration("mochi").get("docsBaseUrl", "");
+	const baseUrl = typeof configuredBaseUrl === "string" ? configuredBaseUrl.trim().replace(/\/+$/, "") : "";
+	return baseUrl ? `${baseUrl}${docs.route}` : `${githubDocsBaseUrl}/${docs.source}`;
+}
+
+function addDocsLink(markdown, docs) {
+	const url = getDocsUrl(docs);
+	return url ? `${markdown}\n\n[Read more](${url})` : markdown;
+}
 
 function isUiTypeCatalog(value) {
 	return value?.schemaVersion === 1
@@ -486,11 +489,15 @@ function activate(context) {
 			const insideKeyframes = isInsideKeyframes(source, document.offsetAt(position));
 			const atRule = richReference.lussAtRules?.[word];
 			if (atRule) {
-				const markdown = `**Mochi \`@${word}\`**\n\n${atRule.documentation}\n\nExample:\n\n\`\`\`luss\n${atRule.example}\n\`\`\``;
+				const markdown = addDocsLink(`**Mochi \`@${word}\`**\n\n${atRule.documentation}\n\nExample:\n\n\`\`\`luss\n${atRule.example}\n\`\`\``, atRule.docs);
 				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
 			}
 			if (insideKeyframes && /^(from|to|\d+(?:\.\d+)?%)$/.test(word)) {
-				return new vscode.Hover(new vscode.MarkdownString(`**Keyframe stop \`${word}\`**\n\nUse \`from\`, \`to\`, or a percentage from \`0%\` through \`100%\` to set the animation progress.`), range);
+				const markdown = addDocsLink(
+					`**Keyframe stop \`${word}\`**\n\nUse \`from\`, \`to\`, or a percentage from \`0%\` through \`100%\` to set the animation progress.`,
+					richReference.lussAtRules.keyframes.docs,
+				);
+				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
 			}
 			const richProperty = getPropertyInfo(richReference, word, insideKeyframes);
 			const property = richProperty || (!insideKeyframes && lussPropertyDocs[word]) ? word : null;
@@ -499,7 +506,7 @@ function activate(context) {
 				const markdown = rich
 					? `**Mochi ${property}**\n\n${rich.documentation}\n\nContext: ${rich.context}\n\nExample: \`${rich.example}\`\n\nValues:\n\n${rich.values.map((value) => `- \`${value}\``).join("\n")}`
 					: lussPropertyDocs[property];
-				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+				return new vscode.Hover(new vscode.MarkdownString(addDocsLink(markdown, rich?.docs)), range);
 			}
 
 			const line = document.lineAt(position).text;
@@ -515,7 +522,12 @@ function activate(context) {
 				valueDoc ?? "",
 				accepted ? `\nAccepted suggestions:\n\n${accepted.map((value) => `- \`${value}\``).join("\n")}` : "",
 			].filter(Boolean).join("\n\n");
-			return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+			const docs = insideKeyframes
+				? richReference.animationProperties[valueProperty]?.docs
+				: valueProperty === "animation"
+					? richReference.animationOptions.docs
+					: richReference.lussProperties[valueProperty]?.docs;
+			return new vscode.Hover(new vscode.MarkdownString(addDocsLink(markdown, docs)), range);
 		},
 	}));
 
@@ -532,7 +544,7 @@ function activate(context) {
 			const element = richReference.elements[word];
 			if (element) {
 				const markdown = `**Mochi <${word}>**\n\n${element.documentation}\n\nAttributes:\n\n${element.attributes.map((attribute) => `- \`${attribute}\``).join("\n")}\n\nExample:\n\n\`\`\`luml\n${element.example}\n\`\`\``;
-				return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+				return new vscode.Hover(new vscode.MarkdownString(addDocsLink(markdown, element.docs)), range);
 			}
 			const descriptions = {
 				name: "Mochi module name. Required on ui and used as the Luau module identifier.",
@@ -553,7 +565,7 @@ function activate(context) {
 			const values = lumlAttributeValues[word];
 			const richAttribute = richReference.attributes[word];
 			const markdown = `**Mochi LUML attribute \`${word}\`**\n\n${richAttribute?.documentation ?? descriptions[word] ?? "Supported Mochi LUML attribute."}${(richAttribute?.values ?? values) ? `\n\nValues:\n\n${(richAttribute?.values ?? values).map((value) => `- \`${value}\``).join("\n")}` : ""}`;
-			return new vscode.Hover(new vscode.MarkdownString(markdown), range);
+			return new vscode.Hover(new vscode.MarkdownString(addDocsLink(markdown, richAttribute?.docs)), range);
 		},
 	}));
 

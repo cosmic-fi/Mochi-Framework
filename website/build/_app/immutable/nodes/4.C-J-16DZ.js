@@ -1,0 +1,1 @@
+import"../chunks/2YAjq4Yd.js";import{t}from"../chunks/BeeDAiys.js";function e(e,n){t(e,{get data(){return n.data}})}export{e as component};

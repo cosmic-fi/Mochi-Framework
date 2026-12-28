@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#f6f7fb">
+		<link rel="icon" href="/favicon.ico">
+		<script>
+			try {
+				const preference = localStorage.getItem("mochi-theme");
+				if (preference === "light" || preference === "dark") {
+					document.documentElement.dataset.theme = preference;
+				}
+			} catch (error) {
+				console.warn("Mochi could not read the saved theme preference.", error);
+			}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

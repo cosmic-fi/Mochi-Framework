@@ -2,243 +2,358 @@
   "elements": {
     "ui": {
       "documentation": "ScreenGui root. Exactly one ui element is required per LUML document.",
-      "attributes": ["name", "enabled", "reset-on-spawn", "ignore-inset", "z-index-behavior", "display-order", "auto-localize", "clips-descendants"],
-      "example": "<ui name=\"Shop\" enabled=\"true\" ignore-inset=\"true\">$0</ui>"
+      "attributes": ["name","enabled","reset-on-spawn","ignore-inset","z-index-behavior","display-order","auto-localize","clips-descendants"],
+      "example": "<ui name=\"Shop\" enabled=\"true\" ignore-inset=\"true\">$0</ui>",
+      "docs": {"route":"/docs/reference/luml-elements#ui","source":"reference/luml-elements.md#ui"}
     },
     "frame": {
       "documentation": "A native Roblox Frame container.",
-      "attributes": ["id", "class", "visible", "active", "selectable", "interactable", "clips-descendants", "rotation", "z-index", "auto-localize"],
-      "example": "<frame id=\"panel\" class=\"card\">$0</frame>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize"],
+      "example": "<frame id=\"panel\" class=\"card\">$0</frame>",
+      "docs": {"route":"/docs/reference/luml-elements#frame","source":"reference/luml-elements.md#frame"}
     },
     "scroll": {
       "documentation": "A native ScrollingFrame for scrollable/canvas content.",
-      "attributes": ["id", "class", "visible", "active", "scrolling-enabled", "scroll-bar-thickness", "elastic-behavior", "automatic-canvas-size", "scroll-direction"],
-      "example": "<scroll id=\"list\" scrolling-enabled=\"true\">$0</scroll>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","scrolling-enabled","scroll-bar-thickness","elastic-behavior","automatic-canvas-size","scroll-direction"],
+      "example": "<scroll id=\"list\" scrolling-enabled=\"true\">$0</scroll>",
+      "docs": {"route":"/docs/reference/luml-elements#scroll","source":"reference/luml-elements.md#scroll"}
     },
     "text": {
       "documentation": "A native TextLabel. Text content is written between the tags.",
-      "attributes": ["id", "class", "visible", "active", "rich-text", "text-wrapped", "text-scaled", "text-truncate"],
-      "example": "<text id=\"title\">Hello</text>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","rich-text","text-wrapped","text-scaled","text-truncate"],
+      "example": "<text id=\"title\">Hello</text>",
+      "docs": {"route":"/docs/reference/luml-elements#text","source":"reference/luml-elements.md#text"}
     },
     "button": {
       "documentation": "A native TextButton. Use either plain text or child elements.",
-      "attributes": ["id", "class", "visible", "active", "selectable", "interactable", "rich-text", "text-wrapped", "text-scaled", "text-truncate"],
-      "example": "<button id=\"action\">Continue</button>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","rich-text","text-wrapped","text-scaled","text-truncate"],
+      "example": "<button id=\"action\">Continue</button>",
+      "docs": {"route":"/docs/reference/luml-elements#button","source":"reference/luml-elements.md#button"}
     },
     "input": {
       "documentation": "A native TextBox for editable text input.",
-      "attributes": ["id", "class", "visible", "active", "text-editable", "clear-text-on-focus", "multi-line", "placeholder"],
-      "example": "<input id=\"search\" placeholder=\"Search\" />"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","rich-text","text-wrapped","text-scaled","text-editable","clear-text-on-focus","multi-line"],
+      "example": "<input id=\"search\" placeholder=\"Search\" />",
+      "docs": {"route":"/docs/reference/luml-elements#input","source":"reference/luml-elements.md#input"}
     },
     "image": {
       "documentation": "A native ImageLabel. Requires src.",
-      "attributes": ["id", "class", "src", "visible", "scale-type", "image-color", "image-opacity"],
-      "example": "<image src=\"rbxassetid://123456\" />"
+      "attributes": ["id","class","src","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","scale-type"],
+      "example": "<image src=\"rbxassetid://123456\" />",
+      "docs": {"route":"/docs/reference/luml-elements#image","source":"reference/luml-elements.md#image"}
     },
     "canvas": {
       "documentation": "A native CanvasGroup for grouped compositing.",
-      "attributes": ["id", "class", "visible", "clips-descendants", "group-color", "opacity"],
-      "example": "<canvas id=\"group\">$0</canvas>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","group-color","opacity"],
+      "example": "<canvas id=\"group\">$0</canvas>",
+      "docs": {"route":"/docs/reference/luml-elements#canvas","source":"reference/luml-elements.md#canvas"}
     },
     "viewport": {
       "documentation": "A native ViewportFrame for 3D scene/UI rendering.",
-      "attributes": ["id", "class", "visible", "camera"],
-      "example": "<viewport id=\"preview\">$0</viewport>"
+      "attributes": ["id","class","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize"],
+      "example": "<viewport id=\"preview\">$0</viewport>",
+      "docs": {"route":"/docs/reference/luml-elements#viewport","source":"reference/luml-elements.md#viewport"}
     },
     "video": {
       "documentation": "A native VideoFrame. Requires src.",
-      "attributes": ["id", "class", "src", "looped", "playing", "volume"],
-      "example": "<video src=\"rbxassetid://123456\" looped=\"true\" />"
+      "attributes": ["id","class","src","visible","active","selectable","interactable","clips-descendants","rotation","z-index","auto-localize","looped","playing","volume"],
+      "example": "<video src=\"rbxassetid://123456\" looped=\"true\" />",
+      "docs": {"route":"/docs/reference/luml-elements#video","source":"reference/luml-elements.md#video"}
     },
     "billboard": {
       "documentation": "A native BillboardGui. Requires an adornee binding.",
-      "attributes": ["id", "class", "adornee", "enabled", "active", "always-on-top", "brightness", "max-distance"],
-      "example": "<billboard adornee=\"workspace.Head\">$0</billboard>"
+      "attributes": ["id","class","adornee","enabled","active","always-on-top","brightness","max-distance","light-influence","clips-descendants"],
+      "example": "<billboard adornee=\"workspace.Head\">$0</billboard>",
+      "docs": {"route":"/docs/reference/luml-elements#billboard","source":"reference/luml-elements.md#billboard"}
     },
     "surface": {
       "documentation": "A native SurfaceGui. Requires an adornee binding.",
-      "attributes": ["id", "class", "adornee", "enabled", "always-on-top", "brightness", "pixels-per-stud", "sizing-mode"],
-      "example": "<surface adornee=\"workspace.ScreenPart\">$0</surface>"
+      "attributes": ["id","class","adornee","enabled","always-on-top","brightness","canvas-size","clips-descendants","light-influence","max-distance","pixels-per-stud","sizing-mode","tool-punch-through-distance","z-offset"],
+      "example": "<surface adornee=\"workspace.ScreenPart\">$0</surface>",
+      "docs": {"route":"/docs/reference/luml-elements#surface","source":"reference/luml-elements.md#surface"}
     },
     "grid": {
       "documentation": "Creates a native UIGridLayout child.",
-      "attributes": ["id", "class", "fill-direction", "horizontal-alignment", "vertical-alignment", "sort-order", "cell-size", "cell-padding", "fill-direction-max-cells"],
-      "example": "<grid fill-direction=\"Horizontal\" />"
+      "attributes": ["id","class","fill-direction","horizontal-alignment","vertical-alignment","sort-order","cell-size","cell-padding","fill-direction-max-cells","start-corner"],
+      "example": "<grid fill-direction=\"Horizontal\" />",
+      "docs": {"route":"/docs/reference/luml-elements#grid","source":"reference/luml-elements.md#grid"}
     },
     "table": {
       "documentation": "Creates a native UITableLayout child.",
-      "attributes": ["id", "class", "fill-direction", "horizontal-alignment", "vertical-alignment", "sort-order", "major-axis", "padding"],
-      "example": "<table />"
+      "attributes": ["id","class","fill-direction","horizontal-alignment","vertical-alignment","sort-order","fill-empty-space-columns","fill-empty-space-rows","major-axis","padding"],
+      "example": "<table />",
+      "docs": {"route":"/docs/reference/luml-elements#table","source":"reference/luml-elements.md#table"}
     },
     "pages": {
       "documentation": "Creates a native UIPageLayout child.",
-      "attributes": ["id", "class", "animated", "circular", "easing-direction", "easing-style", "padding", "tween-time"],
-      "example": "<pages animated=\"true\" />"
+      "attributes": ["id","class","fill-direction","horizontal-alignment","vertical-alignment","sort-order","animated","circular","easing-direction","easing-style","gamepad-input-enabled","padding","scroll-wheel-input-enabled","touch-input-enabled","tween-time"],
+      "example": "<pages animated=\"true\" />",
+      "docs": {"route":"/docs/reference/luml-elements#pages","source":"reference/luml-elements.md#pages"}
     },
     "corner": {
       "documentation": "Creates a native UICorner child.",
-      "attributes": ["radius", "top-left-radius", "top-right-radius", "bottom-left-radius", "bottom-right-radius"],
-      "example": "<corner radius=\"8px\" />"
+      "attributes": ["id","class","radius","top-left-radius","top-right-radius","bottom-left-radius","bottom-right-radius"],
+      "example": "<corner radius=\"8px\" />",
+      "docs": {"route":"/docs/reference/luml-elements#corner","source":"reference/luml-elements.md#corner"}
     },
     "stroke": {
       "documentation": "Creates a native UIStroke child.",
-      "attributes": ["color", "enabled", "thickness", "transparency", "apply-stroke-mode", "line-join-mode", "stroke-sizing-mode", "z-index"],
-      "example": "<stroke color=\"#ff8ca8\" thickness=\"2\" />"
+      "attributes": ["id","class","color","enabled","thickness","transparency","apply-stroke-mode","line-join-mode","stroke-sizing-mode","z-index"],
+      "example": "<stroke color=\"#ff8ca8\" thickness=\"2\" />",
+      "docs": {"route":"/docs/reference/luml-elements#stroke","source":"reference/luml-elements.md#stroke"}
     },
     "gradient": {
       "documentation": "Creates a native UIGradient helper.",
-      "attributes": ["enabled", "rotation", "scale", "offset", "tile-mode", "type"],
-      "example": "<gradient rotation=\"90\" />"
+      "attributes": ["id","class","enabled","rotation","scale","offset","tile-mode","type"],
+      "example": "<gradient rotation=\"90\" />",
+      "docs": {"route":"/docs/reference/luml-elements#gradient","source":"reference/luml-elements.md#gradient"}
     },
     "padding": {
       "documentation": "Creates a native UIPadding child.",
-      "attributes": ["top", "right", "bottom", "left"],
-      "example": "<padding top=\"8px\" right=\"8px\" bottom=\"8px\" left=\"8px\" />"
+      "attributes": ["id","class","top","right","bottom","left"],
+      "example": "<padding top=\"8px\" right=\"8px\" bottom=\"8px\" left=\"8px\" />",
+      "docs": {"route":"/docs/reference/luml-elements#padding","source":"reference/luml-elements.md#padding"}
     },
     "aspect-ratio": {
       "documentation": "Creates a native UIAspectRatioConstraint.",
-      "attributes": ["ratio", "aspect-type", "dominant-axis"],
-      "example": "<aspect-ratio ratio=\"1.777\" />"
+      "attributes": ["id","class","ratio","aspect-type","dominant-axis"],
+      "example": "<aspect-ratio ratio=\"1.777\" />",
+      "docs": {"route":"/docs/reference/luml-elements#aspect-ratio","source":"reference/luml-elements.md#aspect-ratio"}
     },
     "size-constraint": {
       "documentation": "Creates a native UISizeConstraint.",
-      "attributes": ["min-size", "max-size"],
-      "example": "<size-constraint min-size=\"100,100\" max-size=\"400,400\" />"
+      "attributes": ["id","class","min-size","max-size"],
+      "example": "<size-constraint min-size=\"100,100\" max-size=\"400,400\" />",
+      "docs": {"route":"/docs/reference/luml-elements#size-constraint","source":"reference/luml-elements.md#size-constraint"}
     },
     "text-size-constraint": {
       "documentation": "Creates a native UITextSizeConstraint.",
-      "attributes": ["min-text-size", "max-text-size"],
-      "example": "<text-size-constraint min-text-size=\"12\" max-text-size=\"24\" />"
+      "attributes": ["id","class","min-text-size","max-text-size"],
+      "example": "<text-size-constraint min-text-size=\"12\" max-text-size=\"24\" />",
+      "docs": {"route":"/docs/reference/luml-elements#text-size-constraint","source":"reference/luml-elements.md#text-size-constraint"}
     },
     "flex-item": {
       "documentation": "Creates a native UIFlexItem helper.",
-      "attributes": ["flex-mode", "grow-ratio", "shrink-ratio", "item-line-alignment"],
-      "example": "<flex-item grow-ratio=\"1\" />"
+      "attributes": ["id","class","flex-mode","grow-ratio","shrink-ratio","item-line-alignment"],
+      "example": "<flex-item grow-ratio=\"1\" />",
+      "docs": {"route":"/docs/reference/luml-elements#flex-item","source":"reference/luml-elements.md#flex-item"}
     },
     "property": {
       "documentation": "A typed advanced Roblox property. Prefer curated LUML/LUSS names when available.",
-      "attributes": ["name", "type", "enum", "value", "id"],
-      "example": "<property name=\"Enabled\" type=\"boolean\" value=\"false\" />"
+      "attributes": ["name","type","enum","value","id"],
+      "example": "<property name=\"Enabled\" type=\"boolean\" value=\"false\" />",
+      "docs": {"route":"/docs/reference/luml-elements#property","source":"reference/luml-elements.md#property"}
     },
     "link": {
       "documentation": "Links a .luss stylesheet. Must be a direct child of ui.",
       "attributes": ["href"],
-      "example": "<link href=\"styl.luss\" />"
+      "example": "<link href=\"styl.luss\" />",
+      "docs": {"route":"/docs/reference/luml-elements#link","source":"reference/luml-elements.md#link"}
     },
     "template": {
       "documentation": "Defines a reusable template with exactly one root element.",
       "attributes": ["name"],
-      "example": "<template name=\"Card\">$0</template>"
+      "example": "<template name=\"Card\">$0</template>",
+      "docs": {"route":"/docs/reference/luml-elements#template","source":"reference/luml-elements.md#template"}
     },
     "component": {
       "documentation": "Defines a reusable component source file. The component root contains exactly one root element and may include direct child imports and stylesheet links. Props can be interpolated as {name}; slot elements receive children from component usages.",
-      "attributes": ["name", "props"],
-      "example": "<component name=\"Card\" props=\"title: string, count: number = 0\">\n  <frame><text>{title}</text><slot /></frame>\n</component>"
+      "attributes": ["name","props"],
+      "example": "<component name=\"Card\" props=\"title: string, count: number = 0\">\n  <frame><text>{title}</text><slot /></frame>\n</component>",
+      "docs": {"route":"/docs/reference/luml-elements#component","source":"reference/luml-elements.md#component"}
     },
     "import": {
       "documentation": "Imports a component definition into a ui or component root. The capitalized name must match the imported file's component name; from is a path inside the input directory.",
-      "attributes": ["name", "from"],
-      "example": "<import name=\"Card\" from=\"./Card.luml\" />"
+      "attributes": ["name","from"],
+      "example": "<import name=\"Card\" from=\"./Card.luml\" />",
+      "docs": {"route":"/docs/reference/luml-elements#import","source":"reference/luml-elements.md#import"}
     },
     "slot": {
       "documentation": "A component placeholder replaced by child elements supplied at the component usage site.",
       "attributes": [],
-      "example": "<slot />"
+      "example": "<slot />",
+      "docs": {"route":"/docs/reference/luml-elements#slot","source":"reference/luml-elements.md#slot"}
     }
   },
   "lussProperties": {
-    "width": {"documentation":"Main Mochi width. Accepted: auto, non-negative px/%, or supported calc().","values":["auto","0","100%","320px","calc(100% - 20px)"],"context":"GuiObject geometry","example":"width: 320px;"},
-    "height": {"documentation":"Main Mochi height. Accepted: auto, non-negative px/%, or supported calc().","values":["auto","0","100%","200px","calc(100% - 20px)"],"context":"GuiObject geometry","example":"height: 200px;"},
-    "min-width": {"documentation":"Minimum pixel width.","values":["0","100px","320px"],"context":"GuiObject size constraint","example":"min-width: 100px;"},
-    "max-width": {"documentation":"Maximum pixel width.","values":["100px","320px","100%"],"context":"GuiObject size constraint","example":"max-width: 320px;"},
-    "min-height": {"documentation":"Minimum pixel height.","values":["0","100px","200px"],"context":"GuiObject size constraint","example":"min-height: 100px;"},
-    "max-height": {"documentation":"Maximum pixel height.","values":["100px","200px","100%"],"context":"GuiObject size constraint","example":"max-height: 200px;"},
-    "display": {"documentation":"Element layout mode. Mochi supports flex or hidden.","values":["flex","none"],"context":"Container; ui root cannot be flex","example":"display: flex;"},
-    "flex-direction": {"documentation":"Flex main axis.","values":["row","column"],"context":"Requires display:flex","example":"flex-direction: column;"},
-    "flex-grow": {"documentation":"Flex grow ratio.","values":["0","1","2"],"context":"Direct flex item","example":"flex-grow: 1;"},
-    "flex-shrink": {"documentation":"Flex shrink ratio.","values":["0","1","2"],"context":"Direct flex item","example":"flex-shrink: 1;"},
-    "flex-basis": {"documentation":"Flex starting/main-axis size.","values":["auto","0","100px","50%","calc(100% - 20px)"],"context":"Direct flex item","example":"flex-basis: 50%;"},
-    "align-self": {"documentation":"Cross-axis alignment override for one item.","values":["auto","start","center","end","stretch"],"context":"Direct flex item","example":"align-self: center;"},
-    "order": {"documentation":"Flex item order.","values":["-1","0","1","2"],"context":"Direct flex item","example":"order: 1;"},
-    "gap": {"documentation":"Space between flex items.","values":["0","8px","16px","24px"],"context":"Flex container","example":"gap: 16px;"},
-    "justify-content": {"documentation":"Main-axis alignment.","values":["start","center","end","space-between"],"context":"Flex container","example":"justify-content: center;"},
-    "align-items": {"documentation":"Cross-axis alignment.","values":["start","center","end","stretch"],"context":"Flex container","example":"align-items: center;"},
-    "place-content": {"documentation":"Mochi convenience shorthand for main/cross-axis alignment.","values":["start","center","end","space-between","stretch"],"context":"Flex container","example":"place-content: center;"},
-    "place-items": {"documentation":"Mochi convenience item alignment shorthand.","values":["start","center","end","stretch"],"context":"Flex container","example":"place-items: center;"},
-    "place-self": {"documentation":"Mochi convenience self alignment shorthand.","values":["auto","start","center","end","stretch"],"context":"Direct flex item","example":"place-self: center;"},
-    "position": {"documentation":"Mochi positioning mode.","values":["absolute"],"context":"Use with left/right/top/bottom","example":"position: absolute;"},
-    "left": {"documentation":"Absolute left edge offset.","values":["0","8px","50%","calc(100% - 20px)"],"context":"Requires position:absolute","example":"left: 50%;"},
-    "right": {"documentation":"Absolute right edge offset.","values":["0","8px","50%"],"context":"Requires position:absolute; do not combine with left","example":"right: 8px;"},
-    "top": {"documentation":"Absolute top edge offset.","values":["0","8px","50%","calc(100% - 20px)"],"context":"Requires position:absolute","example":"top: 50%;"},
-    "bottom": {"documentation":"Absolute bottom edge offset.","values":["0","8px","50%"],"context":"Requires position:absolute; do not combine with top","example":"bottom: 8px;"},
-    "margin": {"documentation":"Box margin shorthand. 1-4 non-negative px or 0.","values":["0","8px","8px 16px","8px 16px 8px 16px"],"context":"Direct flex item","example":"margin: 8px 16px;"},
-    "padding": {"documentation":"Box padding shorthand. 1-4 non-negative px or 0.","values":["0","8px","8px 16px","8px 16px 8px 16px"],"context":"Container/content","example":"padding: 8px 16px;"},
-    "border-radius": {"documentation":"Corner radius, lowered to UICorner.","values":["0","4px","8px","16px"],"context":"GuiObject","example":"border-radius: 16px;"},
-    "border": {"documentation":"Simple border lowered to UIStroke.","values":["1px solid #000000","1px solid #ff8ca8","1px solid rgba(255, 140, 168, 0.5)"],"context":"GuiObject","example":"border: 1px solid #ff8ca8;"},
-    "box-shadow": {"documentation":"Mochi box shadow lowered to Roblox UIShadow.","values":["4px 8px 12px #00000080","inset 0px 2px 4px #00000040"],"context":"GuiObject","example":"box-shadow: 4px 8px 12px #00000080;"},
-    "background": {"documentation":"Solid or linear-gradient background.","values":["transparent","#ffffff","rgb(255, 140, 168)","rgba(255, 140, 168, 0.5)","linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],"context":"GuiObject","example":"background: #ffe6ed;"},
-    "color": {"documentation":"Text/foreground color.","values":["transparent","#ffffff","rgb(255, 140, 168)","hsl(345, 100%, 78%)","rebeccapurple"],"context":"Text elements","example":"color: #2a2a2f;"},
-    "overflow": {"documentation":"Controls whether a GuiObject clips content to its bounds. Use hidden to clip descendants, or visible to allow content outside the bounds; use a <scroll> element when content must scroll.","values":["hidden","visible"],"context":"GuiObject; <scroll> is the scrolling alternative","example":"overflow: hidden;"},
-    "animation": {"documentation":"Runs a named @keyframes animation on a single class selector in the same stylesheet. Start with the keyframe name and a positive duration; optional easing, iteration count or infinite, and alternate options may follow.","values":["pulse 0.6s","pulse 0.8s ease-in-out infinite","pulse 1s linear 2 alternate"],"context":"Single class selector; keyframes must be declared in this stylesheet","example":"animation: pulse 0.8s ease-in-out infinite;"},
-    "transition": {"documentation":"Transitions supported property changes on a single class selector. Requires a positive duration; easing is optional.","values":["all 0.2s","all 0.2s ease-out","0.5s linear"],"context":"Single class selector; applies to :hover and :active rules","example":"transition: all 0.2s ease-out;"},
-    "background-image": {"documentation":"Adds an image background to a single class selector on frame, canvas, button, or text. The url() must use a Roblox asset address (rbxassetid://, rbxasset://, or rbxthumb://); keep background-size and background-slice in the same rule when needed.","values":["url(\"rbxassetid://123456\")","url(\"rbxasset://textures/ui/GuiImagePlaceholder.png\")","url(\"rbxthumb://type=Asset&id=123456&w=150&h=150\")"],"context":"Single class selector; supported elements: frame, canvas, button, and text","example":"background-image: url(\"rbxassetid://123456\");"},
-    "background-size": {"documentation":"Controls how a background image is scaled: cover crops to fill, contain fits the full image, and stretch stretches to fill. Use with background-image in the same class rule.","values":["cover","contain","stretch"],"context":"Same single class selector as background-image","example":"background-size: cover;"},
-    "background-slice": {"documentation":"Sets nine-slice borders for a background image using inset, source image width, and source image height, all in px. The width and height must each be greater than twice the inset.","values":["12px 100px 100px"],"context":"Same single class selector as background-image","example":"background-slice: 12px 100px 100px;"},
-    "font-size": {"documentation":"Positive text size in pixels.","values":["12px","14px","16px","24px"],"context":"Text elements","example":"font-size: 16px;"},
-    "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"context":"Text elements","example":"font-family: BuilderSans;"}
+    "width": {"documentation":"Main Mochi width. Accepted: auto, non-negative px/%, or supported calc().","values":["auto","0","100%","320px","calc(100% - 20px)"],"context":"GuiObject geometry","example":"width: 320px;","docs":{"route":"/docs/reference/luss-properties#width","source":"reference/luss-properties.md#width"}},
+    "height": {"documentation":"Main Mochi height. Accepted: auto, non-negative px/%, or supported calc().","values":["auto","0","100%","200px","calc(100% - 20px)"],"context":"GuiObject geometry","example":"height: 200px;","docs":{"route":"/docs/reference/luss-properties#height","source":"reference/luss-properties.md#height"}},
+    "min-width": {"documentation":"Minimum pixel width.","values":["0","100px","320px"],"context":"GuiObject size constraint","example":"min-width: 100px;","docs":{"route":"/docs/reference/luss-properties#min-width","source":"reference/luss-properties.md#min-width"}},
+    "max-width": {"documentation":"Maximum pixel width.","values":["100px","320px","100%"],"context":"GuiObject size constraint","example":"max-width: 320px;","docs":{"route":"/docs/reference/luss-properties#max-width","source":"reference/luss-properties.md#max-width"}},
+    "min-height": {"documentation":"Minimum pixel height.","values":["0","100px","200px"],"context":"GuiObject size constraint","example":"min-height: 100px;","docs":{"route":"/docs/reference/luss-properties#min-height","source":"reference/luss-properties.md#min-height"}},
+    "max-height": {"documentation":"Maximum pixel height.","values":["100px","200px","100%"],"context":"GuiObject size constraint","example":"max-height: 200px;","docs":{"route":"/docs/reference/luss-properties#max-height","source":"reference/luss-properties.md#max-height"}},
+    "display": {"documentation":"Element layout mode. Mochi supports flex or hidden.","values":["flex","none"],"context":"Container; ui root cannot be flex","example":"display: flex;","docs":{"route":"/docs/reference/luss-properties#display","source":"reference/luss-properties.md#display"}},
+    "flex-direction": {"documentation":"Flex main axis.","values":["row","column"],"context":"Requires display:flex","example":"flex-direction: column;","docs":{"route":"/docs/reference/luss-properties#flex-direction","source":"reference/luss-properties.md#flex-direction"}},
+    "flex-grow": {"documentation":"Flex grow ratio.","values":["0","1","2"],"context":"Direct flex item","example":"flex-grow: 1;","docs":{"route":"/docs/reference/luss-properties#flex-grow","source":"reference/luss-properties.md#flex-grow"}},
+    "flex-shrink": {"documentation":"Flex shrink ratio.","values":["0","1","2"],"context":"Direct flex item","example":"flex-shrink: 1;","docs":{"route":"/docs/reference/luss-properties#flex-shrink","source":"reference/luss-properties.md#flex-shrink"}},
+    "flex-basis": {"documentation":"Flex starting/main-axis size.","values":["auto","0","100px","50%","calc(100% - 20px)"],"context":"Direct flex item","example":"flex-basis: 50%;","docs":{"route":"/docs/reference/luss-properties#flex-basis","source":"reference/luss-properties.md#flex-basis"}},
+    "align-self": {"documentation":"Cross-axis alignment override for one item.","values":["auto","start","center","end","stretch"],"context":"Direct flex item","example":"align-self: center;","docs":{"route":"/docs/reference/luss-properties#align-self","source":"reference/luss-properties.md#align-self"}},
+    "order": {"documentation":"Flex item order.","values":["-1","0","1","2"],"context":"Direct flex item","example":"order: 1;","docs":{"route":"/docs/reference/luss-properties#order","source":"reference/luss-properties.md#order"}},
+    "gap": {"documentation":"Space between flex items.","values":["0","8px","16px","24px"],"context":"Flex container","example":"gap: 16px;","docs":{"route":"/docs/reference/luss-properties#gap","source":"reference/luss-properties.md#gap"}},
+    "justify-content": {"documentation":"Main-axis alignment.","values":["start","center","end","space-between"],"context":"Flex container","example":"justify-content: center;","docs":{"route":"/docs/reference/luss-properties#justify-content","source":"reference/luss-properties.md#justify-content"}},
+    "align-items": {"documentation":"Cross-axis alignment.","values":["start","center","end","stretch"],"context":"Flex container","example":"align-items: center;","docs":{"route":"/docs/reference/luss-properties#align-items","source":"reference/luss-properties.md#align-items"}},
+    "place-content": {"documentation":"Mochi convenience shorthand for main/cross-axis alignment.","values":["start","center","end","space-between","stretch"],"context":"Flex container","example":"place-content: center;","docs":{"route":"/docs/reference/luss-properties#place-content","source":"reference/luss-properties.md#place-content"}},
+    "place-items": {"documentation":"Mochi convenience item alignment shorthand.","values":["start","center","end","stretch"],"context":"Flex container","example":"place-items: center;","docs":{"route":"/docs/reference/luss-properties#place-items","source":"reference/luss-properties.md#place-items"}},
+    "place-self": {"documentation":"Mochi convenience self alignment shorthand.","values":["auto","start","center","end","stretch"],"context":"Direct flex item","example":"place-self: center;","docs":{"route":"/docs/reference/luss-properties#place-self","source":"reference/luss-properties.md#place-self"}},
+    "position": {"documentation":"Mochi positioning mode.","values":["absolute"],"context":"Use with left/right/top/bottom","example":"position: absolute;","docs":{"route":"/docs/reference/luss-properties#position","source":"reference/luss-properties.md#position"}},
+    "left": {"documentation":"Absolute left edge offset.","values":["0","8px","50%","calc(100% - 20px)"],"context":"Requires position:absolute","example":"left: 50%;","docs":{"route":"/docs/reference/luss-properties#left","source":"reference/luss-properties.md#left"}},
+    "right": {"documentation":"Absolute right edge offset.","values":["0","8px","50%"],"context":"Requires position:absolute; do not combine with left","example":"right: 8px;","docs":{"route":"/docs/reference/luss-properties#right","source":"reference/luss-properties.md#right"}},
+    "top": {"documentation":"Absolute top edge offset.","values":["0","8px","50%","calc(100% - 20px)"],"context":"Requires position:absolute","example":"top: 50%;","docs":{"route":"/docs/reference/luss-properties#top","source":"reference/luss-properties.md#top"}},
+    "bottom": {"documentation":"Absolute bottom edge offset.","values":["0","8px","50%"],"context":"Requires position:absolute; do not combine with top","example":"bottom: 8px;","docs":{"route":"/docs/reference/luss-properties#bottom","source":"reference/luss-properties.md#bottom"}},
+    "margin": {"documentation":"Box margin shorthand. 1-4 non-negative px or 0.","values":["0","8px","8px 16px","8px 16px 8px 16px"],"context":"Direct flex item","example":"margin: 8px 16px;","docs":{"route":"/docs/reference/luss-properties#margin","source":"reference/luss-properties.md#margin"}},
+    "padding": {"documentation":"Box padding shorthand. 1-4 non-negative px or 0.","values":["0","8px","8px 16px","8px 16px 8px 16px"],"context":"Container/content","example":"padding: 8px 16px;","docs":{"route":"/docs/reference/luss-properties#padding","source":"reference/luss-properties.md#padding"}},
+    "border-radius": {"documentation":"Corner radius, lowered to UICorner.","values":["0","4px","8px","16px"],"context":"GuiObject","example":"border-radius: 16px;","docs":{"route":"/docs/reference/luss-properties#border-radius","source":"reference/luss-properties.md#border-radius"}},
+    "border": {"documentation":"Simple border lowered to UIStroke.","values":["1px solid #000000","1px solid #ff8ca8","1px solid rgba(255, 140, 168, 0.5)"],"context":"GuiObject","example":"border: 1px solid #ff8ca8;","docs":{"route":"/docs/reference/luss-properties#border","source":"reference/luss-properties.md#border"}},
+    "box-shadow": {"documentation":"Mochi box shadow lowered to Roblox UIShadow.","values":["4px 8px 12px #00000080","inset 0px 2px 4px #00000040"],"context":"GuiObject","example":"box-shadow: 4px 8px 12px #00000080;","docs":{"route":"/docs/reference/luss-properties#box-shadow","source":"reference/luss-properties.md#box-shadow"}},
+    "background": {"documentation":"Solid or linear-gradient background.","values":["transparent","#ffffff","rgb(255, 140, 168)","rgba(255, 140, 168, 0.5)","linear-gradient(to right, #ff8ca8 0%, #2a2a2f 100%)"],"context":"GuiObject","example":"background: #ffe6ed;","docs":{"route":"/docs/reference/luss-properties#background","source":"reference/luss-properties.md#background"}},
+    "color": {"documentation":"Text/foreground color.","values":["transparent","#ffffff","rgb(255, 140, 168)","hsl(345, 100%, 78%)","rebeccapurple"],"context":"Text elements","example":"color: #2a2a2f;","docs":{"route":"/docs/reference/luss-properties#color","source":"reference/luss-properties.md#color"}},
+    "overflow": {"documentation":"Controls whether a GuiObject clips content to its bounds. Use hidden to clip descendants, or visible to allow content outside the bounds; use a <scroll> element when content must scroll.","values":["hidden","visible"],"context":"GuiObject; <scroll> is the scrolling alternative","example":"overflow: hidden;","docs":{"route":"/docs/reference/luss-properties#overflow","source":"reference/luss-properties.md#overflow"}},
+    "animation": {"documentation":"Runs a named @keyframes animation on a single class selector in the same stylesheet. Start with the keyframe name and a positive duration; optional easing, iteration count or infinite, and alternate options may follow.","values":["pulse 0.6s","pulse 0.8s ease-in-out infinite","pulse 1s linear 2 alternate"],"context":"Single class selector; keyframes must be declared in this stylesheet","example":"animation: pulse 0.8s ease-in-out infinite;","docs":{"route":"/docs/reference/luss-properties#animation","source":"reference/luss-properties.md#animation"}},
+    "transition": {"documentation":"Transitions supported property changes on a single class selector. Requires a positive duration; easing is optional.","values":["all 0.2s","all 0.2s ease-out","0.5s linear"],"context":"Single class selector; applies to :hover and :active rules","example":"transition: all 0.2s ease-out;","docs":{"route":"/docs/reference/luss-properties#transition","source":"reference/luss-properties.md#transition"}},
+    "background-image": {"documentation":"Adds an image background to a single class selector on frame, canvas, button, or text. The url() must use a Roblox asset address (rbxassetid://, rbxasset://, or rbxthumb://); keep background-size and background-slice in the same rule when needed.","values":["url(\"rbxassetid://123456\")","url(\"rbxasset://textures/ui/GuiImagePlaceholder.png\")","url(\"rbxthumb://type=Asset&id=123456&w=150&h=150\")"],"context":"Single class selector; supported elements: frame, canvas, button, and text","example":"background-image: url(\"rbxassetid://123456\");","docs":{"route":"/docs/reference/luss-properties#background-image","source":"reference/luss-properties.md#background-image"}},
+    "background-size": {"documentation":"Controls how a background image is scaled: cover crops to fill, contain fits the full image, and stretch stretches to fill. Use with background-image in the same class rule.","values":["cover","contain","stretch"],"context":"Same single class selector as background-image","example":"background-size: cover;","docs":{"route":"/docs/reference/luss-properties#background-size","source":"reference/luss-properties.md#background-size"}},
+    "background-slice": {"documentation":"Sets nine-slice borders for a background image using inset, source image width, and source image height, all in px. The width and height must each be greater than twice the inset.","values":["12px 100px 100px"],"context":"Same single class selector as background-image","example":"background-slice: 12px 100px 100px;","docs":{"route":"/docs/reference/luss-properties#background-slice","source":"reference/luss-properties.md#background-slice"}},
+    "font-size": {"documentation":"Positive text size in pixels.","values":["12px","14px","16px","24px"],"context":"Text elements","example":"font-size: 16px;","docs":{"route":"/docs/reference/luss-properties#font-size","source":"reference/luss-properties.md#font-size"}},
+    "font-family": {"documentation":"Supported Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"context":"Text elements","example":"font-family: BuilderSans;","docs":{"route":"/docs/reference/luss-properties#font-family","source":"reference/luss-properties.md#font-family"}}
   },
   "lussAtRules": {
-    "keyframes": {"documentation":"Defines a named sequence of animation stops in the same stylesheet as its animation declaration. Use from, to, or percentage stops; at least two stops are required.","values":["from","50%","to"],"example":"@keyframes pulse { from { scale: 1; } to { scale: 1.1; } }"}
+    "keyframes": {"documentation":"Defines a named sequence of animation stops in the same stylesheet as its animation declaration. Use from, to, or percentage stops; at least two stops are required.","values":["from","50%","to"],"example":"@keyframes pulse { from { scale: 1; } to { scale: 1.1; } }","docs":{"route":"/docs/reference/luss-properties#keyframes","source":"reference/luss-properties.md#keyframes"}}
   },
   "animationOptions": {
-    "documentation":"Animation durations use a positive number followed by ms or s. Optional easing, positive iteration count or infinite, and alternate options may follow the keyframe name and duration.",
-    "values":["0.2s","0.6s","1s","100ms","linear","ease-in","ease-out","ease-in-out","back-out","bounce-out","infinite","alternate"]
+    "documentation": "Animation durations use a positive number followed by ms or s. Optional easing, positive iteration count or infinite, and alternate options may follow the keyframe name and duration.",
+    "values": ["0.2s","0.6s","1s","100ms","linear","ease-in","ease-out","ease-in-out","back-out","bounce-out","infinite","alternate"],
+    "docs": {"route":"/docs/reference/luss-properties#animation-options","source":"reference/luss-properties.md#animation-options"}
   },
   "animationProperties": {
-    "scale": {"documentation":"Numeric scale value in a keyframe.","values":["0.9","1","1.1"],"example":"scale: 1.1;"},
-    "rotate": {"documentation":"Rotation in degrees in a keyframe.","values":["0deg","5deg","-5deg"],"example":"rotate: 5deg;"},
-    "opacity": {"documentation":"Numeric opacity value in a keyframe.","values":["0","0.5","1"],"example":"opacity: 0.5;"},
-    "width": {"documentation":"Animated width as px or percent.","values":["10px","50%"],"example":"width: 50%;"},
-    "height": {"documentation":"Animated height as px or percent.","values":["10px","50%"],"example":"height: 50%;"},
-    "left": {"documentation":"Animated left edge as px or percent.","values":["0px","50%"],"example":"left: 50%;"},
-    "right": {"documentation":"Animated right edge as px or percent.","values":["0px","20px"],"example":"right: 20px;"},
-    "top": {"documentation":"Animated top edge as px or percent.","values":["0px","50%"],"example":"top: 50%;"},
-    "bottom": {"documentation":"Animated bottom edge as px or percent.","values":["0px","20px"],"example":"bottom: 20px;"},
-    "border-width": {"documentation":"Animated border width in px.","values":["1px","4px"],"example":"border-width: 4px;"},
-    "border-radius": {"documentation":"Animated corner radius in px.","values":["0px","8px"],"example":"border-radius: 8px;"},
-    "border-color": {"documentation":"Animated border color as a six-digit hex color.","values":["#000000","#ff8ca8"],"example":"border-color: #ff8ca8;"},
-    "font-size": {"documentation":"Animated text size in px.","values":["12px","24px"],"example":"font-size: 24px;"},
-    "font-family": {"documentation":"Animated Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"example":"font-family: GothamBold;"},
-    "background": {"documentation":"Animated solid background color as a six-digit hex color.","values":["#ffffff","#ff8ca8"],"example":"background: #ff8ca8;"},
-    "color": {"documentation":"Animated text color as a six-digit hex color.","values":["#ffffff","#2a2a2f"],"example":"color: #2a2a2f;"},
-    "gap": {"documentation":"Animated layout gap in px.","values":["0px","8px"],"example":"gap: 8px;"},
-    "padding": {"documentation":"Animated padding in px.","values":["0px","8px"],"example":"padding: 8px;"},
-    "padding-top": {"documentation":"Animated top padding in px.","values":["0px","8px"],"example":"padding-top: 8px;"},
-    "padding-right": {"documentation":"Animated right padding in px.","values":["0px","8px"],"example":"padding-right: 8px;"},
-    "padding-bottom": {"documentation":"Animated bottom padding in px.","values":["0px","8px"],"example":"padding-bottom: 8px;"},
-    "padding-left": {"documentation":"Animated left padding in px.","values":["0px","8px"],"example":"padding-left: 8px;"},
-    "min-width": {"documentation":"Animated minimum width in px.","values":["0px","100px"],"example":"min-width: 100px;"},
-    "max-width": {"documentation":"Animated maximum width in px.","values":["100px","320px"],"example":"max-width: 320px;"},
-    "min-height": {"documentation":"Animated minimum height in px.","values":["0px","100px"],"example":"min-height: 100px;"},
-    "max-height": {"documentation":"Animated maximum height in px.","values":["100px","200px"],"example":"max-height: 200px;"},
-    "z-index": {"documentation":"Animated integer stacking order.","values":["0","1","10"],"example":"z-index: 10;"},
-    "order": {"documentation":"Animated integer flex order.","values":["-1","0","1"],"example":"order: 1;"}
+    "scale": {"documentation":"Numeric scale value in a keyframe.","values":["0.9","1","1.1"],"example":"scale: 1.1;","docs":{"route":"/docs/reference/luss-properties#keyframe-scale","source":"reference/luss-properties.md#keyframe-scale"}},
+    "rotate": {"documentation":"Rotation in degrees in a keyframe.","values":["0deg","5deg","-5deg"],"example":"rotate: 5deg;","docs":{"route":"/docs/reference/luss-properties#keyframe-rotate","source":"reference/luss-properties.md#keyframe-rotate"}},
+    "opacity": {"documentation":"Numeric opacity value in a keyframe.","values":["0","0.5","1"],"example":"opacity: 0.5;","docs":{"route":"/docs/reference/luss-properties#keyframe-opacity","source":"reference/luss-properties.md#keyframe-opacity"}},
+    "width": {"documentation":"Animated width as px or percent.","values":["10px","50%"],"example":"width: 50%;","docs":{"route":"/docs/reference/luss-properties#keyframe-width","source":"reference/luss-properties.md#keyframe-width"}},
+    "height": {"documentation":"Animated height as px or percent.","values":["10px","50%"],"example":"height: 50%;","docs":{"route":"/docs/reference/luss-properties#keyframe-height","source":"reference/luss-properties.md#keyframe-height"}},
+    "left": {"documentation":"Animated left edge as px or percent.","values":["0px","50%"],"example":"left: 50%;","docs":{"route":"/docs/reference/luss-properties#keyframe-left","source":"reference/luss-properties.md#keyframe-left"}},
+    "right": {"documentation":"Animated right edge as px or percent.","values":["0px","20px"],"example":"right: 20px;","docs":{"route":"/docs/reference/luss-properties#keyframe-right","source":"reference/luss-properties.md#keyframe-right"}},
+    "top": {"documentation":"Animated top edge as px or percent.","values":["0px","50%"],"example":"top: 50%;","docs":{"route":"/docs/reference/luss-properties#keyframe-top","source":"reference/luss-properties.md#keyframe-top"}},
+    "bottom": {"documentation":"Animated bottom edge as px or percent.","values":["0px","20px"],"example":"bottom: 20px;","docs":{"route":"/docs/reference/luss-properties#keyframe-bottom","source":"reference/luss-properties.md#keyframe-bottom"}},
+    "border-width": {"documentation":"Animated border width in px.","values":["1px","4px"],"example":"border-width: 4px;","docs":{"route":"/docs/reference/luss-properties#keyframe-border-width","source":"reference/luss-properties.md#keyframe-border-width"}},
+    "border-radius": {"documentation":"Animated corner radius in px.","values":["0px","8px"],"example":"border-radius: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-border-radius","source":"reference/luss-properties.md#keyframe-border-radius"}},
+    "border-color": {"documentation":"Animated border color as a six-digit hex color.","values":["#000000","#ff8ca8"],"example":"border-color: #ff8ca8;","docs":{"route":"/docs/reference/luss-properties#keyframe-border-color","source":"reference/luss-properties.md#keyframe-border-color"}},
+    "font-size": {"documentation":"Animated text size in px.","values":["12px","24px"],"example":"font-size: 24px;","docs":{"route":"/docs/reference/luss-properties#keyframe-font-size","source":"reference/luss-properties.md#keyframe-font-size"}},
+    "font-family": {"documentation":"Animated Roblox font family.","values":["Gotham","Arial","SourceSansPro","BuilderSans","FredokaOne","LuckiestGuy","Bangers","GothamBold","GothamBlack","Arcade","Cartoon"],"example":"font-family: GothamBold;","docs":{"route":"/docs/reference/luss-properties#keyframe-font-family","source":"reference/luss-properties.md#keyframe-font-family"}},
+    "background": {"documentation":"Animated solid background color as a six-digit hex color.","values":["#ffffff","#ff8ca8"],"example":"background: #ff8ca8;","docs":{"route":"/docs/reference/luss-properties#keyframe-background","source":"reference/luss-properties.md#keyframe-background"}},
+    "color": {"documentation":"Animated text color as a six-digit hex color.","values":["#ffffff","#2a2a2f"],"example":"color: #2a2a2f;","docs":{"route":"/docs/reference/luss-properties#keyframe-color","source":"reference/luss-properties.md#keyframe-color"}},
+    "gap": {"documentation":"Animated layout gap in px.","values":["0px","8px"],"example":"gap: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-gap","source":"reference/luss-properties.md#keyframe-gap"}},
+    "padding": {"documentation":"Animated padding in px.","values":["0px","8px"],"example":"padding: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-padding","source":"reference/luss-properties.md#keyframe-padding"}},
+    "padding-top": {"documentation":"Animated top padding in px.","values":["0px","8px"],"example":"padding-top: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-padding-top","source":"reference/luss-properties.md#keyframe-padding-top"}},
+    "padding-right": {"documentation":"Animated right padding in px.","values":["0px","8px"],"example":"padding-right: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-padding-right","source":"reference/luss-properties.md#keyframe-padding-right"}},
+    "padding-bottom": {"documentation":"Animated bottom padding in px.","values":["0px","8px"],"example":"padding-bottom: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-padding-bottom","source":"reference/luss-properties.md#keyframe-padding-bottom"}},
+    "padding-left": {"documentation":"Animated left padding in px.","values":["0px","8px"],"example":"padding-left: 8px;","docs":{"route":"/docs/reference/luss-properties#keyframe-padding-left","source":"reference/luss-properties.md#keyframe-padding-left"}},
+    "min-width": {"documentation":"Animated minimum width in px.","values":["0px","100px"],"example":"min-width: 100px;","docs":{"route":"/docs/reference/luss-properties#keyframe-min-width","source":"reference/luss-properties.md#keyframe-min-width"}},
+    "max-width": {"documentation":"Animated maximum width in px.","values":["100px","320px"],"example":"max-width: 320px;","docs":{"route":"/docs/reference/luss-properties#keyframe-max-width","source":"reference/luss-properties.md#keyframe-max-width"}},
+    "min-height": {"documentation":"Animated minimum height in px.","values":["0px","100px"],"example":"min-height: 100px;","docs":{"route":"/docs/reference/luss-properties#keyframe-min-height","source":"reference/luss-properties.md#keyframe-min-height"}},
+    "max-height": {"documentation":"Animated maximum height in px.","values":["100px","200px"],"example":"max-height: 200px;","docs":{"route":"/docs/reference/luss-properties#keyframe-max-height","source":"reference/luss-properties.md#keyframe-max-height"}},
+    "z-index": {"documentation":"Animated integer stacking order.","values":["0","1","10"],"example":"z-index: 10;","docs":{"route":"/docs/reference/luss-properties#keyframe-z-index","source":"reference/luss-properties.md#keyframe-z-index"}},
+    "order": {"documentation":"Animated integer flex order.","values":["-1","0","1"],"example":"order: 1;","docs":{"route":"/docs/reference/luss-properties#keyframe-order","source":"reference/luss-properties.md#keyframe-order"}}
   },
   "attributes": {
-    "props": {"documentation":"Comma-separated component prop declarations using name: string, number, or boolean, optionally followed by = default. Prop values can be interpolated with {propName}.","values":["title: string","price: number = 0","enabled: boolean = true"]},
-    "from": {"documentation":"Path to a component file inside the input directory.","values":["./Card.luml","./components/Badge.luml"]},
-    "enabled": {"documentation":"Initial enabled state.","values":["true","false"]},
-    "visible": {"documentation":"Initial visibility state.","values":["true","false"]},
-    "active": {"documentation":"Initial active/input state.","values":["true","false"]},
-    "interactable": {"documentation":"Whether the GuiObject can interact.","values":["true","false"]},
-    "adornee": {"documentation":"Instance path used to parent world GUI elements.","values":["workspace.Head","workspace.ScreenPart"]},
-    "scale-type": {"documentation":"Image scaling mode.","values":["Stretch","Slice","Tile","Fit","Crop"]},
-    "text-truncate": {"documentation":"Text truncation behavior.","values":["None","AtEnd","SplitWord"]},
-    "automatic-canvas-size": {"documentation":"ScrollingFrame automatic canvas mode.","values":["None","X","Y","XY"]},
-    "scroll-direction": {"documentation":"ScrollingFrame direction.","values":["XY","X","Y"]},
-    "elastic-behavior": {"documentation":"Scrolling elastic behavior.","values":["Never","Always","WhenScrollable"]},
-    "looped": {"documentation":"Loop media playback.","values":["true","false"]},
-    "playing": {"documentation":"Initial media playback state.","values":["true","false"]},
-    "volume": {"documentation":"Media volume from 0 to 1.","values":["0","0.5","1"]}
+    "props": {"documentation":"Comma-separated component prop declarations using name: string, number, or boolean, optionally followed by = default. Prop values can be interpolated with {propName}.","values":["title: string","price: number = 0","enabled: boolean = true"],"docs":{"route":"/docs/reference/luml-attributes#props","source":"reference/luml-attributes.md#props"}},
+    "from": {"documentation":"Path to a component file inside the input directory.","values":["./Card.luml","./components/Badge.luml"],"docs":{"route":"/docs/reference/luml-attributes#from","source":"reference/luml-attributes.md#from"}},
+    "enabled": {"documentation":"Initial enabled state.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#enabled","source":"reference/luml-attributes.md#enabled"}},
+    "visible": {"documentation":"Initial visibility state.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#visible","source":"reference/luml-attributes.md#visible"}},
+    "active": {"documentation":"Initial active/input state.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#active","source":"reference/luml-attributes.md#active"}},
+    "interactable": {"documentation":"Whether the GuiObject can interact.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#interactable","source":"reference/luml-attributes.md#interactable"}},
+    "adornee": {"documentation":"Instance path used to parent world GUI elements.","values":["workspace.Head","workspace.ScreenPart"],"docs":{"route":"/docs/reference/luml-attributes#adornee","source":"reference/luml-attributes.md#adornee"}},
+    "scale-type": {"documentation":"Image scaling mode.","values":["Stretch","Slice","Tile","Fit","Crop"],"docs":{"route":"/docs/reference/luml-attributes#scale-type","source":"reference/luml-attributes.md#scale-type"}},
+    "text-truncate": {"documentation":"Text truncation behavior.","values":["None","AtEnd","SplitWord"],"docs":{"route":"/docs/reference/luml-attributes#text-truncate","source":"reference/luml-attributes.md#text-truncate"}},
+    "automatic-canvas-size": {"documentation":"ScrollingFrame automatic canvas mode.","values":["None","X","Y","XY"],"docs":{"route":"/docs/reference/luml-attributes#automatic-canvas-size","source":"reference/luml-attributes.md#automatic-canvas-size"}},
+    "scroll-direction": {"documentation":"ScrollingFrame direction.","values":["XY","X","Y"],"docs":{"route":"/docs/reference/luml-attributes#scroll-direction","source":"reference/luml-attributes.md#scroll-direction"}},
+    "elastic-behavior": {"documentation":"Scrolling elastic behavior.","values":["Never","Always","WhenScrollable"],"docs":{"route":"/docs/reference/luml-attributes#elastic-behavior","source":"reference/luml-attributes.md#elastic-behavior"}},
+    "looped": {"documentation":"Loop media playback.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#looped","source":"reference/luml-attributes.md#looped"}},
+    "playing": {"documentation":"Initial media playback state.","values":["true","false"],"docs":{"route":"/docs/reference/luml-attributes#playing","source":"reference/luml-attributes.md#playing"}},
+    "volume": {"documentation":"Media volume from 0 to 1.","values":["0","0.5","1"],"docs":{"route":"/docs/reference/luml-attributes#volume","source":"reference/luml-attributes.md#volume"}},
+    "always-on-top": {"documentation":"LUML attribute accepted on <billboard>, <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#always-on-top","source":"reference/luml-attributes.md#always-on-top"}},
+    "animated": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#animated","source":"reference/luml-attributes.md#animated"}},
+    "apply-stroke-mode": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#apply-stroke-mode","source":"reference/luml-attributes.md#apply-stroke-mode"}},
+    "aspect-type": {"documentation":"LUML attribute accepted on <aspect-ratio>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#aspect-type","source":"reference/luml-attributes.md#aspect-type"}},
+    "auto-localize": {"documentation":"LUML attribute accepted on <ui>, <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#auto-localize","source":"reference/luml-attributes.md#auto-localize"}},
+    "bottom": {"documentation":"LUML attribute accepted on <padding>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#bottom","source":"reference/luml-attributes.md#bottom"}},
+    "bottom-left-radius": {"documentation":"LUML attribute accepted on <corner>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#bottom-left-radius","source":"reference/luml-attributes.md#bottom-left-radius"}},
+    "bottom-right-radius": {"documentation":"LUML attribute accepted on <corner>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#bottom-right-radius","source":"reference/luml-attributes.md#bottom-right-radius"}},
+    "brightness": {"documentation":"LUML attribute accepted on <billboard>, <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#brightness","source":"reference/luml-attributes.md#brightness"}},
+    "canvas-size": {"documentation":"LUML attribute accepted on <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#canvas-size","source":"reference/luml-attributes.md#canvas-size"}},
+    "cell-padding": {"documentation":"LUML attribute accepted on <grid>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#cell-padding","source":"reference/luml-attributes.md#cell-padding"}},
+    "cell-size": {"documentation":"LUML attribute accepted on <grid>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#cell-size","source":"reference/luml-attributes.md#cell-size"}},
+    "circular": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#circular","source":"reference/luml-attributes.md#circular"}},
+    "class": {"documentation":"LUML attribute accepted on <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>, <billboard>, <surface>, <grid>, <table>, <pages>, <corner>, <stroke>, <gradient>, <padding>, <aspect-ratio>, <size-constraint>, <text-size-constraint>, <flex-item>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#class","source":"reference/luml-attributes.md#class"}},
+    "clear-text-on-focus": {"documentation":"LUML attribute accepted on <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#clear-text-on-focus","source":"reference/luml-attributes.md#clear-text-on-focus"}},
+    "clips-descendants": {"documentation":"LUML attribute accepted on <ui>, <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>, <billboard>, <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#clips-descendants","source":"reference/luml-attributes.md#clips-descendants"}},
+    "color": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#color","source":"reference/luml-attributes.md#color"}},
+    "display-order": {"documentation":"LUML attribute accepted on <ui>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#display-order","source":"reference/luml-attributes.md#display-order"}},
+    "dominant-axis": {"documentation":"LUML attribute accepted on <aspect-ratio>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#dominant-axis","source":"reference/luml-attributes.md#dominant-axis"}},
+    "easing-direction": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#easing-direction","source":"reference/luml-attributes.md#easing-direction"}},
+    "easing-style": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#easing-style","source":"reference/luml-attributes.md#easing-style"}},
+    "enum": {"documentation":"LUML attribute accepted on <property>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#enum","source":"reference/luml-attributes.md#enum"}},
+    "fill-direction": {"documentation":"LUML attribute accepted on <grid>, <table>, <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#fill-direction","source":"reference/luml-attributes.md#fill-direction"}},
+    "fill-direction-max-cells": {"documentation":"LUML attribute accepted on <grid>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#fill-direction-max-cells","source":"reference/luml-attributes.md#fill-direction-max-cells"}},
+    "fill-empty-space-columns": {"documentation":"LUML attribute accepted on <table>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#fill-empty-space-columns","source":"reference/luml-attributes.md#fill-empty-space-columns"}},
+    "fill-empty-space-rows": {"documentation":"LUML attribute accepted on <table>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#fill-empty-space-rows","source":"reference/luml-attributes.md#fill-empty-space-rows"}},
+    "flex-mode": {"documentation":"LUML attribute accepted on <flex-item>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#flex-mode","source":"reference/luml-attributes.md#flex-mode"}},
+    "gamepad-input-enabled": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#gamepad-input-enabled","source":"reference/luml-attributes.md#gamepad-input-enabled"}},
+    "group-color": {"documentation":"LUML attribute accepted on <canvas>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#group-color","source":"reference/luml-attributes.md#group-color"}},
+    "grow-ratio": {"documentation":"LUML attribute accepted on <flex-item>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#grow-ratio","source":"reference/luml-attributes.md#grow-ratio"}},
+    "horizontal-alignment": {"documentation":"LUML attribute accepted on <grid>, <table>, <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#horizontal-alignment","source":"reference/luml-attributes.md#horizontal-alignment"}},
+    "href": {"documentation":"LUML attribute accepted on <link>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#href","source":"reference/luml-attributes.md#href"}},
+    "id": {"documentation":"LUML attribute accepted on <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>, <billboard>, <surface>, <grid>, <table>, <pages>, <corner>, <stroke>, <gradient>, <padding>, <aspect-ratio>, <size-constraint>, <text-size-constraint>, <flex-item>, <property>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#id","source":"reference/luml-attributes.md#id"}},
+    "ignore-inset": {"documentation":"LUML attribute accepted on <ui>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#ignore-inset","source":"reference/luml-attributes.md#ignore-inset"}},
+    "item-line-alignment": {"documentation":"LUML attribute accepted on <flex-item>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#item-line-alignment","source":"reference/luml-attributes.md#item-line-alignment"}},
+    "left": {"documentation":"LUML attribute accepted on <padding>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#left","source":"reference/luml-attributes.md#left"}},
+    "light-influence": {"documentation":"LUML attribute accepted on <billboard>, <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#light-influence","source":"reference/luml-attributes.md#light-influence"}},
+    "line-join-mode": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#line-join-mode","source":"reference/luml-attributes.md#line-join-mode"}},
+    "major-axis": {"documentation":"LUML attribute accepted on <table>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#major-axis","source":"reference/luml-attributes.md#major-axis"}},
+    "max-distance": {"documentation":"LUML attribute accepted on <billboard>, <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#max-distance","source":"reference/luml-attributes.md#max-distance"}},
+    "max-size": {"documentation":"LUML attribute accepted on <size-constraint>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#max-size","source":"reference/luml-attributes.md#max-size"}},
+    "max-text-size": {"documentation":"LUML attribute accepted on <text-size-constraint>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#max-text-size","source":"reference/luml-attributes.md#max-text-size"}},
+    "min-size": {"documentation":"LUML attribute accepted on <size-constraint>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#min-size","source":"reference/luml-attributes.md#min-size"}},
+    "min-text-size": {"documentation":"LUML attribute accepted on <text-size-constraint>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#min-text-size","source":"reference/luml-attributes.md#min-text-size"}},
+    "multi-line": {"documentation":"LUML attribute accepted on <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#multi-line","source":"reference/luml-attributes.md#multi-line"}},
+    "name": {"documentation":"LUML attribute accepted on <ui>, <property>, <template>, <component>, <import>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#name","source":"reference/luml-attributes.md#name"}},
+    "offset": {"documentation":"LUML attribute accepted on <gradient>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#offset","source":"reference/luml-attributes.md#offset"}},
+    "opacity": {"documentation":"LUML attribute accepted on <canvas>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#opacity","source":"reference/luml-attributes.md#opacity"}},
+    "padding": {"documentation":"LUML attribute accepted on <table>, <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#padding","source":"reference/luml-attributes.md#padding"}},
+    "pixels-per-stud": {"documentation":"LUML attribute accepted on <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#pixels-per-stud","source":"reference/luml-attributes.md#pixels-per-stud"}},
+    "radius": {"documentation":"LUML attribute accepted on <corner>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#radius","source":"reference/luml-attributes.md#radius"}},
+    "ratio": {"documentation":"LUML attribute accepted on <aspect-ratio>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#ratio","source":"reference/luml-attributes.md#ratio"}},
+    "reset-on-spawn": {"documentation":"LUML attribute accepted on <ui>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#reset-on-spawn","source":"reference/luml-attributes.md#reset-on-spawn"}},
+    "rich-text": {"documentation":"LUML attribute accepted on <text>, <button>, <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#rich-text","source":"reference/luml-attributes.md#rich-text"}},
+    "right": {"documentation":"LUML attribute accepted on <padding>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#right","source":"reference/luml-attributes.md#right"}},
+    "rotation": {"documentation":"LUML attribute accepted on <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>, <gradient>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#rotation","source":"reference/luml-attributes.md#rotation"}},
+    "scale": {"documentation":"LUML attribute accepted on <gradient>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#scale","source":"reference/luml-attributes.md#scale"}},
+    "scroll-bar-thickness": {"documentation":"LUML attribute accepted on <scroll>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#scroll-bar-thickness","source":"reference/luml-attributes.md#scroll-bar-thickness"}},
+    "scroll-wheel-input-enabled": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#scroll-wheel-input-enabled","source":"reference/luml-attributes.md#scroll-wheel-input-enabled"}},
+    "scrolling-enabled": {"documentation":"LUML attribute accepted on <scroll>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#scrolling-enabled","source":"reference/luml-attributes.md#scrolling-enabled"}},
+    "selectable": {"documentation":"LUML attribute accepted on <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#selectable","source":"reference/luml-attributes.md#selectable"}},
+    "shrink-ratio": {"documentation":"LUML attribute accepted on <flex-item>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#shrink-ratio","source":"reference/luml-attributes.md#shrink-ratio"}},
+    "sizing-mode": {"documentation":"LUML attribute accepted on <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#sizing-mode","source":"reference/luml-attributes.md#sizing-mode"}},
+    "sort-order": {"documentation":"LUML attribute accepted on <grid>, <table>, <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#sort-order","source":"reference/luml-attributes.md#sort-order"}},
+    "src": {"documentation":"LUML attribute accepted on <image>, <video>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#src","source":"reference/luml-attributes.md#src"}},
+    "start-corner": {"documentation":"LUML attribute accepted on <grid>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#start-corner","source":"reference/luml-attributes.md#start-corner"}},
+    "stroke-sizing-mode": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#stroke-sizing-mode","source":"reference/luml-attributes.md#stroke-sizing-mode"}},
+    "text-editable": {"documentation":"LUML attribute accepted on <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#text-editable","source":"reference/luml-attributes.md#text-editable"}},
+    "text-scaled": {"documentation":"LUML attribute accepted on <text>, <button>, <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#text-scaled","source":"reference/luml-attributes.md#text-scaled"}},
+    "text-wrapped": {"documentation":"LUML attribute accepted on <text>, <button>, <input>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#text-wrapped","source":"reference/luml-attributes.md#text-wrapped"}},
+    "thickness": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#thickness","source":"reference/luml-attributes.md#thickness"}},
+    "tile-mode": {"documentation":"LUML attribute accepted on <gradient>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#tile-mode","source":"reference/luml-attributes.md#tile-mode"}},
+    "tool-punch-through-distance": {"documentation":"LUML attribute accepted on <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#tool-punch-through-distance","source":"reference/luml-attributes.md#tool-punch-through-distance"}},
+    "top": {"documentation":"LUML attribute accepted on <padding>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#top","source":"reference/luml-attributes.md#top"}},
+    "top-left-radius": {"documentation":"LUML attribute accepted on <corner>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#top-left-radius","source":"reference/luml-attributes.md#top-left-radius"}},
+    "top-right-radius": {"documentation":"LUML attribute accepted on <corner>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#top-right-radius","source":"reference/luml-attributes.md#top-right-radius"}},
+    "touch-input-enabled": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#touch-input-enabled","source":"reference/luml-attributes.md#touch-input-enabled"}},
+    "transparency": {"documentation":"LUML attribute accepted on <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#transparency","source":"reference/luml-attributes.md#transparency"}},
+    "tween-time": {"documentation":"LUML attribute accepted on <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#tween-time","source":"reference/luml-attributes.md#tween-time"}},
+    "type": {"documentation":"LUML attribute accepted on <gradient>, <property>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#type","source":"reference/luml-attributes.md#type"}},
+    "value": {"documentation":"LUML attribute accepted on <property>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#value","source":"reference/luml-attributes.md#value"}},
+    "vertical-alignment": {"documentation":"LUML attribute accepted on <grid>, <table>, <pages>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#vertical-alignment","source":"reference/luml-attributes.md#vertical-alignment"}},
+    "z-index": {"documentation":"LUML attribute accepted on <frame>, <scroll>, <text>, <button>, <input>, <image>, <canvas>, <viewport>, <video>, <stroke>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#z-index","source":"reference/luml-attributes.md#z-index"}},
+    "z-index-behavior": {"documentation":"LUML attribute accepted on <ui>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#z-index-behavior","source":"reference/luml-attributes.md#z-index-behavior"}},
+    "z-offset": {"documentation":"LUML attribute accepted on <surface>. See the linked reference for its values and compiler support.","docs":{"route":"/docs/reference/luml-attributes#z-offset","source":"reference/luml-attributes.md#z-offset"}}
   }
 }
