@@ -208,6 +208,13 @@ async function resolveMochiProjectInternal(
 
 		const entries = await readdir(absoluteDirectory, { withFileTypes: true });
 		entries.sort((left, right) => comparePath(left.name, right.name));
+		const entrypointName = robloxPath === "StarterPlayer/StarterPlayerScripts"
+			? "init.client.luau"
+			: robloxPath === "ServerScriptService"
+				? "init.server.luau"
+				: undefined;
+		const hasInitEntrypoint = entrypointName !== undefined
+			&& entries.some((entry) => entry.isFile() && entry.name === entrypointName);
 		for (const entry of entries) {
 			const entryRelative = `${sourceRelative}/${entry.name}`;
 			const entryAbsolute = path.join(absoluteDirectory, entry.name);
@@ -275,8 +282,11 @@ async function resolveMochiProjectInternal(
 			}
 
 			const source = await readFile(entryAbsolute, "utf8");
+			const scriptParentPath = hasInitEntrypoint && script.className === "ModuleScript"
+				? joinRobloxPath(robloxPath, "init")
+				: robloxPath;
 			addNode({
-				path: joinRobloxPath(robloxPath, script.name),
+				path: joinRobloxPath(scriptParentPath, script.name),
 				className: script.className,
 				properties: {},
 				source,

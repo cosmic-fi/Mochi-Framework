@@ -82,6 +82,7 @@ export async function initProject(root: string, options: InitProjectOptions = {}
 				"`Client` maps to `StarterPlayer/StarterPlayerScripts`, and `Server` maps to `ServerScriptService`.",
 				"`UI` contains compiler inputs; generated modules are written under `uiTarget`.",
 				"The `init.*.luau` files become Roblox scripts named `init`; the suffix selects the script type.",
+				"Other root-level plain .luau modules in Client and Server are ModuleScript children of their respective init scripts; require them with require(script:WaitForChild(\"Name\")).",
 				"",
 				"Edit `.luml` markup and `.luss` styles for UI; keep game logic in `.luau` files.",
 				"",
@@ -98,7 +99,7 @@ export async function initProject(root: string, options: InitProjectOptions = {}
 		{
 			relativePath: "src/Server/init.server.luau",
 			source: [
-				"local RoundManager = require(script.Parent.RoundManager)",
+				"local RoundManager = require(script:WaitForChild(\"RoundManager\"))",
 				"",
 				"RoundManager.start()",
 				"",

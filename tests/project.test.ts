@@ -47,10 +47,11 @@ test("initProject creates the full Mochi starter tree with a stable project id",
 		assert.match(readme, /src\/UI\/index\.luml/);
 		assert.match(readme, /src\/UI\/styl\.luss/);
 		assert.match(readme, /suffix selects the script type/);
+		assert.match(readme, /plain \.luau modules in Client and Server are ModuleScript children of their respective init scripts/);
 
 		await access(path.join(root, "src", "Shared", "Config.luau"));
 		const serverEntry = await readFile(path.join(root, "src", "Server", "init.server.luau"), "utf8");
-		assert.match(serverEntry, /require\(script\.Parent\.RoundManager\)/);
+		assert.match(serverEntry, /require\(script:WaitForChild\("RoundManager"\)\)/);
 		assert.match(serverEntry, /RoundManager\.start\(\)/);
 		const roundManager = await readFile(path.join(root, "src", "Server", "RoundManager.luau"), "utf8");
 		assert.match(roundManager, /return RoundManager/);
@@ -78,7 +79,7 @@ test("initProject creates the full Mochi starter tree with a stable project id",
 		assert.ok(resolution.snapshot?.nodes.some((node) =>
 			node.path === "ServerScriptService/init" && node.className === "Script"));
 		assert.ok(resolution.snapshot?.nodes.some((node) =>
-			node.path === "ServerScriptService/RoundManager" && node.className === "ModuleScript"));
+			node.path === "ServerScriptService/init/RoundManager" && node.className === "ModuleScript"));
 		assert.ok(resolution.snapshot?.nodes.some((node) =>
 			node.path === "StarterPlayer/StarterPlayerScripts/init" && node.className === "LocalScript"));
 		assert.ok(!resolution.snapshot?.nodes.some((node) =>

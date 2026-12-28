@@ -94,6 +94,57 @@ test("maps StarterPlayer script sources without claiming native containers", asy
 	}
 });
 
+test("maps client and server modules beneath their init scripts", async () => {
+	const root = await createProject(serviceTree({
+		ServerScriptService: { $path: "src/Server" },
+		StarterPlayer: {
+			StarterPlayerScripts: { $path: "src/Client" },
+		},
+	}), {
+		"src/Client/init.client.luau": "print('client')\n",
+		"src/Client/ClientModule.luau": "return {}\n",
+		"src/Client/Other.client.luau": "print('other client')\n",
+		"src/Server/init.server.luau": "print('server')\n",
+		"src/Server/ServerModule.luau": "return {}\n",
+		"src/Server/Worker.server.luau": "print('worker')\n",
+	});
+
+	try {
+		const result = await resolveMochiProject(root);
+		const nodes = new Map(result.snapshot?.nodes.map((node) => [node.path, node.className]));
+
+		assert.deepEqual(result.diagnostics, []);
+		assert.equal(nodes.get("StarterPlayer/StarterPlayerScripts/init"), "LocalScript");
+		assert.equal(nodes.get("StarterPlayer/StarterPlayerScripts/init/ClientModule"), "ModuleScript");
+		assert.equal(nodes.get("StarterPlayer/StarterPlayerScripts/Other"), "LocalScript");
+		assert.equal(nodes.get("ServerScriptService/init"), "Script");
+		assert.equal(nodes.get("ServerScriptService/init/ServerModule"), "ModuleScript");
+		assert.equal(nodes.get("ServerScriptService/Worker"), "Script");
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("keeps modules beside the native container when no init script exists", async () => {
+	const root = await createProject(serviceTree({
+		StarterPlayer: {
+			StarterPlayerScripts: { $path: "src/Client" },
+		},
+	}), {
+		"src/Client/ClientModule.luau": "return {}\n",
+	});
+
+	try {
+		const result = await resolveMochiProject(root);
+
+		assert.deepEqual(result.diagnostics, []);
+		assert.ok(result.snapshot?.nodes.some((node) =>
+			node.path === "StarterPlayer/StarterPlayerScripts/ClientModule" && node.className === "ModuleScript"));
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test("rejects properties on native StarterPlayer script containers", async () => {
 	const root = await createProject(serviceTree({
 		StarterPlayer: {
