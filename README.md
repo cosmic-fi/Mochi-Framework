@@ -157,6 +157,32 @@ Mochi manages their children without creating or claiming the containers.
 Unsupported files, invalid paths, or conflicting mappings are diagnostics
 rather than silently ignored input.
 
+At the root of a mapped `Client` or `Server` source directory, plain `.luau`
+modules become children of the matching `init.client.luau` or
+`init.server.luau` entrypoint when it exists. This keeps private modules
+reachable from the entry script:
+
+```text
+src/Client/
+  init.client.luau
+  NpcBars.luau
+```
+
+```lua
+local NpcBars = require(script:WaitForChild("NpcBars"))
+NpcBars.start()
+```
+
+The same nesting rule applies to server modules beneath
+`init.server.luau`. It only applies to root-level plain `.luau` siblings and
+only when the matching entrypoint exists. `.client.luau` and `.server.luau`
+keep their `LocalScript` and `Script` mappings; modules without a matching
+init remain siblings in their previous mapped location. Generated `.luml`
+UI `ModuleScript`s are separate: they are written under `uiTarget`, required
+from there, and mounted with the Mochi UI runtime. For example, a generated
+`Shop` UI is mounted with
+`require(ReplicatedStorage.MochiUI.Shop).mount()`.
+
 `$properties` values may be strings, booleans, finite numbers, or tagged
 Roblox values. Supported tags are `Color3`, `Vector2`, `Vector3`, `UDim`,
 `UDim2`, and `EnumItem`. Components are explicit; for example:
@@ -181,6 +207,12 @@ such as `Name`, `Parent`, `ClassName`, and script `Source`, cannot be set there.
 
 ## UI languages
 
+The detailed references cover all [`LUML elements`](website/src/content/docs/reference/luml-elements.md),
+[`LUML attributes`](website/src/content/docs/reference/luml-attributes.md),
+and [`LUSS properties`](website/src/content/docs/reference/luss-properties.md).
+The language guides are [`LUML`](website/src/content/docs/languages/luml.md)
+and [`LUSS`](website/src/content/docs/languages/luss.md).
+
 Supported `.luml` elements:
 
 | Element | Roblox class |
@@ -192,8 +224,13 @@ Supported `.luml` elements:
 | `button` | `TextButton` |
 | `input` | `TextBox` |
 | `image` | `ImageLabel` |
-| `link` | Links a `.luss` stylesheet; direct child of `ui` |
-| `template` | Defines a reusable factory with exactly one root element |
+| `canvas`, `viewport`, `video` | Roblox GUI controls |
+| `billboard`, `surface` | World-space GUI roots |
+| `grid`, `table`, `pages` | Roblox layout helpers |
+| `corner`, `stroke`, `gradient`, `padding` | Roblox visual helpers |
+| `aspect-ratio`, `size-constraint`, `text-size-constraint`, `flex-item` | Constraint and flex helpers |
+| `property` | Typed advanced Roblox property |
+| `link`, `template`, `component`, `import`, `slot` | Stylesheet and reusable UI constructs |
 
 Every element closes with a matching tag or `/>`. `id` values are unique
 Luau identifiers per UI. `class` accepts space-separated CollectionService
@@ -226,9 +263,13 @@ combinators, `:hover`, and `:active`. `:root` declares custom properties:
 Supported style properties are `width`, `height`, `min-width`, `max-width`,
 `min-height`, `max-height`, `display`, `flex-direction`, `flex-grow`,
 `flex-shrink`, `flex-basis`, `align-self`, `order`, `gap`, `justify-content`,
-`align-items`, `position`, `left`, `right`, `top`, `bottom`, `margin` and its
+`align-items`, `place-content`, `place-items`, `place-self`, `position`,
+`left`, `right`, `top`, `bottom`, `margin` and its
 four side longhands, `padding` and its four side longhands, `border-radius`,
-`border`, `background`, `color`, `font-size`, and `font-family`.
+`border`, `box-shadow`, `background`, `background-image` and its sizing
+options, `color`, `overflow`, `font-size`, `font-family`, `animation`, and
+`transition`. See the detailed property reference for accepted values and
+contexts.
 
 `:root` custom properties such as `--accent` are design tokens. The
 `--mochi-*` namespace is reserved for registered extensions; none are
@@ -258,6 +299,15 @@ These bindings cover UI content under world-space GUIs. The outer `Size` of a
 `<billboard>` or `<surface>` is measured in world-GUI terms, so LUSS `px`
 lengths are not converted for that container itself.
 
+LUSS background images use one class rule and
+`url("rbxassetid://...")`, `url("rbxasset://...")`, or
+`url("rbxthumb://...")`, with optional `background-size` and
+`background-slice` in the same rule. They apply to class-tagged `frame`,
+`canvas`, `button`, or `text` targets, including targets beneath stylesheet-
+owned `SurfaceGui` and `BillboardGui` roots and targets added after mount. The
+world-GUI root itself is not a background-image target. See the
+[background-image reference](website/src/content/docs/reference/luss-properties.md#background-image).
+
 Properties backed by non-UDim APIs remain in their native units: for example,
 `font-size` and `min/max-width` constraints remain pixel-based. Tagged
 `UDim`/`UDim2` values in project `$properties` are explicit Roblox values and
@@ -278,11 +328,12 @@ Absolute positioning uses `left` or `right` and `top` or `bottom`; Mochi
 derives the Roblox anchor point. Use at most one edge per axis; opposing edges
 are an error, and an omitted axis starts at its start edge. Right/bottom values
 are measured from the corresponding parent edge. `border-radius` takes a
-non-negative pixel length or `0`; `border` uses `<px> solid #RRGGBB`.
+non-negative pixel length or `0`; `border` uses `<px> solid <color>`.
 `display: none` removes an element from flex flow. Dimensions and position
 edges use `px`, `%`, or supported `calc()` expressions. Unsupported syntax is
-an error, not a fallback. Grid, floats, animations, and logic in markup are
-not supported.
+an error, not a fallback. CSS Grid, floats, flex wrapping, and game logic in
+markup are not supported. The LUML `<grid>` helper is a Roblox `UIGridLayout`,
+not CSS Grid.
 
 `anchor`, `corner-radius`, and `stroke` are unsupported legacy properties.
 Use edge-based positioning, `border-radius`, and `border`; Mochi reports a
