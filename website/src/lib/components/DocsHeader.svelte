@@ -35,9 +35,9 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0 1.25rem;
-		border-bottom: 1px solid var(--color-border);
-		background: color-mix(in srgb, var(--color-background) 92%, transparent);
-		backdrop-filter: blur(14px);
+		border-bottom: 3px solid var(--color-outline);
+		background: var(--color-surface);
+		box-shadow: 0 4px 0 var(--color-ink);
 	}
 
 	.header-left,
@@ -56,9 +56,10 @@
 
 	.menu-button,
 	.search-button {
-		border: 1px solid var(--color-border);
-		background: var(--color-surface);
-		color: var(--color-text);
+		border: 3px solid var(--color-outline);
+		background: var(--color-blue);
+		color: var(--color-blue-foreground);
+		box-shadow: 0 3px 0 var(--color-ink);
 	}
 
 	.menu-button {
@@ -66,7 +67,7 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		place-items: center;
-		border-radius: 50%;
+		border-radius: var(--radius-sm);
 	}
 
 	.search-button {
@@ -76,17 +77,22 @@
 		align-items: center;
 		gap: 0.55rem;
 		padding: 0 0.65rem;
-		border-radius: 0.75rem;
+		border-radius: var(--radius-sm);
 		text-align: left;
 		cursor: pointer;
 	}
+	.menu-button:hover,
+	.search-button:hover { background: var(--color-green); color: var(--color-ink); }
+	.menu-button:active,
+	.search-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-ink); }
 
 	.search-button kbd {
 		margin-left: auto;
 		padding: 0.1rem 0.35rem;
-		border: 1px solid var(--color-border);
-		border-radius: 0.35rem;
-		background: var(--color-surface-soft);
+		border: 1px solid var(--color-outline);
+		border-radius: 0.3rem;
+		background: var(--color-paper);
+		color: var(--color-ink);
 		font-family: var(--font-code);
 		font-size: 0.7rem;
 	}

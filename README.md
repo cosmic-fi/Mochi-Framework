@@ -101,16 +101,17 @@ permissions and the manual verification checklist.
 | `mochi check [project-directory]` | Validate and compile sources without writing generated output |
 | `mochi build [project-directory] [output-directory]` | Write a project snapshot and generated UI modules (default output: `out`) |
 | `mochi watch [project-directory] [output-directory]` | Build once, then rebuild when mapped `.luau`, `.luml`, `.luss`, or manifest files change |
-| `mochi serve [project-directory] [--live]` | Serve project snapshots; `--live` also announces the manifest project's Studio UI preview endpoint |
+| `mochi serve [project-directory] [--live]` | Serve project snapshots; `--live` opens the local browser preview for manifest projects |
 
 The CLI detects project mode from the working directory or the optional
 project-directory argument. A directory containing both `mochi.project.json`
 and `luml.toml` is rejected rather than guessed.
 
-`mochi serve --live` does not open Studio automatically. After it reports the
-preview endpoint is ready, open **Mochi Preview** from the Studio plugin toolbar.
+`mochi serve --live` opens the built-in browser preview at
+`http://127.0.0.1:34900/preview` after the manifest project's server is ready.
 The option requires `mochi.project.json`; legacy `luml.toml` projects can still
-use `mochi serve` for protocol-v1 sync.
+use `mochi serve` for protocol-v1 sync. The Studio plugin remains available for
+sync.
 
 ## Project manifest
 

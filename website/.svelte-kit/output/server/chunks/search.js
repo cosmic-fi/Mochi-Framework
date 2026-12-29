@@ -1,4 +1,4 @@
-import { c as spread_props } from "./server.js";
+import { u as spread_props } from "./navigation2.js";
 import { t as Icon } from "./Icon.js";
 // node_modules/@lucide/svelte/dist/icons/search.svelte
 var __iconData = {

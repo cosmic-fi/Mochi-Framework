@@ -1,41 +1,26 @@
-import { c as spread_props, d as attr, f as clsx, o as head, t as attr_class } from "../../chunks/server.js";
+import { c as head, u as spread_props } from "../../chunks/navigation2.js";
 import { t as Icon } from "../../chunks/Icon.js";
-import { n as Menu, t as ThemeToggle } from "../../chunks/ThemeToggle.js";
-import { t as Brand } from "../../chunks/Brand.js";
+import { t as SiteHeader } from "../../chunks/SiteHeader.js";
+import { t as SiteFooter } from "../../chunks/SiteFooter.js";
 // node_modules/@lucide/svelte/dist/icons/arrow-right.svelte
-var __iconData$4 = {
+var __iconData$3 = {
 	"name": "arrow-right",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "m12 5 7 7-7 7" }]]
 };
-__iconData$4.node;
+__iconData$3.node;
 function Arrow_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/code.svelte
-var __iconData$3 = {
+var __iconData$2 = {
 	"name": "code",
 	"size": 24,
 	"node": [["path", { "d": "m16 18 6-6-6-6" }], ["path", { "d": "m8 6-6 6 6 6" }]]
 };
-__iconData$3.node;
-function Code($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/external-link.svelte
-var __iconData$2 = {
-	"name": "external-link",
-	"size": 24,
-	"node": [
-		["path", { "d": "M15 3h6v6" }],
-		["path", { "d": "M10 14 21 3" }],
-		["path", { "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }]
-	]
-};
 __iconData$2.node;
-function External_link($$renderer, $$props) {
+function Code($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
@@ -65,37 +50,6 @@ __iconData.node;
 function Puzzle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
-}
-// src/lib/components/SiteHeader.svelte
-function SiteHeader($$renderer) {
-	let menuOpen = false;
-	$$renderer.push(`<header class="svelte-a8kxe2"><nav aria-label="Primary navigation" class="svelte-a8kxe2">`);
-	Brand($$renderer, { href: "/" });
-	$$renderer.push(`<!----> <div${attr_class(clsx(["nav-links", null]), "svelte-a8kxe2")} id="primary-nav-links"><a href="/#files" class="svelte-a8kxe2">File formats</a> <a href="/#get-started" class="svelte-a8kxe2">Setup</a> <a href="/docs" class="svelte-a8kxe2">Docs</a></div> <div class="nav-actions svelte-a8kxe2">`);
-	ThemeToggle($$renderer, {});
-	$$renderer.push(`<!----> <button class="menu-button svelte-a8kxe2" type="button"${attr("aria-label", "Open navigation")}${attr("aria-expanded", menuOpen)} aria-controls="primary-nav-links">`);
-	$$renderer.push("<!--[-1-->");
-	Menu($$renderer, {
-		size: 20,
-		strokeWidth: 1.8,
-		"aria-hidden": "true"
-	});
-	$$renderer.push(`<!--]--></button></div></nav></header>`);
-}
-// src/lib/components/SiteFooter.svelte
-function SiteFooter($$renderer) {
-	$$renderer.push(`<footer class="svelte-4jwo3w"><div class="footer-inner svelte-4jwo3w"><div>`);
-	Brand($$renderer, {
-		href: "/",
-		footer: true
-	});
-	$$renderer.push(`<!----> <p class="svelte-4jwo3w">Project organization and UI tools for Roblox Studio.</p> <p class="credit svelte-4jwo3w">Created by <a href="https://github.com/cosmic-fi" target="_blank" rel="noopener noreferrer" class="svelte-4jwo3w">cosmic-fi on GitHub `);
-	External_link($$renderer, {
-		size: 14,
-		strokeWidth: 1.8,
-		"aria-hidden": "true"
-	});
-	$$renderer.push(`<!----></a>.</p></div> <nav aria-label="Footer navigation" class="svelte-4jwo3w"><a href="/docs" class="svelte-4jwo3w">Documentation</a> <a href="/docs/installation" class="svelte-4jwo3w">Installation</a> <a href="/docs/quick-start" class="svelte-4jwo3w">Quick Start</a> <a href="/docs/reference/roblox-ui" class="svelte-4jwo3w">UI Reference</a></nav></div></footer>`);
 }
 // src/routes/+page.svelte
 function _page($$renderer) {

@@ -3,9 +3,10 @@ import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 
+import { BROWSER_PREVIEW_URL } from "../src/cli/open-browser.ts";
 import { parseServeOptions } from "../src/cli/serve-options.ts";
 
 const cliPath = fileURLToPath(new URL("../src/cli/index.ts", import.meta.url));
@@ -23,8 +24,8 @@ async function createProject(): Promise<string> {
 	return root;
 }
 
-function startCli(args: string[], env: NodeJS.ProcessEnv = process.env) {
-	const child = spawn(process.execPath, ["--experimental-strip-types", cliPath, ...args], {
+function startCli(args: string[], env: NodeJS.ProcessEnv = process.env, nodeArgs: string[] = []) {
+	const child = spawn(process.execPath, [...nodeArgs, "--experimental-strip-types", cliPath, ...args], {
 		windowsHide: true,
 		env: { ...env, NO_COLOR: "1" },
 	});
@@ -144,7 +145,8 @@ test("CLI default screen shows ASCII branding, package version, quick start, and
 	assert.match(result.stdout, /Quick start:/);
 	assert.match(result.stdout, /mochi init/);
 	assert.match(result.stdout, /mochi serve/);
-	assert.match(result.stdout, /mochi serve \[project-directory\] \[--live\]/);
+	assert.match(result.stdout, /mochi serve \[project-directory\] \[--live\].*browser preview/i);
+	assert.doesNotMatch(result.stdout, /Open Mochi Preview in Studio/);
 	assert.doesNotMatch(result.stdout, /^\s*luml(?:\s|$)/m);
 });
 
@@ -277,12 +279,61 @@ test("serve starts the project sync server using protocol v2", async () => {
 		}
 		const response = await fetch("http://127.0.0.1:34900/v2/sync?revision=0");
 		const payload = await response.json();
+		const previewPage = await fetch("http://127.0.0.1:34900/preview");
 		assert.equal(response.status, 200);
 		assert.equal(payload.protocol, 2);
+		assert.equal(previewPage.status, 404);
 		await waitFor(async () => serving!.getOutput().stdout.includes("Mochi watch:"));
 		const markup = path.join(root, "src", "UI", "index.luml");
 		await writeFile(markup, '<ui name="HelloWorld"><unknown /></ui>', "utf8");
 		await waitFor(async () => serving!.getOutput().stderr.includes("Unknown tag"));
+	} finally {
+		if (serving && serving.child.exitCode === null) serving.child.kill("SIGTERM");
+		if (serving) await serving.closed;
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("serve --live enables the browser page, prints its URL, and opens it after listening", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-serve-live-"));
+	let serving: ReturnType<typeof startCli> | undefined;
+	try {
+		const init = startCli(["init", root, "--yes"]);
+		assert.equal((await init.closed).code, 0);
+		const preloadPath = path.join(root, "mock-browser-launch.mjs");
+		await writeFile(preloadPath, `
+			import childProcess from "node:child_process";
+			import { syncBuiltinESMExports } from "node:module";
+			childProcess.spawn = (command, args, options) => {
+				process.stdout.write("BROWSER_OPEN:" + JSON.stringify({
+					command, args, detached: options.detached, stdio: options.stdio
+				}) + "\\n");
+				return { once() { return this; }, unref() {} };
+			};
+			syncBuiltinESMExports();
+		`, "utf8");
+
+		serving = startCli(["serve", "--live", root], process.env, ["--import", pathToFileURL(preloadPath).href]);
+		try {
+			await waitFor(async () => serving!.getOutput().stdout.includes("BROWSER_OPEN:"));
+		} catch (error) {
+			const output = serving.getOutput();
+			throw new Error(`${error instanceof Error ? error.message : String(error)}\nstdout:\n${output.stdout}\nstderr:\n${output.stderr}`);
+		}
+		const { stdout } = serving.getOutput();
+		assert.match(stdout, new RegExp(BROWSER_PREVIEW_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+		const launchLine = stdout.split("\n").find((line) => line.startsWith("BROWSER_OPEN:"));
+		assert.ok(launchLine);
+		const launch = JSON.parse(launchLine.slice("BROWSER_OPEN:".length)) as {
+			command: string;
+			args: string[];
+			detached: boolean;
+			stdio: string;
+		};
+		assert.deepEqual(launch.args, ["/c", "start", "", BROWSER_PREVIEW_URL]);
+		assert.equal(launch.detached, true);
+		assert.equal(launch.stdio, "ignore");
+		assert.equal((await fetch(BROWSER_PREVIEW_URL)).status, 200);
 	} finally {
 		if (serving && serving.child.exitCode === null) serving.child.kill("SIGTERM");
 		if (serving) await serving.closed;

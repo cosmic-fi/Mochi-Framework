@@ -7,10 +7,10 @@ import test from "node:test";
 import { initProject } from "../src/project.ts";
 import { createProjectSyncServer } from "../src/server/project-server.ts";
 
-async function startFixture() {
+async function startFixture(enableBrowserPreview = false) {
 	const root = await mkdtemp(path.join(os.tmpdir(), "mochi-server-"));
 	await initProject(root);
-	const server = createProjectSyncServer({ projectRoot: root });
+	const server = createProjectSyncServer({ projectRoot: root, enableBrowserPreview });
 	await new Promise<void>((resolve, reject) => {
 		server.once("error", reject);
 		server.listen(0, "127.0.0.1", () => resolve());
@@ -245,5 +245,51 @@ test("rejects origin headers, invalid revisions, and unknown preview routes", as
 		assert.equal(negativeRevision.status, 400);
 	} finally {
 		await stopFixture(fixture);
+	}
+});
+
+test("serves only the browser preview assets when enabled", async () => {
+	const ordinaryFixture = await startFixture();
+	try {
+		assert.equal((await fetch(`${ordinaryFixture.url}/preview`)).status, 404);
+	} finally {
+		await stopFixture(ordinaryFixture);
+	}
+
+	const liveFixture = await startFixture(true);
+	try {
+		const page = await fetch(`${liveFixture.url}/preview`);
+		const pageMarkup = await page.text();
+		const stylesheet = await fetch(`${liveFixture.url}/preview/preview.css`);
+		const script = await fetch(`${liveFixture.url}/preview/preview.js`);
+		const renderer = await fetch(`${liveFixture.url}/preview/renderer.js`);
+		const rendererWithOrigin = await fetch(`${liveFixture.url}/preview/renderer.js`, {
+			headers: { Origin: liveFixture.url },
+		});
+		const crossOrigin = await fetch(`${liveFixture.url}/preview`, {
+			headers: { Origin: "https://example.com" },
+		});
+		const unknown = await fetch(`${liveFixture.url}/preview/unknown.js`);
+		const traversal = await fetch(`${liveFixture.url}/preview/%2e%2e%2fmochi.project.json`);
+
+		assert.equal(page.status, 200);
+		assert.match(page.headers.get("content-type") ?? "", /^text\/html/);
+		assert.match(pageMarkup, /defer src="\/preview\/renderer\.js"/);
+		assert.match(pageMarkup, /defer src="\/preview\/preview\.js"/);
+		assert.doesNotMatch(pageMarkup, /type="module"/);
+		assert.equal(stylesheet.status, 200);
+		assert.match(stylesheet.headers.get("content-type") ?? "", /^text\/css/);
+		assert.equal(script.status, 200);
+		assert.match(script.headers.get("content-type") ?? "", /^text\/javascript/);
+		assert.equal(renderer.status, 200);
+		assert.match(renderer.headers.get("content-type") ?? "", /^text\/javascript/);
+		assert.match(await renderer.text(), /MochiPreviewRenderer/);
+		assert.equal(rendererWithOrigin.status, 403);
+		assert.equal(crossOrigin.status, 403);
+		assert.equal(unknown.status, 404);
+		assert.equal(traversal.status, 404);
+		assert.doesNotMatch(await traversal.text(), /"uiTarget"/);
+	} finally {
+		await stopFixture(liveFixture);
 	}
 });

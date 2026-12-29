@@ -1,2 +1,2 @@
-import "./server.js";
+import "./navigation2.js";
 export {};

@@ -13,5 +13,6 @@ export const routes = [
 	{"id":"/","page":true,"endpoint":false},
 	{"id":"/docs","page":true,"endpoint":false},
 	{"id":"/docs/[...slug]","page":true,"endpoint":false},
+	{"id":"/downloads","page":true,"endpoint":false},
 	{"id":"/sitemap.xml","page":false,"endpoint":true}
 ];

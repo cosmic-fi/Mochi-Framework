@@ -1,5 +1,5 @@
 import { stripTypeScriptTypes } from "node:module";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +9,7 @@ const outputRoot = path.join(repositoryRoot, "dist");
 
 await rm(outputRoot, { recursive: true, force: true });
 await compileDirectory(sourceRoot, outputRoot);
+await cp(path.join(sourceRoot, "preview", "web"), path.join(outputRoot, "preview", "web"), { recursive: true });
 console.log(`Built JavaScript package files in ${outputRoot}.`);
 
 async function compileDirectory(sourceDirectory, outputDirectory) {

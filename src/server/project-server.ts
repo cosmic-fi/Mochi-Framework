@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 import { resolveMochiProject, resolveMochiProjectPreview, type ProjectSnapshot } from "../project-resolver.ts";
 import type { ProjectDiagnostic } from "../project-manifest.ts";
@@ -7,6 +8,7 @@ import type { PreviewUi } from "../preview/model.ts";
 
 export interface ProjectSyncServerOptions {
 	projectRoot: string;
+	enableBrowserPreview?: boolean;
 }
 
 interface ProjectSyncDiagnostic {
@@ -37,6 +39,13 @@ interface ProjectPreviewResponse {
 	uis: PreviewUi[];
 	diagnostics: ProjectSyncDiagnostic[];
 }
+
+const BROWSER_PREVIEW_ASSETS = new Map([
+	["/preview", { fileName: "index.html", contentType: "text/html; charset=utf-8" }],
+	["/preview/preview.css", { fileName: "preview.css", contentType: "text/css; charset=utf-8" }],
+	["/preview/preview.js", { fileName: "preview.js", contentType: "text/javascript; charset=utf-8" }],
+	["/preview/renderer.js", { fileName: "renderer.js", contentType: "text/javascript; charset=utf-8" }],
+]);
 
 export function createProjectSyncServer(options: ProjectSyncServerOptions): Server {
 	let revision = 0;
@@ -72,6 +81,17 @@ export function createProjectSyncServer(options: ProjectSyncServerOptions): Serv
 			url = new URL(request.url ?? "/", "http://127.0.0.1");
 		} catch {
 			sendJson(response, 400, { error: "Malformed request URL." });
+			return;
+		}
+		const previewAsset = options.enableBrowserPreview
+			? BROWSER_PREVIEW_ASSETS.get(url.pathname)
+			: undefined;
+		if (previewAsset) {
+			const asset = await readFile(new URL(`../preview/web/${previewAsset.fileName}`, import.meta.url));
+			response.statusCode = 200;
+			response.setHeader("Content-Type", previewAsset.contentType);
+			response.setHeader("Cache-Control", "no-store");
+			response.end(asset);
 			return;
 		}
 		if (url.pathname !== "/v2/sync" && url.pathname !== "/v2/preview") {

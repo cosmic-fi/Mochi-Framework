@@ -1,4 +1,4 @@
-import { g as escape_html, o as head, u as getContext } from "../../chunks/server.js";
+import { c as head, f as getContext, v as escape_html } from "../../chunks/navigation2.js";
 import { t as Brand } from "../../chunks/Brand.js";
 import "../../chunks/index-server.js";
 // node_modules/@sveltejs/kit/src/runtime/app/state/server.js

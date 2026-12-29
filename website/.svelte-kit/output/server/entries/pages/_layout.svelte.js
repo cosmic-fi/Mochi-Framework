@@ -1,12 +1,11 @@
-import { d as attr, o as head } from "../../chunks/server.js";
+import { c as head, p as attr } from "../../chunks/navigation2.js";
 import { t as Search } from "../../chunks/search.js";
 import "../../chunks/index-server.js";
-import "../../chunks/navigation2.js";
 import "minisearch";
 // src/lib/components/SearchDialog.svelte
 function SearchDialog($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		/** @type {{ documents?: Array<{title:string,description:string,headings:Array<{text:string}>,searchText:string,url:string,slug:string}> }} */
+		/** @type {{ documents?: Array<{title:string,description:string,headings:Array<{text:string}>,searchSections:Array<{heading:string,id:string|null,text:string}>,url:string,slug:string}> }} */
 		let { documents = [] } = $$props;
 		let query = "";
 		$$renderer.push(`<dialog aria-label="Search Mochi documentation" class="svelte-jfym0o"><form method="dialog" class="svelte-jfym0o"><label class="svelte-jfym0o">`);

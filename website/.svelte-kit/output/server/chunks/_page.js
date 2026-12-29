@@ -1,6 +1,6 @@
-import { a as ensure_array_like, d as attr, f as clsx, g as escape_html, l as html, o as head, r as derived, t as attr_class } from "./server.js";
+import { a as derived, c as head, d as html, m as clsx, p as attr, r as attr_class, s as ensure_array_like, v as escape_html } from "./navigation2.js";
 import "./index-server.js";
-import { n as Menu, t as ThemeToggle } from "./ThemeToggle.js";
+import { n as ThemeToggle, r as Menu, t as SiteFooter } from "./SiteFooter.js";
 import { t as Search } from "./search.js";
 import { t as Brand } from "./Brand.js";
 import { n as getAdjacentDocuments } from "./navigation.js";
@@ -28,21 +28,23 @@ function DocsHeader($$renderer, $$props) {
 }
 // src/lib/components/DocsSidebar.svelte
 function DocsSidebar($$renderer, $$props) {
-	/** @type {{ navigation?: Array<{title:string,articles:Array<{slug:string,url:string,title:string}>}>, activeSlug?: string, open?: boolean, onClose?: (event?: MouseEvent) => void }} */
-	let { navigation = [], activeSlug = "", open = false, onClose = () => {} } = $$props;
-	$$renderer.push(`<aside${attr_class(clsx(["docs-sidebar", open ? "open" : null]), "svelte-py31u9")} aria-label="Documentation navigation"><div class="drawer-heading svelte-py31u9"><strong>Documentation</strong> <button type="button" aria-label="Close documentation navigation" class="svelte-py31u9">Close</button></div> <nav class="svelte-py31u9"><!--[-->`);
-	const each_array = ensure_array_like(navigation);
-	for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
-		let category = each_array[$$index_1];
-		$$renderer.push(`<section class="svelte-py31u9"><h2 class="svelte-py31u9">${escape_html(category.title)}</h2> <!--[-->`);
-		const each_array_1 = ensure_array_like(category.articles);
-		for (let $$index = 0, $$length = each_array_1.length; $$index < $$length; $$index++) {
-			let article = each_array_1[$$index];
-			$$renderer.push(`<a${attr_class(clsx(article.slug === activeSlug ? "active" : null), "svelte-py31u9")}${attr("href", article.url)}${attr("aria-current", article.slug === activeSlug ? "page" : void 0)}>${escape_html(article.title)}</a>`);
+	$$renderer.component(($$renderer) => {
+		/** @type {{ navigation?: Array<{title:string,articles:Array<{slug:string,url:string,title:string}>}>, activeSlug?: string, open?: boolean, onClose?: (event?: MouseEvent) => void }} */
+		let { navigation = [], activeSlug = "", open = false, onClose = () => {} } = $$props;
+		$$renderer.push(`<aside${attr_class(clsx(["docs-sidebar", open ? "open" : null]), "svelte-py31u9")} aria-label="Documentation navigation"><div class="drawer-heading svelte-py31u9"><strong>Documentation</strong> <button type="button" aria-label="Close documentation navigation" class="svelte-py31u9">Close</button></div> <nav class="svelte-py31u9"><!--[-->`);
+		const each_array = ensure_array_like(navigation);
+		for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
+			let category = each_array[$$index_1];
+			$$renderer.push(`<section class="svelte-py31u9"><h2 class="svelte-py31u9">${escape_html(category.title)}</h2> <!--[-->`);
+			const each_array_1 = ensure_array_like(category.articles);
+			for (let $$index = 0, $$length = each_array_1.length; $$index < $$length; $$index++) {
+				let article = each_array_1[$$index];
+				$$renderer.push(`<a${attr_class(clsx(article.slug === activeSlug ? "active" : null), "svelte-py31u9")}${attr("href", article.url)}${attr("aria-current", article.slug === activeSlug ? "page" : void 0)}>${escape_html(article.title)}</a>`);
+			}
+			$$renderer.push(`<!--]--></section>`);
 		}
-		$$renderer.push(`<!--]--></section>`);
-	}
-	$$renderer.push(`<!--]--></nav></aside>`);
+		$$renderer.push(`<!--]--></nav></aside>`);
+	});
 }
 // src/lib/components/TableOfContents.svelte
 function TableOfContents($$renderer, $$props) {
@@ -55,7 +57,7 @@ function TableOfContents($$renderer, $$props) {
 			const each_array = ensure_array_like(headings);
 			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
 				let heading = each_array[$$index];
-				$$renderer.push(`<a${attr_class(clsx([activeId === heading.id ? "active" : null, heading.level > 2 ? "indent" : null]), "svelte-1dzzduv")}${attr("href", `#${heading.id}`)}>${escape_html(heading.text)}</a>`);
+				$$renderer.push(`<a${attr_class(clsx([activeId === heading.id ? "active" : null, heading.level > 2 ? "indent" : null]), "svelte-1dzzduv")}${attr("href", `#${heading.id}`)}${attr("aria-current", activeId === heading.id ? "location" : void 0)}>${escape_html(heading.text)}</a>`);
 			}
 			$$renderer.push(`<!--]--></nav></aside>`);
 		} else $$renderer.push("<!--[-1-->");
@@ -106,7 +108,9 @@ function _page($$renderer, $$props) {
 		});
 		$$renderer.push(`<!----></article></main> `);
 		TableOfContents($$renderer, { headings: article().headings });
-		$$renderer.push(`<!----></div>`);
+		$$renderer.push(`<!----></div> `);
+		SiteFooter($$renderer, {});
+		$$renderer.push(`<!---->`);
 	});
 }
 export { _page as t };

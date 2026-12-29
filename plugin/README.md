@@ -5,6 +5,11 @@ The Mochi plugin consumes full protocol-v2 project snapshots from
 those files before they reach Studio. The standalone plugin source is
 [`src/Plugin.server.luau`](src/Plugin.server.luau).
 
+## Install the published plugin
+
+Open [Mochi Sync on the Roblox Creator Store](https://create.roblox.com/store/asset/78442838543392/Mochi-Sync)
+and install it in Studio.
+
 ## Install or refresh the local plugin
 
 1. In Studio settings, enable **Plugin Debugging Enabled**.
@@ -38,32 +43,6 @@ create game instances until it applies a project snapshot.
 The plugin requests `http://localhost:34900/v2/sync`; the Node server binds to
 `127.0.0.1:34900` and rejects requests carrying an `Origin` header. The
 `localhost` hostname is intentional.
-
-## Live UI preview
-
-The **Mochi Preview** toolbar button opens a separate dock widget. It requests
-the compiler-generated preview at `http://localhost:34900/v2/preview` while
-the widget is open; it does not require the sync widget to be connected.
-Run `mochi serve --live`, then open the preview widget to load the latest
-compiled UI modules. Choose a `.luml` file from the left sidebar and use the
-viewport button to cycle through Phone (390 x 844), Tablet (768 x 1024),
-and Desktop (1365 x 768). The preview fills the remaining dock area while
-preserving the selected viewport's aspect ratio. The background has a grid;
-drag empty canvas to pan and use the mouse wheel to zoom around the pointer.
-Use **-**, **+**, and **Fit** for button-based zoom; Fit recenters the selected
-device preview. The preview automatically reloads its UI list when the server
-restarts, even if the new server reuses the previous numeric revision. Preview
-protocol v2 requires the current Mochi server and Studio plugin; refresh both
-when upgrading.
-
-The preview materializes common colors, text styles, sizes, and Roblox flex
-layouts in the dock, including gaps, padding, and flex sizing, without executing
-client Luau or creating instances in the experience. It is a static visual
-preview: game scripts, button actions, input behavior, and animations do not
-run. The root ScreenGui's `enabled` setting is ignored so disabled UI modules
-remain inspectable. SurfaceGui and BillboardGui content is shown as a labeled
-flat preview. ViewportFrame and video content use explicit placeholders. On
-compile errors, the widget shows diagnostics and retains the last valid preview.
 
 Roblox limits a script's `Source` to fewer than 200,000 characters. Mochi Sync
 rejects an oversized generated module before changing the project; split a
@@ -144,18 +123,5 @@ plugin and run these checks in Studio:
 - Change the server protocol and verify the plugin reports that the server or
   plugin needs updating.
 - Disconnect and verify polling stops. Confirm requests do not overlap.
-- Open **Mochi Preview** with `mochi serve` running. Verify UI selection,
-  including screens whose root `enabled` is false, and all three device sizes,
-  grid visibility, blank-canvas dragging, wheel zoom around the pointer in
-  every device mode, Fit recentering, and centered previews after switching
-  sizes. Also verify live updates and a server restart with a
-  reused numeric revision refreshing the full UI list.
-  Compile-error diagnostics should retain the last valid preview; rendered
-  flex layouts/styles, flat world-UI/unsupported-content placeholders, and the
-  absence of preview instances in the experience should remain unchanged.
-  Verify a preview protocol mismatch is reported until the server and plugin
-  are updated together. Close the widget and verify preview polling stops;
-  reopen it to load the latest revision.
-
 Do not report these Studio-only checks as passed until their results have been
 observed in Studio.

@@ -1,7 +1,4 @@
 # Mochi UI for VS Code
-
-![Mochi UI for VS Code banner](https://github.com/cosmic-fi/Mochi-Framework/raw/HEAD/editors/vscode-mochi/banner.png)
-
 Language support for Mochi `.luml` markup and `.luss` stylesheets.
 
 ## Features

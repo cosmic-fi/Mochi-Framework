@@ -14,7 +14,16 @@ test("Studio plugin is maintained as a native standalone Luau script", async () 
 	assert.doesNotMatch(source, /^\s*local\s+\w+\s*=\s*require\(/m);
 });
 
-test("Studio plugin uses the fixed toolbar icon and Mochi accent", async () => {
+test("Studio plugin has no visual preview and retains sync", async () => {
+	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
+
+	assert.match(source, /toolbar:CreateButton\("Mochi Sync"/);
+	assert.match(source, /http:\/\/localhost:34900\/v2\/sync/);
+	assert.match(source, /plugin\.Unloading:Connect/);
+	assert.doesNotMatch(source, /preview/i);
+});
+
+test("Studio plugin uses matcha accents with readable button text", async () => {
 	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
 
 	assert.match(source, /local TOOLBAR_ICON = "rbxassetid:\/\/140467371397819"/);
@@ -23,202 +32,11 @@ test("Studio plugin uses the fixed toolbar icon and Mochi accent", async () => {
 	assert.match(source, /brandMark\.Image = TOOLBAR_ICON/);
 	assert.match(source, /brandMark\.ScaleType = Enum\.ScaleType\.Fit/);
 	assert.doesNotMatch(source, /brandMark\.Text = "M"/);
-	assert.match(source, /244,\s*119,\s*152/);
+	assert.match(source, /local BRAND_COLOR = Color3\.fromRGB\(168, 214, 114\)/);
+	assert.match(source, /brandMark\.BackgroundColor3 = BRAND_COLOR/);
+	assert.match(source, /connectButton\.BackgroundColor3 = BRAND_COLOR/);
+	assert.match(source, /connectButton\.TextColor3 = Color3\.fromRGB\(22, 27, 46\)/);
 	assert.doesNotMatch(source, /MochiToolbarIcon|ToolbarIconInput|Save toolbar icon/);
-});
-
-test("preview uses valid Studio style guide color roles", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-
-	assert.doesNotMatch(source, /Enum\.StudioStyleGuideColor\.Background\b/);
-	assert.match(source, /previewViewport\.BackgroundColor3 = settings\(\)\.Studio\.Theme:GetColor\(Enum\.StudioStyleGuideColor\.MainBackground\)/);
-});
-
-test("preview selects compiled UI files from a sidebar and fills the remaining view with zoom controls", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const controlsStart = source.indexOf("local previewControls =");
-	const controlsEnd = source.indexOf("local previewSidebar =", controlsStart);
-	const controlsSource = source.slice(controlsStart, controlsEnd);
-
-	assert.match(source, /local PREVIEW_SIDEBAR_WIDTH = 200/);
-	assert.match(source, /previewUiList = Instance\.new\("ScrollingFrame"\)/);
-	assert.match(source, /ui\.sourceFile/);
-	assert.match(controlsSource, /previewControls\.AnchorPoint = Vector2\.new\(1, 0\)/);
-	assert.match(controlsSource, /previewControls\.Position = UDim2\.new\(1, 0, 0, 0\)/);
-	assert.match(controlsSource, /previewControls\.AutomaticSize = Enum\.AutomaticSize\.X/);
-	assert.match(controlsSource, /UIListLayout/);
-	assert.match(controlsSource, /createPreviewControl\("ViewportSize", "Phone 390 x 844", 112, previewControls\)/);
-	assert.doesNotMatch(controlsSource, /UDim2\.new\(1,\s*-\d+/);
-	assert.match(source, /createPreviewControl\("ZoomOut"/);
-	assert.match(source, /createPreviewControl\("ZoomIn"/);
-	assert.match(source, /createPreviewControl\("ZoomFit"/);
-	assert.match(source, /local previewZoom = 1/);
-	assert.match(source, /previewViewport\.Size = UDim2\.new\(1, -PREVIEW_SIDEBAR_WIDTH, 1, -PREVIEW_HEADER_HEIGHT\)/);
-	assert.doesNotMatch(source, /CreateButton\("Next UI"/);
-});
-
-test("preview keeps only the three responsive viewport presets", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const viewportStart = source.indexOf("local PREVIEW_VIEWPORTS = {");
-	const viewportEnd = source.indexOf("\n}", viewportStart);
-	const viewportSource = source.slice(viewportStart, viewportEnd);
-
-	assert.match(viewportSource, /name = "Phone", width = 390, height = 844/);
-	assert.match(viewportSource, /name = "Tablet", width = 768, height = 1024/);
-	assert.match(viewportSource, /name = "Desktop", width = 1365, height = 768/);
-	assert.doesNotMatch(viewportSource, /name = "Free"/);
-	assert.doesNotMatch(source, /previewDeviceViewportIndex/);
-	assert.match(source, /previewViewportIndex = \(previewViewportIndex % #PREVIEW_VIEWPORTS\) \+ 1/);
-	assert.match(source, /previewGrid\.Visible = true/);
-	assert.match(source, /local spacing = math\.max\(16, 64 \* fitScale \* previewZoom\)/);
-	assert.match(source, /local origin = available \/ 2 \+ previewPanOffset/);
-	assert.match(source, /line\.Size = UDim2\.new\(0, 1, 1, 0\)/);
-	assert.match(source, /line\.Size = UDim2\.new\(1, 0, 0, 1\)/);
-});
-
-test("preview pans and wheel-zooms in every viewport mode", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const wheelStart = source.indexOf("local previewWheelConnection =");
-	assert.notEqual(wheelStart, -1);
-	const inputStart = source.indexOf("local previewInputBeganConnection =", wheelStart);
-	const inputEnd = source.indexOf("plugin.Unloading:Connect", inputStart);
-	const wheelSource = source.slice(wheelStart, inputStart);
-	const inputSource = source.slice(inputStart, inputEnd);
-	const viewportStart = source.indexOf("updatePreviewViewport = function()");
-	const viewportEnd = source.indexOf("local function pollPreview", viewportStart);
-	const viewportSource = source.slice(viewportStart, viewportEnd);
-
-	assert.match(wheelSource, /previewViewport\.InputChanged:Connect/);
-	assert.match(wheelSource, /Vector2\.new\(input\.Position\.X, input\.Position\.Y\) - previewViewport\.AbsolutePosition/);
-	assert.doesNotMatch(wheelSource, /GetMouseLocation/);
-	assert.match(wheelSource, /local newZoom = math\.clamp\(previewZoom \+ input\.Position\.Z \* 0\.1, 0\.5, 3\)/);
-	assert.match(wheelSource, /pointerPosition - artboardCenter\) \* \(1 - zoomRatio\)/);
-	assert.match(wheelSource, /previewZoom = newZoom/);
-	assert.doesNotMatch(inputSource, /Enum\.UserInputType\.MouseWheel/);
-	assert.match(inputSource, /Enum\.UserInputType\.MouseMovement/);
-	assert.match(inputSource, /previewViewport\.InputBegan:Connect/);
-	assert.match(inputSource, /previewPanel\.InputChanged:Connect/);
-	assert.match(inputSource, /previewPanel\.InputEnded:Connect/);
-	assert.doesNotMatch(inputSource, /UserInputService\.Input(?:Began|Changed|Ended)/);
-	assert.doesNotMatch(inputSource, /previewViewportIndex\s*[~=]=\s*#PREVIEW_VIEWPORTS/);
-	assert.match(inputSource, /not isInsidePreviewViewport\(position\)/);
-	assert.match(inputSource, /previewPanOffset \+= position - previewLastPanPosition/);
-	assert.match(inputSource, /previewRoot\.AbsolutePosition/);
-	assert.match(inputSource, /position\.X >= rootPosition\.X/);
-	assert.match(inputSource, /position\.Y <= rootPosition\.Y \+ rootSize\.Y then\s+return/);
-	assert.match(source, /local viewportPosition = previewViewport\.AbsolutePosition/);
-	assert.match(viewportSource, /previewRoot\.Position = UDim2\.fromOffset/);
-	assert.doesNotMatch(viewportSource, /if previewViewportIndex == #PREVIEW_VIEWPORTS then/);
-});
-
-test("preview Fit recenters the artboard after canvas navigation", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const fitStart = source.indexOf("previewZoomFitButton.Activated:Connect");
-	const fitEnd = source.indexOf("previewSizeButton.Activated", fitStart);
-	const fitSource = source.slice(fitStart, fitEnd);
-	const navigationEnd = source.indexOf("local previewPanActive =", fitEnd);
-	const sizeSource = source.slice(fitEnd, navigationEnd);
-
-	assert.match(fitSource, /previewZoom = 1/);
-	assert.match(fitSource, /previewPanOffset = Vector2\.zero/);
-	assert.match(fitSource, /updatePreviewViewport\(\)/);
-	assert.match(sizeSource, /previewPanOffset = Vector2\.zero/);
-});
-
-test("flat world UI previews accept settings that are not renderable on their frame surrogate", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const validationStart = source.indexOf("local function validatePreviewPayload");
-	const renderStart = source.indexOf("local function createPreviewTree", validationStart);
-	const renderEnd = source.indexOf("local function displayPreviewUi", renderStart);
-	const validationSource = source.slice(validationStart, renderStart);
-	const renderSource = source.slice(renderStart, renderEnd);
-
-	assert.match(source, /MaxDistance\s*=\s*true/);
-	assert.match(validationSource, /not PREVIEW_PROPERTIES\[propertyName\]/);
-	assert.match(renderSource, /node\.className == "SurfaceGui" or node\.className == "BillboardGui"/);
-	assert.match(renderSource, /if not \(node\.className == "ViewportFrame" or node\.className == "VideoFrame"\s+or isFlatWorldGui\) then/);
-});
-
-test("allows AutoButtonColor on compiled preview buttons", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const propertyStart = source.indexOf("local PREVIEW_PROPERTIES = {");
-	const propertyEnd = source.indexOf("\n}", propertyStart);
-	const previewProperties = source.slice(propertyStart, propertyEnd);
-
-	assert.match(previewProperties, /\bAutoButtonColor\s*=\s*true\b/);
-});
-
-test("renders static flex layouts and materialized styles in preview protocol v2", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const validationStart = source.indexOf("local function validatePreviewPayload");
-	const renderStart = source.indexOf("local function createPreviewTree", validationStart);
-	const pollStart = source.indexOf("local function pollPreview", renderStart);
-	const validationSource = source.slice(validationStart, renderStart);
-	const renderSource = source.slice(renderStart, pollStart);
-
-	assert.match(validationSource, /previewProtocol ~= 2/);
-	assert.match(validationSource, /node\.layout/);
-	assert.match(validationSource, /layout\.direction/);
-	assert.match(renderSource, /Instance\.new\("UIListLayout"\)/);
-	assert.match(renderSource, /Instance\.new\("UIFlexItem"\)/);
-	assert.match(renderSource, /Instance\.new\("UIPadding"\)/);
-	assert.match(renderSource, /BackgroundTransparency = 1/);
-	assert.match(source, /local PREVIEW_CLASSES = \{[\s\S]*?UIListLayout = true/);
-	assert.match(source, /\bPadding\s*=\s*true/);
-	assert.match(source, /\bFont\s*=\s*true/);
-});
-
-test("renders preview content above the artboard background", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const renderStart = source.indexOf("local function createPreviewTree");
-	const renderEnd = source.indexOf("local displayPreviewUi", renderStart);
-	const renderSource = source.slice(renderStart, renderEnd);
-
-	assert.match(renderSource, /instance\.ZIndex = math\.max\(instance\.ZIndex, candidateRoot\.ZIndex \+ 1\)/);
-});
-
-test("previews disabled ScreenGui roots for inspection", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const renderStart = source.indexOf("local function createPreviewTree");
-	const renderEnd = source.indexOf("local displayPreviewUi", renderStart);
-	const renderSource = source.slice(renderStart, renderEnd);
-
-	assert.doesNotMatch(renderSource, /elseif isRoot and propertyName == "Enabled" and propertyValue == false then\s+instance\.Visible = false/);
-});
-
-test("renders validated live preview data in an isolated dock widget", async () => {
-	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
-	const validationStart = source.indexOf("local function validatePreviewPayload");
-	const renderStart = source.indexOf("local function createPreviewTree", validationStart);
-	const pollStart = source.indexOf("local function pollPreview", renderStart);
-	const validationSource = source.slice(validationStart, renderStart);
-	const renderSource = source.slice(renderStart, pollStart);
-	const pollSource = source.slice(pollStart, source.indexOf("toolbarButton.Click", pollStart));
-
-	assert.match(source, /CreateButton\("Mochi Preview"/);
-	assert.match(source, /"MochiPreviewWidget"/);
-	assert.match(source, /http:\/\/localhost:34900\/v2\/preview/);
-	assert.match(validationSource, /previewProtocol ~= 2/);
-	assert.match(validationSource, /serverSessionId/);
-	assert.match(source, /local MAX_PREVIEW_NODES = 4096/);
-	assert.match(source, /local MAX_PREVIEW_DEPTH = 64/);
-	assert.match(validationSource, /nodeCount > MAX_PREVIEW_NODES/);
-	assert.match(source, /local PREVIEW_CLASSES = \{/);
-	assert.match(validationSource, /not PREVIEW_CLASSES\[node\.className\]/);
-	assert.match(validationSource, /not PREVIEW_PROPERTIES\[propertyName\]/);
-	assert.match(renderSource, /candidateRoot/);
-	assert.match(renderSource, /previewViewport/);
-	assert.match(pollSource, /candidateRoot\.Parent = previewViewport/);
-	assert.doesNotMatch(pollSource, /candidateRoot\.Parent = previewCanvas/);
-	assert.match(renderSource, /SurfaceGui/);
-	assert.match(renderSource, /BillboardGui/);
-	assert.match(renderSource, /ViewportFrame/);
-	assert.match(renderSource, /VideoFrame/);
-	assert.match(pollSource, /if not previewWidget\.Enabled then/);
-	assert.match(pollSource, /HttpService:GetAsync\(PREVIEW_URL/);
-	assert.match(pollSource, /serverSessionId/);
-	assert.match(pollSource, /previewWidget\.Enabled/);
-	assert.doesNotMatch(renderSource, /game:GetService\("(?:Workspace|StarterGui|Players|ReplicatedStorage)"/);
 });
 
 test("project sync validates protocol and project ownership without adopting legacy instances", async () => {

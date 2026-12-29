@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Mochi Preview</title>
+	<link rel="stylesheet" href="/preview/preview.css">
+</head>
+<body>
+	<div class="app-shell">
+		<header class="app-header">
+			<a class="brand" href="/preview" aria-label="Mochi Preview">
+				<span class="brand-mark" aria-hidden="true">M</span>
+				<span class="brand-name">Mochi</span>
+			</a>
+			<div class="header-divider" aria-hidden="true"></div>
+			<div class="header-project">
+				<span class="eyebrow">PROJECT</span>
+				<strong id="project-name">Connecting...</strong>
+			</div>
+			<div class="header-spacer"></div>
+			<div class="toolbar-group">
+				<span class="eyebrow">VIEWPORT</span>
+				<div class="viewport-buttons" role="group" aria-label="Preview viewport size">
+					<button type="button" data-viewport="Phone" aria-pressed="true">Phone</button>
+					<button type="button" data-viewport="Tablet" aria-pressed="false">Tablet</button>
+					<button type="button" data-viewport="Desktop" aria-pressed="false">Desktop</button>
+				</div>
+				<span id="preview-size" class="viewport-size">844 × 390</span>
+			</div>
+			<div class="header-divider" aria-hidden="true"></div>
+			<div class="canvas-actions">
+				<button id="fit-canvas" class="icon-button" type="button" aria-label="Fit artboard to canvas" title="Fit artboard">Fit</button>
+				<span id="zoom-readout" class="zoom-readout">100%</span>
+			</div>
+			<p id="preview-status" class="connection-status" role="alert" aria-live="assertive" hidden>
+				<span id="status-message"></span>
+			</p>
+		</header>
+		<main class="workspace">
+			<aside class="sidebar sidebar--layers" aria-label="Project and layers">
+				<section class="sidebar-section pages-section">
+					<h2 class="panel-heading">Pages</h2>
+					<button class="page-item" type="button" aria-current="page">
+						<svg class="page-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M4 1.75h5l3 3v9.5H4z M9 1.75v3h3 M6 8h4 M6 10.5h4"></path>
+						</svg>
+						<span>Project</span>
+					</button>
+				</section>
+				<section class="sidebar-section module-section">
+					<div class="section-heading">
+						<h2 class="panel-heading">UI modules</h2>
+						<span id="module-count" class="item-count">0</span>
+					</div>
+					<div id="module-list" class="module-list" aria-label="UI modules"></div>
+				</section>
+				<section class="sidebar-section layers-section">
+					<div class="section-heading">
+						<h2 class="panel-heading">Layers</h2>
+					</div>
+					<div id="layer-tree" class="layer-tree" aria-label="Selected UI layers"></div>
+				</section>
+			</aside>
+			<section class="canvas-panel" aria-label="Preview canvas">
+				<div id="canvas-viewport" class="canvas-viewport" tabindex="0" aria-label="Canvas. Alt+left-drag or right-drag to pan, scroll to zoom.">
+					<div id="preview-empty" class="empty-state">Waiting for a compiled UI...</div>
+					<div id="canvas-world" class="canvas-world"></div>
+				</div>
+				<div class="canvas-hint" aria-hidden="true">Alt+left-drag or right-drag to pan <span>·</span> Scroll to zoom</div>
+			</section>
+			<aside class="sidebar sidebar--inspector" aria-label="Read-only inspector">
+				<div class="inspector-scroll">
+					<section class="sidebar-section inspector-section">
+						<div class="section-heading">
+							<h2 class="panel-heading">Inspector</h2>
+							<span class="read-only-label">READ ONLY</span>
+						</div>
+						<div id="preview-inspector" class="preview-inspector">
+							<p class="inspector-empty">Select a layer to inspect its properties.</p>
+						</div>
+					</section>
+					<section id="preview-diagnostics" class="sidebar-section notice notice--error" aria-live="polite" hidden>
+						<h2 class="panel-heading">Compiler diagnostics</h2>
+						<ul id="diagnostic-list"></ul>
+					</section>
+					<section id="preview-warnings" class="sidebar-section notice notice--warning" aria-live="polite" hidden>
+						<h2 class="panel-heading">Preview limitations</h2>
+						<ul id="warning-list"></ul>
+					</section>
+				</div>
+			</aside>
+		</main>
+	</div>
+	<script defer src="/preview/renderer.js"></script>
+	<script defer src="/preview/preview.js"></script>
+</body>
+</html>

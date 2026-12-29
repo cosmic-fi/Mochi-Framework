@@ -7,6 +7,7 @@ import path from "node:path";
 import { initProject } from "../project.ts";
 import { createProjectSyncServer } from "../server/project-server.ts";
 import { createSyncServer } from "../server/server.ts";
+import { BROWSER_PREVIEW_URL, openBrowser } from "./open-browser.ts";
 import { parseServeOptions } from "./serve-options.ts";
 import {
 	buildMochiProject,
@@ -134,7 +135,10 @@ async function main(): Promise<number> {
 				}
 				const watchController = new AbortController();
 				const server = project.kind === "mochi"
-					? createProjectSyncServer({ projectRoot: project.root })
+					? createProjectSyncServer({
+						projectRoot: project.root,
+						enableBrowserPreview: options.live,
+					})
 					: createSyncServer({
 						inputDir: project.paths.inputDir,
 						target: project.paths.target,
@@ -183,7 +187,8 @@ async function main(): Promise<number> {
 					? statusLine("●", "Mochi project sync server", "protocol v2 · http://127.0.0.1:34900")
 					: statusLine("●", "Mochi legacy UI sync server", "protocol v1 · http://127.0.0.1:34900"));
 				if (options.live) {
-					console.log(statusLine("✓", "Live UI preview ready", "Open Mochi Preview in Studio"));
+					console.log(statusLine("✓", "Live browser preview ready", BROWSER_PREVIEW_URL));
+					openBrowser(BROWSER_PREVIEW_URL);
 				}
 				const stop = (): void => { watchController.abort(); server.close(); };
 				process.once("SIGINT", stop);
@@ -244,7 +249,7 @@ async function printHelp(): Promise<void> {
 	console.log("  mochi ui-types --json [project-directory]");
 	console.log("  mochi build [project-directory] [output-directory]");
 	console.log("  mochi watch [project-directory] [output-directory]");
-	console.log("  mochi serve [project-directory] [--live]  (live preview is manifest-project only)");
+	console.log("  mochi serve [project-directory] [--live]  (opens browser preview for manifest projects)");
 	console.log("");
 	console.log(muted("Run from a project directory or pass its path. Manifest projects and legacy luml.toml projects are detected automatically.", color));
 }

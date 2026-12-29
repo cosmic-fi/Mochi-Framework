@@ -46,17 +46,18 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		place-items: center;
-		border: 1px solid var(--color-border);
-		border-radius: 50%;
-		background: var(--color-surface);
-		color: var(--color-text);
+		border: 3px solid var(--color-outline);
+		border-radius: var(--radius-sm);
+		background: var(--color-gold);
+		color: var(--color-ink);
+		box-shadow: 0 3px 0 var(--color-ink);
 		cursor: pointer;
-		transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+		transition: transform var(--transition-fast);
 	}
 
 	.theme-toggle:hover {
-		transform: translateY(-1px);
-		border-color: var(--color-brand-ink);
+		transform: translateY(-2px);
 	}
+	.theme-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-ink); }
 
 </style>

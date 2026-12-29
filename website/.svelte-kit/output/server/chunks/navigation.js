@@ -15,14 +15,21 @@ function buildNavigation(documents) {
 		if (entry) entry.articles.push(document);
 	}
 	const preferredCategories = [
-		"Getting Started",
-		"Languages",
-		"Core",
+		"Start here",
+		"Author UI",
+		"Project & Studio",
 		"Reference"
 	];
+	/** @type {Record<string, string>} */
+	const categoryLabels = {
+		"Getting Started": "Start here",
+		"Languages": "Author UI",
+		"Core": "Project & Studio"
+	};
 	return [...categories.values()].map((category) => ({
 		...category,
-		order: preferredCategories.indexOf(category.title) >= 0 ? preferredCategories.indexOf(category.title) : 100,
+		title: categoryLabels[category.title] ?? category.title,
+		order: preferredCategories.indexOf(categoryLabels[category.title] ?? category.title) >= 0 ? preferredCategories.indexOf(categoryLabels[category.title] ?? category.title) : 100,
 		articles: category.articles.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
 	})).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 }

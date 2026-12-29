@@ -18,19 +18,37 @@
 
 <style>
 	main {
-		min-height: 70vh;
+		width: min(42rem, calc(100% - 2rem));
+		min-height: 60vh;
 		display: grid;
 		place-content: center;
 		justify-items: start;
 		gap: 0.6rem;
-		padding: 2rem;
+		margin: 2rem auto;
+		padding: clamp(2rem, 6vw, 4rem);
+		border: 3px solid var(--color-outline);
+		border-radius: var(--radius-xl);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-card);
 	}
 	main > p:first-of-type {
 		margin: 2rem 0 0;
 		color: var(--color-brand-ink);
-		font-family: var(--font-code);
+		font-family: var(--font-heading);
+		font-weight: 600;
 	}
-	h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.5rem, 8vw, 5rem); letter-spacing: -0.05em; }
+	h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
 	p { color: var(--color-muted); }
-	a { margin-top: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--color-brand); color: #242429; font-weight: 850; text-decoration: none; }
+	a {
+		margin-top: 0.5rem;
+		padding: 0.75rem 1rem;
+		border: 3px solid var(--color-outline);
+		border-radius: var(--radius-md);
+		background: var(--color-blue);
+		color: var(--color-blue-foreground);
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: 0 4px 0 var(--color-ink);
+	}
+	a:hover { background: var(--color-green); color: var(--color-ink); }
 </style>

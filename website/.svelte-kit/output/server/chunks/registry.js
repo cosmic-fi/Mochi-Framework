@@ -78,7 +78,49 @@ function discoverFiles(directory, prefix = "") {
 }
 /** @param {string} html */
 function plainText(html) {
-	return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	return html.replace(/<[^>]+>/g, " ").replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|#39);/gi, (entity, value) => {
+		if (value.toLowerCase() === "amp") return "&";
+		if (value.toLowerCase() === "lt") return "<";
+		if (value.toLowerCase() === "gt") return ">";
+		if (value.toLowerCase() === "quot") return "\"";
+		if (value === "#39") return "'";
+		const codePoint = value[1].toLowerCase() === "x" ? Number.parseInt(value.slice(2), 16) : Number.parseInt(value.slice(1), 10);
+		return Number.isFinite(codePoint) ? String.fromCodePoint(codePoint) : entity;
+	}).replace(/\s+/g, " ").trim();
+}
+/**
+* @param {string} html
+* @param {Array<{level:number,id:string,text:string}>} headings
+* @returns {Array<{heading:string,id:string|null,text:string}>}
+*/
+function buildSearchSections(html, headings) {
+	const headingElements = [...html.matchAll(/<h([1-6])[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g)];
+	const sections = [];
+	const firstHeading = headingElements[0];
+	if (!firstHeading || firstHeading.index > 0) {
+		const text = plainText(html.slice(0, firstHeading?.index));
+		if (text) sections.push({
+			heading: "",
+			id: null,
+			text
+		});
+	}
+	for (let index = 0; index < headingElements.length; index += 1) {
+		const match = headingElements[index];
+		const next = headingElements[index + 1];
+		const heading = headings.find((item) => item.id === match[2]);
+		sections.push({
+			heading: heading?.text ?? plainText(match[3]),
+			id: match[2],
+			text: plainText(html.slice(match.index, next?.index ?? html.length))
+		});
+	}
+	if (sections.length === 0) sections.push({
+		heading: "",
+		id: null,
+		text: plainText(html)
+	});
+	return sections;
 }
 function buildRegistry() {
 	const directory = docsDirectory();
@@ -94,6 +136,7 @@ function buildRegistry() {
 		const draft = parsed.data.draft === true;
 		const hidden = parsed.data.hidden === true;
 		const rendered = renderMarkdownSync(parsed.content, slug);
+		const searchSections = buildSearchSections(rendered.html, rendered.headings);
 		return {
 			slug,
 			url: `/docs/${slug}`,
@@ -105,7 +148,8 @@ function buildRegistry() {
 			hidden,
 			html: rendered.html,
 			headings: rendered.headings,
-			searchText: `${title} ${description} ${plainText(rendered.html)}`.trim()
+			searchSections,
+			searchText: `${title} ${description} ${searchSections.map((section) => section.text).join(" ")}`.trim()
 		};
 	});
 }

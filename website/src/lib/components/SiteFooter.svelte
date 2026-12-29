@@ -15,12 +15,17 @@
 			<a href="/docs/installation">Installation</a>
 			<a href="/docs/quick-start">Quick Start</a>
 			<a href="/docs/reference/roblox-ui">UI Reference</a>
+			<a href="/downloads">Get Mochi</a>
 		</nav>
 	</div>
 </footer>
 
 <style>
-	footer { border-top: 1px solid var(--color-border); background: var(--color-background); }
+	footer {
+		border-top: 3px solid var(--color-outline);
+		background: var(--color-surface);
+		box-shadow: 0 -4px 0 var(--color-ink);
+	}
 	.footer-inner {
 		display: grid;
 		grid-template-columns: 1fr auto;
@@ -28,13 +33,13 @@
 		align-items: end;
 		gap: 2rem;
 		margin-inline: auto;
-		padding: 2.5rem 0;
+		padding: 1.75rem 0;
 	}
 	p { max-width: 22rem; margin: 0.7rem 0 0; color: var(--color-muted); }
 	.credit a { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--color-brand-ink); font-weight: 700; text-underline-offset: 0.2em; }
 	nav { display: flex; flex-wrap: wrap; gap: 1.1rem; }
-	nav a { color: var(--color-muted); font-size: 0.88rem; font-weight: 750; text-decoration: none; }
-	nav a:hover { color: var(--color-text); }
+	nav a { padding: 0.35rem 0.5rem; border-radius: var(--radius-sm); color: var(--color-muted); font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+	nav a:hover { background: var(--color-blue); color: var(--color-blue-foreground); }
 	@media (max-width: 620px) {
 		.footer-inner { grid-template-columns: 1fr; width: calc(100% - 2rem); }
 	}

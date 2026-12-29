@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
@@ -30,6 +30,10 @@ test("package metadata exposes the public CLI and typed library entrypoints", as
 		import: "./dist/index.js",
 	});
 	assert.ok(packageJson.files.includes("icon.png"));
+
+	for (const asset of ["index.html", "preview.css", "preview.js", "renderer.js"]) {
+		await access(path.resolve("dist", "preview", "web", asset));
+	}
 
 	const declarations = await readFile(path.resolve("dist", "index.d.ts"), "utf8");
 	assert.doesNotMatch(declarations, /\.ts["']/);

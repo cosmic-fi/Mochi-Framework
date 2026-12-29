@@ -5,61 +5,79 @@
     "src": ".svelte-kit/generated/build/env/config.js",
     "isEntry": true
   },
-  "_Brand.DX3lxpqD.css": {
-    "file": "_app/immutable/assets/Brand.DX3lxpqD.css",
-    "src": "_Brand.DX3lxpqD.css"
+  "_Brand.4Xk3IpY1.css": {
+    "file": "_app/immutable/assets/Brand.4Xk3IpY1.css",
+    "src": "_Brand.4Xk3IpY1.css"
   },
   "_Brand.js": {
     "file": "chunks/Brand.js",
     "name": "Brand",
     "imports": [
-      "_server.js"
+      "_navigation2.js"
     ],
     "css": [
-      "_app/immutable/assets/Brand.DX3lxpqD.css"
+      "_app/immutable/assets/Brand.4Xk3IpY1.css"
     ]
   },
   "_Icon.js": {
     "file": "chunks/Icon.js",
     "name": "Icon",
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_index-server.js"
     ]
   },
-  "_ThemeToggle.Bd_eyJcG.css": {
-    "file": "_app/immutable/assets/ThemeToggle.Bd_eyJcG.css",
-    "src": "_ThemeToggle.Bd_eyJcG.css"
+  "_SiteFooter.CP2azsjt.css": {
+    "file": "_app/immutable/assets/SiteFooter.CP2azsjt.css",
+    "src": "_SiteFooter.CP2azsjt.css"
   },
-  "_ThemeToggle.js": {
-    "file": "chunks/ThemeToggle.js",
-    "name": "ThemeToggle",
+  "_SiteFooter.js": {
+    "file": "chunks/SiteFooter.js",
+    "name": "SiteFooter",
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_Icon.js",
-      "_index-server.js"
+      "_index-server.js",
+      "_Brand.js"
     ],
     "css": [
-      "_app/immutable/assets/ThemeToggle.Bd_eyJcG.css"
+      "_app/immutable/assets/SiteFooter.CP2azsjt.css"
     ]
   },
-  "__page.BDaao9yo.css": {
-    "file": "_app/immutable/assets/_page.BDaao9yo.css",
-    "src": "__page.BDaao9yo.css"
+  "_SiteHeader.js": {
+    "file": "chunks/SiteHeader.js",
+    "name": "SiteHeader",
+    "imports": [
+      "_navigation2.js",
+      "_Icon.js",
+      "_SiteFooter.js",
+      "_Brand.js"
+    ],
+    "css": [
+      "_app/immutable/assets/SiteHeader.z9DzDsk4.css"
+    ]
+  },
+  "_SiteHeader.z9DzDsk4.css": {
+    "file": "_app/immutable/assets/SiteHeader.z9DzDsk4.css",
+    "src": "_SiteHeader.z9DzDsk4.css"
+  },
+  "__page.CDlfOEMo.css": {
+    "file": "_app/immutable/assets/_page.CDlfOEMo.css",
+    "src": "__page.CDlfOEMo.css"
   },
   "__page.js": {
     "file": "chunks/_page.js",
     "name": "_page",
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_index-server.js",
-      "_ThemeToggle.js",
+      "_SiteFooter.js",
       "_search.js",
       "_Brand.js",
       "_navigation.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BDaao9yo.css"
+      "_app/immutable/assets/_page.CDlfOEMo.css"
     ]
   },
   "_functions.js": {
@@ -70,7 +88,7 @@
     "file": "chunks/index-server.js",
     "name": "index-server",
     "imports": [
-      "_server.js"
+      "_navigation2.js"
     ]
   },
   "_internal.js": {
@@ -102,13 +120,9 @@
     "file": "chunks/search.js",
     "name": "search",
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_Icon.js"
     ]
-  },
-  "_server.js": {
-    "file": "chunks/server.js",
-    "name": "server"
   },
   "node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js": {
     "file": "remote-entry.js",
@@ -141,7 +155,6 @@
       "_functions.js",
       "_internal.js",
       ".svelte-kit/generated/build/env/config.js",
-      "_server.js",
       "_navigation2.js"
     ]
   },
@@ -151,12 +164,12 @@
     "src": "src/routes/+error.svelte",
     "isEntry": true,
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_Brand.js",
       "_index-server.js"
     ],
     "css": [
-      "_app/immutable/assets/_error.DNoQp-cS.css"
+      "_app/immutable/assets/_error.Dov3qL8-.css"
     ]
   },
   "src/routes/+layout.server.js": {
@@ -174,13 +187,12 @@
     "src": "src/routes/+layout.svelte",
     "isEntry": true,
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_search.js",
-      "_index-server.js",
-      "_navigation2.js"
+      "_index-server.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.B15rx98T.css"
+      "_app/immutable/assets/_layout.BneEcFg3.css"
     ]
   },
   "src/routes/+page.svelte": {
@@ -189,13 +201,13 @@
     "src": "src/routes/+page.svelte",
     "isEntry": true,
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "_Icon.js",
-      "_ThemeToggle.js",
-      "_Brand.js"
+      "_SiteHeader.js",
+      "_SiteFooter.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BXE4UwUn.css"
+      "_app/immutable/assets/_page.Bd-BN7KW.css"
     ]
   },
   "src/routes/docs/+page.server.js": {
@@ -231,8 +243,23 @@
     "src": "src/routes/docs/[...slug]/+page.svelte",
     "isEntry": true,
     "imports": [
-      "_server.js",
+      "_navigation2.js",
       "__page.js"
+    ]
+  },
+  "src/routes/downloads/+page.svelte": {
+    "file": "entries/pages/downloads/_page.svelte.js",
+    "name": "entries/pages/downloads/_page.svelte",
+    "src": "src/routes/downloads/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_navigation2.js",
+      "_SiteFooter.js",
+      "_Brand.js",
+      "_SiteHeader.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.jFgRYvvZ.css"
     ]
   },
   "src/routes/sitemap.xml/+server.js": {

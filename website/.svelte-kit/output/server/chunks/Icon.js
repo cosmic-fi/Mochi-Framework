@@ -1,4 +1,4 @@
-import { a as ensure_array_like, h as to_array, i as element, n as attributes, p as fallback, r as derived, u as getContext } from "./server.js";
+import { _ as to_array, a as derived, f as getContext, h as fallback, i as attributes, o as element, s as ensure_array_like } from "./navigation2.js";
 import "./index-server.js";
 // node_modules/@lucide/svelte/dist/utils/defaultAttributes.js
 /**

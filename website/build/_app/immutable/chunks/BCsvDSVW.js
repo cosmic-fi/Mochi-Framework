@@ -1,1 +1,0 @@
-import{E as e,W as a,c,g as r,l,t,w as o}from"./2YAjq4Yd.js";var s=e(`<a aria-label="Mochi home"><img class="brand-mark svelte-1bbj4eh" src="/logo.png" alt=""/> <span>Mochi</span></a>`);function n(e,n){let i=t(n,`href`,3,`/`),u=t(n,`footer`,3,!1);var d=s();a(()=>{l(d,1,r([`brand`,u()?`brand-footer`:null]),`svelte-1bbj4eh`),c(d,`href`,i())}),o(e,d)}export{n as t};

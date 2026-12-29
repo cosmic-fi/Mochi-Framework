@@ -5,8 +5,7 @@ import { Redirect, SvelteKitError } from "@sveltejs/kit/internal";
 import { merge_tracing, otel, record_span, with_request_store } from "@sveltejs/kit/internal/server";
 import * as devalue from "devalue";
 import { explicit_public_env, rendered_env, set_env } from "../env.js";
-import { g as escape_html$1, r as derived, s as render } from "./server.js";
-import { t as afterNavigate } from "./navigation2.js";
+import { a as derived, l as render, t as afterNavigate, v as escape_html$1 } from "./navigation2.js";
 import { parseCookie, parseSetCookie, stringifySetCookie } from "cookie";
 // .svelte-kit/generated/build/shared/error-template.js
 var error_template_default = ({ status, message }) => "<!doctype html>\n<html lang=\"en\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<title>" + message + "</title>\n\n		<style>\n			body {\n				--bg: white;\n				--fg: #222;\n				--divider: #ccc;\n				background: var(--bg);\n				color: var(--fg);\n				font-family:\n					system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,\n					Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;\n				display: flex;\n				align-items: center;\n				justify-content: center;\n				height: 100vh;\n				margin: 0;\n			}\n\n			.error {\n				display: flex;\n				align-items: center;\n				max-width: 32rem;\n				margin: 0 1rem;\n			}\n\n			.status {\n				font-weight: 200;\n				font-size: 3rem;\n				line-height: 1;\n				position: relative;\n				top: -0.05rem;\n			}\n\n			.message {\n				border-left: 1px solid var(--divider);\n				padding: 0 0 0 1rem;\n				margin: 0 0 0 1rem;\n				min-height: 2.5rem;\n				display: flex;\n				align-items: center;\n			}\n\n			.message h1 {\n				font-weight: 400;\n				font-size: 1em;\n				margin: 0;\n			}\n\n			@media (prefers-color-scheme: dark) {\n				body {\n					--bg: #222;\n					--fg: #ddd;\n					--divider: #666;\n				}\n			}\n		</style>\n	</head>\n	<body>\n		<div class=\"error\">\n			<span class=\"status\">" + status + "</span>\n			<div class=\"message\">\n				<h1>" + message + "</h1>\n			</div>\n		</div>\n	</body>\n</html>\n";
@@ -27,7 +26,7 @@ var options = {
 	csrf_trusted_origins: [],
 	service_worker_options: void 0,
 	templates: {
-		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\r\n<html lang=\"en\" data-theme=\"light\">\r\n	<head>\r\n		<meta charset=\"utf-8\">\r\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r\n		<meta name=\"theme-color\" content=\"#f6f7fb\">\r\n		<link rel=\"icon\" href=\"/favicon.ico\">\r\n		<script>\r\n			try {\r\n				const preference = localStorage.getItem(\"mochi-theme\");\r\n				if (preference === \"light\" || preference === \"dark\") {\r\n					document.documentElement.dataset.theme = preference;\r\n				}\r\n			} catch (error) {\r\n				console.warn(\"Mochi could not read the saved theme preference.\", error);\r\n			}\r\n		<\/script>\r\n		" + head + "\r\n	</head>\r\n	<body data-sveltekit-preload-data=\"hover\">\r\n		<div style=\"display: contents\">" + body + "</div>\r\n	</body>\r\n</html>\r\n",
+		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\r\n<html lang=\"en\" data-theme=\"light\">\r\n	<head>\r\n		<meta charset=\"utf-8\">\r\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r\n		<meta name=\"theme-color\" content=\"#f4f7ff\">\r\n		<link rel=\"icon\" href=\"/favicon.ico\">\r\n		<script>\r\n			try {\r\n				const preference = localStorage.getItem(\"mochi-theme\");\r\n				if (preference === \"light\" || preference === \"dark\") {\r\n					document.documentElement.dataset.theme = preference;\r\n				}\r\n			} catch (error) {\r\n				console.warn(\"Mochi could not read the saved theme preference.\", error);\r\n			}\r\n		<\/script>\r\n		" + head + "\r\n	</head>\r\n	<body data-sveltekit-preload-data=\"hover\">\r\n		<div style=\"display: contents\">" + body + "</div>\r\n	</body>\r\n</html>\r\n",
 		error: error_template_default
 	}
 };
@@ -270,7 +269,7 @@ function server_data_serializer(event, state) {
 	let promise_id = 1;
 	let max_nodes = -1;
 	const iterator = create_async_iterator();
-	const global = "__sveltekit_1x3mgvq";
+	const global = "__sveltekit_x0jivp";
 	/** @type {(js: JavaScriptTag, id: number) => any} */
 	const defer = is_devalue_5 ? (_, id) => `${global}.defer(${id})` : (js, id) => js`globalThis[${global}].defer(${id})`;
 	/** @param {number} index */
@@ -1560,7 +1559,7 @@ async function render_response({ branch, fetched, page_config, status, error = n
 			"crossorigin"
 		]);
 	}
-	const global = "__sveltekit_1x3mgvq";
+	const global = "__sveltekit_x0jivp";
 	const { data, chunks } = data_serializer.get_data(csp);
 	if (page_config.ssr && page_config.csr) body += `\n\t\t\t${fetched.map((item) => serialize_data(item, resolve_opts.filterSerializedResponseHeaders, is_prerendering(state))).join("\n			")}`;
 	if (page_config.csr && client) {
@@ -1584,7 +1583,7 @@ async function render_response({ branch, fetched, page_config, status, error = n
 			}
 		}
 		const blocks = [];
-		const properties = [`base: ${base_expression}`, `version: ${s("1798428071419")}`];
+		const properties = [`base: ${base_expression}`, `version: ${s("1798524288897")}`];
 		if (assets) properties.push(`assets: ${s(assets)}`);
 		if (client.uses_env_dynamic_public) properties.push(`env: ${load_env_eagerly ? "null" : devalue.uneval(rendered_env)}`);
 		if (chunks) {

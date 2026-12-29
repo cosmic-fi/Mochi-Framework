@@ -7,9 +7,16 @@ AGENTS.md
 LUML+*.md
 examples/
 design-previews/
-docs
+/docs+*/
+!website/src/lib/docs/
+!website/src/lib/docs/**
+!website/src/routes/docs/
+!website/src/routes/docs/**
 mochi
 mochi-lobby-demo/
 *.vsix
 patches/
 *.patch
+.svelte-kit/
+build/
+.sup*
