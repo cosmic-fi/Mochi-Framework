@@ -1,1 +1,0 @@
-import{o,s}from"./CYlm6G_z.js";import{t}from"./CuOpLrLL.js";var r={name:`search`,size:24,node:[[`path`,{d:`m21 21-4.34-4.34`}],[`circle`,{cx:`11`,cy:`11`,r:`8`}]]};r.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,e){let n=o(e,i);t(a,s(()=>n,{get icon(){return r}}))}export{a as t};
