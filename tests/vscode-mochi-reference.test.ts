@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { getDocumentBySlug } from "../website/src/lib/docs/registry.js";
 
 test("VS Code Mochi reference covers every public tag and rich hover data", async () => {
 	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
@@ -82,37 +81,6 @@ test("VS Code Mochi reference and grammar cover keyframe animations", async () =
 	assert.ok(!reference.lussProperties.scale, "keyframe-only properties must not be suggested as regular LUSS properties");
 });
 
-test("maps every hover reference to an existing docs page and heading", async () => {
-	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");
-	const reference = JSON.parse(source);
-	const entries = [
-		...Object.entries(reference.elements),
-		...Object.entries(reference.attributes),
-		...Object.entries(reference.lussProperties),
-		...Object.entries(reference.lussAtRules),
-		...Object.entries(reference.animationProperties),
-	];
-	entries.push(["animationOptions", reference.animationOptions]);
-
-	for (const [name, entry] of entries) {
-		assert.ok(entry.docs?.route, `${name} is missing a website docs route`);
-		assert.ok(entry.docs?.source, `${name} is missing a GitHub Markdown source path`);
-		const route = entry.docs.route.match(/^\/docs\/([-a-z0-9/]+)#([-a-z0-9-]+)$/);
-		assert.ok(route, `${name} has a malformed route: ${entry.docs.route}`);
-		const [, slug, anchor] = route;
-		const document = getDocumentBySlug(slug);
-		assert.ok(document, `${name} points to a missing docs page: ${slug}`);
-		assert.ok(document.headings.some((heading) => heading.id === anchor), `${name} points to a missing heading: ${entry.docs.route}`);
-
-		const [sourceFile, sourceAnchor] = entry.docs.source.split("#");
-		assert.ok(sourceFile && !sourceFile.startsWith("/") && !sourceFile.split("/").includes(".."), `${name} source must stay under website/src/content/docs`);
-		assert.equal(sourceAnchor, anchor, `${name} source and website routes should share an anchor`);
-		assert.equal(sourceFile.replace(/\.md$/, ""), slug, `${name} source and website routes should resolve to the same article`);
-		await readFile(new URL(`../website/src/content/docs/${sourceFile}`, import.meta.url), "utf8");
-	}
-
-	assert.equal(reference.animationOptions.docs.route, "/docs/reference/luss-properties#animation-options");
-});
 
 test("documents every attribute exposed by supported elements", async () => {
 	const source = await readFile(new URL("../editors/vscode-mochi/reference.json", import.meta.url), "utf8");

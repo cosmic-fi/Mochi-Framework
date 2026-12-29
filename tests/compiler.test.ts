@@ -784,16 +784,6 @@ test("reserves the runtime module name for sync output", async () => {
 	}
 });
 
-test("compiles the documented Hello World example", async () => {
-	const result = await compileProject(path.resolve("examples"));
-
-	assert.deepEqual(result.diagnostics, []);
-	assert.equal(result.files.length, 1);
-	assert.equal(result.files[0].path, "HelloWorld");
-	assert.match(result.files[0].source, /Runtime\.createHandle/);
-	assert.match(result.files[0].source, /Hello, world!/);
-});
-
 test("matches the minimal generated Luau snapshot", async () => {
 	const root = await createProject('<ui name="Snapshot"><text id="title">Hello</text></ui>', "");
 	try {

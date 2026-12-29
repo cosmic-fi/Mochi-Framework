@@ -330,7 +330,10 @@ test("serve --live enables the browser page, prints its URL, and opens it after 
 			detached: boolean;
 			stdio: string;
 		};
-		assert.deepEqual(launch.args, ["/c", "start", "", BROWSER_PREVIEW_URL]);
+		const expectedArgs = process.platform === "win32"
+			? ["/c", "start", "", BROWSER_PREVIEW_URL]
+			: [BROWSER_PREVIEW_URL];
+		assert.deepEqual(launch.args, expectedArgs);
 		assert.equal(launch.detached, true);
 		assert.equal(launch.stdio, "ignore");
 		assert.equal((await fetch(BROWSER_PREVIEW_URL)).status, 200);
