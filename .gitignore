@@ -17,6 +17,6 @@ mochi-lobby-demo/
 *.vsix
 patches/
 *.patch
-.svelte-kit/
-build/
+!website/.svelte-kit/
+!website/build/
 .sup*
