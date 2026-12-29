@@ -15,4 +15,5 @@ patches/
 .svelte-kit/
 build/
 /website/
+/mochi-lobby-demo/out/
 .sup*
