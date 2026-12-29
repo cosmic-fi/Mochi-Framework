@@ -76,15 +76,11 @@ a:focus-visible,
 }
 
 .brand-mark {
-	display: grid;
 	width: 26px;
 	height: 26px;
-	place-items: center;
+	flex: 0 0 auto;
 	border-radius: 7px;
-	background: var(--accent);
-	color: #2a1b22;
-	font-size: 15px;
-	font-weight: 750;
+	object-fit: cover;
 }
 
 .brand-name {
@@ -435,8 +431,8 @@ a:focus-visible,
 	overflow: hidden;
 	border: 0;
 	border-radius: 0;
-	background: #fff;
-	box-shadow: 0 13px 38px rgb(0 0 0 / 38%);
+	background: transparent;
+	outline: 1px dashed rgb(255 255 255 / 22%);
 }
 
 .preview-node {
@@ -459,12 +455,17 @@ a:focus-visible,
 .preview-node--textlabel,
 .preview-node--textbox,
 .preview-node--textbutton {
-	overflow: hidden;
-	padding: 2px;
+	padding: 0;
 	border: 0;
 	background: transparent;
 	color: #171717;
 	font: inherit;
+}
+
+.preview-node--imagebutton {
+	padding: 0;
+	border: 0;
+	background: transparent;
 }
 
 .preview-node--textbutton,
@@ -481,15 +482,16 @@ a:focus-visible,
 }
 
 .preview-world-gui {
-	overflow: hidden;
+	overflow: visible;
 	border: 1px solid #a05b79;
 	border-radius: 5px;
-	background: #fff;
-	box-shadow: 0 8px 22px rgb(0 0 0 / 22%);
+	background: transparent;
 }
 
 .preview-world-gui__title {
-	position: relative;
+	position: absolute;
+	top: -22px;
+	left: 0;
 	z-index: 1;
 	height: 22px;
 	padding: 0 8px;

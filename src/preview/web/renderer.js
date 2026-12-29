@@ -19,8 +19,21 @@ const SUPPORTED_PROPERTIES = new Set([
 	"TextColor3", "TextTransparency", "TextSize", "Font", "TextWrapped",
 	"TextXAlignment", "PlaceholderText", "PlaceholderColor3", "TextEditable",
 	"MultiLine", "Image", "ImageColor3", "ImageTransparency", "CornerRadius",
-	"Thickness", "Color", "Transparency",
+	"Thickness", "Color", "Transparency", "BackgroundGradient", "TextScaled",
 ]);
+
+// Same virtual design resolution as runtime/MochiRuntime.luau.
+const DESIGN = { width: 960, height: 500 };
+
+// The preview cannot know the size of a part face, so these are stand-ins.
+const WORLD_SIZES = {
+	surface: { width: 800, height: 600 },
+	billboard: { width: 320, height: 220 },
+};
+
+function screenScale(viewport) {
+	return Math.min(viewport.width / DESIGN.width, viewport.height / DESIGN.height, 2.5);
+}
 
 function selectPreviewUi(uis, selectedName) {
 	return uis.find((ui) => ui.name === selectedName) ?? uis[0] ?? null;
@@ -135,6 +148,15 @@ function renderPreviewUi(ui, viewport, documentRef = document, selectedNodeKey =
 	rootElement.dataset.className = ui.root.className;
 	markPreviewNode(rootElement, ui.root, [], selectedNodeKey);
 	applyNodeProperties(rootElement, ui.root, warnings, false);
+	const holdsOnlyWorldGui = soleWorldGui(ui.root) !== undefined;
+	if (kind === "screen" && !holdsOnlyWorldGui) {
+		// Lay out at the design resolution, then scale, like the runtime does.
+		const factor = screenScale(dimensions);
+		rootElement.style.width = `${dimensions.width / factor}px`;
+		rootElement.style.height = `${dimensions.height / factor}px`;
+		rootElement.style.transform = `scale(${factor})`;
+		rootElement.style.transformOrigin = "0 0";
+	}
 	renderChildren(rootElement, ui.root, warnings, documentRef, [], selectedNodeKey);
 	frame.append(rootElement);
 
@@ -152,8 +174,17 @@ function markPreviewNode(element, node, path, selectedNodeKey) {
 	if (key === selectedNodeKey) element.className += " preview-node--selected";
 }
 
+function soleWorldGui(root) {
+	if (root.children.length !== 1) return undefined;
+	const kind = previewGuiKind(root.children[0].className);
+	return kind === "surface" || kind === "billboard" ? kind : undefined;
+}
+
 function artboardDimensions(root, kind, viewport) {
-	if (kind === "screen") return viewport;
+	if (kind === "screen") {
+		const world = soleWorldGui(root);
+		return world ? WORLD_SIZES[world] : viewport;
+	}
 	const size = root.properties.Size;
 	if (!size || size.$type !== "UDim2") return viewport;
 	const scaleFactor = Number(root.properties.PixelsPerStud) > 0
@@ -180,7 +211,8 @@ function renderChildren(element, node, warnings, documentRef, path, selectedNode
 		} else if (child.className === "UIStroke") {
 			const thickness = Number(child.properties.Thickness ?? 1);
 			const color = cssColor(child.properties.Color);
-			element.style.border = `${Math.max(0, thickness)}px solid ${color ?? "#ffffff"}`;
+			// UIStroke is drawn outside the element and takes no layout space.
+			element.style.boxShadow = `0 0 0 ${Math.max(0, thickness)}px ${color ?? "#ffffff"}`;
 		} else if (child.className === "UIGradient") {
 			warnings.add("UIGradient is not rendered by the browser preview.");
 		} else {
@@ -205,8 +237,8 @@ function renderPreviewNode(node, parentIsFlex, warnings, documentRef, path, sele
 		markPreviewNode(panel, node, path, selectedNodeKey);
 		applyNodeProperties(panel, { ...node, layout: undefined }, warnings, parentIsFlex);
 		if (node.properties.Size?.$type !== "UDim2") {
-			panel.style.width = "240px";
-			panel.style.height = "160px";
+			panel.style.width = `${WORLD_SIZES[guiKind].width}px`;
+			panel.style.height = `${WORLD_SIZES[guiKind].height}px`;
 		}
 
 		const title = documentRef.createElement("div");
@@ -218,7 +250,7 @@ function renderPreviewNode(node, parentIsFlex, warnings, documentRef, path, sele
 		content.className = "preview-world-gui__content";
 		content.style.position = "relative";
 		content.style.width = "100%";
-		content.style.height = "calc(100% - 22px)";
+		content.style.height = "100%";
 		applyLayout(content, node);
 		panel.append(content);
 		warnings.add(`${node.className} is shown as a flat panel without world placement.`);
@@ -257,14 +289,27 @@ function renderPreviewNode(node, parentIsFlex, warnings, documentRef, path, sele
 		warnings.add("Roblox image assets are represented by placeholders in the browser preview.");
 	}
 	if (node.properties.Text !== undefined && !isImage) {
-		if ("value" in element) element.value = String(node.properties.Text);
-		else element.textContent = String(node.properties.Text);
+		const text = String(node.properties.Text);
+		if ("value" in element && node.className === "TextBox") element.value = text;
+		else if (node.properties.TextScaled === true) element.append(scaledText(text, documentRef));
+		else element.textContent = text;
 	}
 	renderChildren(element, node, warnings, documentRef, path, selectedNodeKey);
 	return element;
 }
 
-function applyNodeProperties(element, node, warnings, parentIsFlex) {
+// TextScaled: as large as fits the box, estimated from the number of characters.
+function scaledText(text, documentRef) {
+	const span = documentRef.createElement("span");
+	span.textContent = text;
+	const length = Math.max(1, [...text].length);
+	span.style.fontSize = `min(80cqh, ${Math.round(170 / length * 100) / 100}cqw)`;
+	span.style.lineHeight = "1";
+	return span;
+}
+
+function applyNodeProperties(element, node, warnings, parentIsFlexContainer) {
+	const parentIsFlex = parentIsFlexContainer && node.absolute !== true;
 	const properties = node.properties;
 	for (const property of Object.keys(properties)) {
 		if (!SUPPORTED_PROPERTIES.has(property)) {
@@ -273,7 +318,15 @@ function applyNodeProperties(element, node, warnings, parentIsFlex) {
 	}
 	element.style.position = parentIsFlex ? "relative" : "absolute";
 	element.style.boxSizing = "border-box";
-	element.style.visibility = properties.Visible === false ? "hidden" : "visible";
+	// Hidden windows are still shown so they can be designed. Hidden single elements stay hidden.
+	element.style.visibility = "";
+	if (properties.Visible === false) {
+		if (node.children.some((child) => !child.className.startsWith("UI"))) {
+			warnings.add("Hidden containers are shown so you can inspect them.");
+		} else {
+			element.style.visibility = "hidden";
+		}
+	}
 	element.style.zIndex = Number(properties.ZIndex ?? 1);
 	element.style.transform = `rotate(${Number(properties.Rotation ?? 0)}deg)`;
 	element.style.overflow = properties.ClipsDescendants === true ? "hidden" : "visible";
@@ -282,6 +335,11 @@ function applyNodeProperties(element, node, warnings, parentIsFlex) {
 	if (size?.$type === "UDim2") {
 		element.style.width = udimToCss(size.x);
 		element.style.height = udimToCss(size.y);
+	}
+	// Roblox defaults to the top left corner; CSS would otherwise pick its own spot.
+	if (!parentIsFlex) {
+		element.style.left = "0";
+		element.style.top = "0";
 	}
 	const position = properties.Position;
 	if (!parentIsFlex && position?.$type === "UDim2") {
@@ -297,6 +355,9 @@ function applyNodeProperties(element, node, warnings, parentIsFlex) {
 	if (background) {
 		element.style.backgroundColor = withOpacity(background, 1 - Number(properties.BackgroundTransparency ?? 0));
 	}
+	if (typeof properties.BackgroundGradient === "string") {
+		element.style.backgroundImage = properties.BackgroundGradient;
+	}
 	const borderColor = cssColor(properties.BorderColor3);
 	const borderSize = Number(properties.BorderSizePixel ?? 0);
 	if (borderColor && borderSize > 0) {
@@ -308,6 +369,16 @@ function applyNodeProperties(element, node, warnings, parentIsFlex) {
 		element.style.fontSize = `${Number(properties.TextSize)}px`;
 	}
 	element.style.textAlign = alignment(properties.TextXAlignment);
+	const isText = ["TextLabel", "TextButton"].includes(node.className);
+	if (isText) {
+		// Roblox centres text both ways unless told otherwise.
+		element.style.display = "flex";
+		element.style.alignItems = "center";
+		element.style.justifyContent = flexJustification(
+			{ left: "start", center: "center", right: "end" }[alignment(properties.TextXAlignment)],
+		);
+	}
+	if (properties.TextScaled === true) element.style.containerType = "size";
 	element.style.whiteSpace = properties.TextWrapped === true ? "normal" : "pre";
 	if (properties.TextTransparency !== undefined) {
 		const color = cssColor(properties.TextColor3) ?? "rgb(0 0 0)";
@@ -331,10 +402,12 @@ function applyNodeProperties(element, node, warnings, parentIsFlex) {
 	if (imageColor) element.style.color = imageColor;
 
 	applyLayout(element, node);
+	// UIListLayout never squashes items unless a UIFlexItem asks for it.
+	if (parentIsFlex) element.style.flexShrink = 0;
 	if (parentIsFlex && node.layout) {
 		element.style.order = Number(node.layout.order ?? 0);
 		element.style.flexGrow = Number(node.layout.grow ?? 0);
-		element.style.flexShrink = Number(node.layout.shrink ?? 1);
+		element.style.flexShrink = Number(node.layout.shrink ?? 0);
 	}
 }
 
@@ -364,10 +437,10 @@ function withOpacity(color, opacity) {
 
 function alignment(value) {
 	if (value?.$type === "EnumItem") {
-		if (value.name === "Center") return "center";
+		if (value.name === "Left") return "left";
 		if (value.name === "Right") return "right";
 	}
-	return "left";
+	return "center";
 }
 
 function fontFamily(value) {

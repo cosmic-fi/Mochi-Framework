@@ -1,5 +1,5 @@
 import type { UiIR } from "../ir/index.ts";
-import { parseMochiColor } from "../color.ts";
+import { parseLinearGradient, parseMochiColor } from "../color.ts";
 import { resolvedStyleDeclarationsForUi, robloxClassForTag, robloxSelectorForPreview } from "../emitter/luau.ts";
 import type { LumlElement } from "../parser/markup.ts";
 import type { LumlDiagnostic } from "../parser/markup.ts";
@@ -10,6 +10,7 @@ export type PreviewValue =
 	| boolean
 	| { "$type": "Color3"; r: number; g: number; b: number }
 	| { "$type": "UDim"; scale: number; offset: number }
+	| { "$type": "Vector2"; x: number; y: number }
 	| { "$type": "UDim2"; x: { scale: number; offset: number }; y: { scale: number; offset: number } }
 	| { "$type": "EnumItem"; enumType: string; name: string };
 
@@ -20,6 +21,8 @@ export interface PreviewNode {
 	classes: string[];
 	properties: Record<string, PreviewValue>;
 	layout?: PreviewLayout;
+	/** Placed by left/right/top/bottom, outside any flex flow. */
+	absolute?: boolean;
 	children: PreviewNode[];
 }
 
@@ -158,6 +161,10 @@ function createPreviewNode(element: LumlElement, resolvedStyles: Map<LumlElement
 		properties: { ...styleProperties, ...attributesToProperties(element) },
 		children: [],
 	};
+	if (declarations.position === "absolute") {
+		node.absolute = true;
+		Object.assign(node.properties, previewPosition(declarations));
+	}
 	const layout = previewLayout(declarations);
 	if (layout) node.layout = layout;
 	if (id) node.id = id;
@@ -247,7 +254,9 @@ function previewStyleProperties(
 		else if (declaration.property === "height") height = dimension(declaration.value);
 		else if (declaration.property === "background") {
 			const color = parseMochiColor(declaration.value);
-			if (color) {
+			if (parseLinearGradient(declaration.value)) {
+				properties.BackgroundGradient = declaration.value;
+			} else if (color) {
 				properties.BackgroundColor3 = { "$type": "Color3", r: color.r, g: color.g, b: color.b };
 				properties.BackgroundTransparency = 1 - color.a;
 			}
@@ -277,6 +286,21 @@ function previewStyleProperties(
 		};
 	}
 	return properties;
+}
+
+// Mirrors absolutePositionProperties in the Luau emitter.
+function previewPosition(declarations: Record<string, string>): Record<string, PreviewValue> {
+	const [left, right, top, bottom] = ["left", "right", "top", "bottom"].map((side) => {
+		const value = declarations[side];
+		if (value === undefined) return undefined;
+		return dimension(value) ?? { scale: 0, offset: 0 };
+	});
+	const x = right ? { scale: 1 - right.scale, offset: -right.offset } : left ?? { scale: 0, offset: 0 };
+	const y = bottom ? { scale: 1 - bottom.scale, offset: -bottom.offset } : top ?? { scale: 0, offset: 0 };
+	return {
+		Position: { "$type": "UDim2", x, y },
+		AnchorPoint: { "$type": "Vector2", x: right ? 1 : 0, y: bottom ? 1 : 0 },
+	};
 }
 
 function previewLayout(declarations: Record<string, string>): PreviewLayout | undefined {
