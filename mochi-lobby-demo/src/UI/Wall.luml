@@ -1,0 +1,29 @@
+<ui name="Wall">
+  <link href="world.luss" />
+
+  <surface id="board" adornee="workspace.Boards.WallPart">
+    <frame class="back">
+      <text class="header outline" text-scaled="true">🏆 SKY ISLAND BOARD</text>
+      <frame class="columns">
+        <frame class="card">
+          <text class="head outline" text-scaled="true">Top players</text>
+          <text class="rank first" text-scaled="true">1. BlockyBen   9,820</text>
+          <text class="rank" text-scaled="true">2. NoobMaster   7,415</text>
+          <text class="rank" text-scaled="true">3. You   6,300</text>
+          <text class="rank" text-scaled="true">4. PixelPia   5,900</text>
+        </frame>
+        <frame class="card">
+          <text class="head outline" text-scaled="true">Next event</text>
+          <text class="big" text-scaled="true">🐉</text>
+          <text class="info" text-scaled="true">Dragon Raid</text>
+          <text class="timer outline" id="timer" text-scaled="true">02:00</text>
+          <frame class="lip joinLip">
+            <button class="face green" id="join">
+              <text class="cap outline" text-scaled="true">Join raid</text>
+            </button>
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+  </surface>
+</ui>

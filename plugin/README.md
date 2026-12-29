@@ -22,7 +22,7 @@ and install it in Studio.
 
 ## Toolbar icon
 
-The toolbar button uses the fixed Roblox asset `rbxassetid://140467371397819`.
+The toolbar button uses the fixed Roblox asset `rbxassetid://104083065348406`.
 There is no icon-entry field or per-user plugin setting.
 
 The plugin is native Studio plugin source. It does not require a Rojo project or

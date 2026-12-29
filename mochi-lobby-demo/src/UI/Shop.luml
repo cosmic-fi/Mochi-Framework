@@ -1,0 +1,20 @@
+<ui name="Shop" z-index-behavior="Sibling" display-order="5">
+  <link href="kit.luss" />
+  <link href="windows.luss" />
+  <import name="Btn" from="./Btn.luml" />
+
+  <frame class="screen center">
+    <frame class="window panel" id="window" visible="false">
+      <frame class="titlebar"><text class="title outline">Shop</text><Btn id="close" label="X" color="red" size="square" /></frame>
+      <text class="art" id="art">🐉</text>
+      <text class="text" id="info">Baby dragon pet</text>
+      <frame class="row" id="offer">
+        <Btn id="buy" label="Buy for 500" color="green" size="wide" />
+      </frame>
+      <frame class="row" id="confirm" visible="false">
+        <Btn id="no" label="Cancel" color="red" size="small" />
+        <Btn id="yes" label="Buy" color="green" size="small" />
+      </frame>
+    </frame>
+  </frame>
+</ui>

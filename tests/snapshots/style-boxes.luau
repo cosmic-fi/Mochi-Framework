@@ -374,12 +374,16 @@ function Boxes.mount(parent)
 		if disconnectResponsive then disconnectResponsive() end
 	end)
 	handle.templates["Card"] = function(templateParent, data)
+		templateParent = templateParent or flow_node5
+		for _, child in if templateParent then templateParent:GetChildren() else {} do
+			if string.sub(child.Name, 1, 12) == "__MochiFlow_" then templateParent = child break end
+		end
 		local margin_node8 = Runtime.managed(Instance.new("Frame"))
 		margin_node8.Name = "__MochiMargin_node8"
 		margin_node8.BackgroundTransparency = 1
 		margin_node8.BorderSizePixel = 0
 		margin_node8.Size = UDim2.new(0, 0, 0, 0)
-		margin_node8.Parent = flow_node5
+		margin_node8.Parent = templateParent
 		local node8 = Runtime.managed(Instance.new("Frame"))
 		node8.Name = "frame_node8"
 		CollectionService:AddTag(node8, "LumlBase")

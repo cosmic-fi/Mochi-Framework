@@ -1,0 +1,17 @@
+/* The dark "lip" is the frame behind the button face. The face moves down when pressed. */
+.lip { background: #161b2e; border: 3px solid #161b2e; border-radius: 12px; }
+.face { border: 3px solid #161b2e; border-radius: 12px; }
+.cap { width: 100%; height: 100%; font-size: 18px; font-family: FredokaOne; color: #ffffff; }
+
+.lip.small { width: 96px; height: 45px; }
+.face.small { width: 96px; height: 40px; }
+.lip.wide { width: 180px; height: 49px; }
+.face.wide { width: 180px; height: 44px; }
+.lip.square { width: 40px; height: 40px; }
+.face.square { width: 40px; height: 35px; }
+
+.blue { background: linear-gradient(180deg, #82bcff 0%, #82bcff 45%, #2f8cff 46%, #2f8cff 100%); }
+.green { background: linear-gradient(180deg, #8bea97 0%, #8bea97 45%, #3ddc54 46%, #3ddc54 100%); }
+.red { background: linear-gradient(180deg, #ff949e 0%, #ff949e 45%, #ff4d5e 46%, #ff4d5e 100%); }
+.gold { background: linear-gradient(180deg, #ffdc7f 0%, #ffdc7f 45%, #ffc629 46%, #ffc629 100%); }
+.gray { background: linear-gradient(180deg, #c2c8d4 0%, #c2c8d4 45%, #9aa3b8 46%, #9aa3b8 100%); }

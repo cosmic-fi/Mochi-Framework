@@ -1,0 +1,15 @@
+<ui name="Marker">
+  <link href="world.luss" />
+
+  <billboard id="sign" adornee="workspace.AnchorPart">
+    <frame class="bubble">
+      <text class="shopName outline" text-scaled="true">🐲 Pet Shop</text>
+      <text class="shopInfo" text-scaled="true">New pets today!</text>
+      <frame class="lip openLip">
+        <button class="face gold" id="open">
+          <text class="cap outline" text-scaled="true">Open</text>
+        </button>
+      </frame>
+    </frame>
+  </billboard>
+</ui>

@@ -1,0 +1,20 @@
+<ui name="Settings" z-index-behavior="Sibling" display-order="5">
+  <link href="kit.luss" />
+  <link href="windows.luss" />
+  <import name="Btn" from="./Btn.luml" />
+
+  <frame class="screen center">
+    <frame class="window panel" id="window" visible="false">
+      <frame class="titlebar"><text class="title outline">Settings</text><Btn id="close" label="X" color="red" size="square" /></frame>
+      <input class="code" id="code" />
+      <frame class="line"><text class="label">Music</text><button class="switch switchOn" id="music"><frame class="knob" id="musicKnob" /></button></frame>
+      <frame class="line"><text class="label">Sound effects</text><button class="switch" id="sfx"><frame class="knob" id="sfxKnob" /></button></frame>
+      <text class="text" id="volume">Volume 60%</text>
+      <button class="track" id="track"><frame class="level" id="level" /></button>
+      <frame class="row">
+        <Btn id="damage" label="Test hit" color="red" size="small" />
+        <Btn id="locked" label="Locked" color="gray" size="small" />
+      </frame>
+    </frame>
+  </frame>
+</ui>

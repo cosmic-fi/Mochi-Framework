@@ -1,0 +1,3 @@
+.slot { width: 62px; height: 62px; background: #dbe3f7; border: 3px solid #161b2e; border-radius: 12px; }
+.icon { width: 100%; height: 100%; font-size: 30px; }
+.note { position: absolute; right: 4px; bottom: 2px; width: 30px; height: 16px; font-size: 13px; font-family: FredokaOne; color: #161b2e; }

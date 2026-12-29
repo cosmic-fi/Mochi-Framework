@@ -1,0 +1,13 @@
+<ui name="Welcome">
+  <link href="world.luss" />
+
+  <surface id="board" adornee="workspace.Boards.WelcomeWall">
+    <frame class="back welcome">
+        <image class="banner" src="rbxassetid://135944955461285" />
+        <text class="welcomeTitle outline" text-scaled="true">Welcome to Mochi Framework!</text>
+        <text class="intro welcomeIntro" text-scaled="false" text-wrapped="true">Mochi is a file-driven UI framework for Roblox that brings a familiar HTML and CSS-inspired workflow to interface development. Create beautiful menus, dynamic HUDs, and complete game interfaces using an intuitive approach that feels natural to web developers while keeping everything simple and easy to work with.</text>
+        <text class="intro welcomeIntro" text-scaled="false" text-wrapped="true">Designed with simplicity and responsiveness in mind, Mochi takes care of adapting your interfaces to different screen sizes. No need to wrestle with UIScale, manually convert size units, or spend time handling device-specific layouts. Just focus on building your UI, and let Mochi handle the rest.</text>
+        <text class="credit" text-scaled="true">by cosmic-fi  •  MIT license  •  v0.1.3</text>
+    </frame>
+  </surface>
+</ui>

@@ -1,0 +1,16 @@
+<ui name="Daily" z-index-behavior="Sibling" display-order="5">
+  <link href="kit.luss" />
+  <link href="windows.luss" />
+  <import name="Btn" from="./Btn.luml" />
+
+  <frame class="screen center">
+    <frame class="window panel" id="window" visible="false">
+      <frame class="titlebar"><text class="title outline">Daily reward</text><Btn id="close" label="X" color="red" size="square" /></frame>
+      <text class="art">🎁</text>
+      <text class="text" id="info">Today: 500 coins</text>
+      <frame class="row">
+        <Btn id="claim" label="Claim" color="gold" size="wide" />
+      </frame>
+    </frame>
+  </frame>
+</ui>

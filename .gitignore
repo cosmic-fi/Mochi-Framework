@@ -9,7 +9,6 @@ examples/
 design-previews/
 /docs+*/
 mochi
-mochi-lobby-demo/
 *.vsix
 patches/
 *.patch

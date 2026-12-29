@@ -1,0 +1,14 @@
+<ui name="EnemyBar">
+  <link href="enemy.luss" />
+
+  <billboard id="bar" adornee="workspace.Terrain">
+    <frame class="holder">
+      <text class="enemyName outline" id="enemyName" text-scaled="true">Enemy</text>
+      <frame class="track">
+        <frame class="ghost" id="ghost" z-index="1" />
+        <frame class="health" id="fill" z-index="2" />
+        <text class="amount outline" id="amount" z-index="3" text-scaled="true">100 / 100</text>
+      </frame>
+    </frame>
+  </billboard>
+</ui>

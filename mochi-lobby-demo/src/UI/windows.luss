@@ -1,0 +1,74 @@
+.slotRow {
+    width: 290px;
+    height: 62px;
+    display: flex;
+    gap: 14px;
+}
+.tabs {
+    width: 312px;
+    height: 45px;
+    display: flex;
+    gap: 12px;
+}
+button.slotOn {
+    background: #ffc629;
+    border: 5px solid #ffffff;
+}
+.art {
+    width: 332px;
+    height: 130px;
+    font-size: 76px;
+    background: linear-gradient(180deg, #ffffff, #b9a4ff);
+    border: 3px solid #161b2e;
+    border-radius: 14px;
+}
+.row {
+    width: 332px;
+    height: 49px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+}
+.code {
+    width: 332px;
+    height: 42px;
+    background: #ffffff;
+    border: 3px solid #161b2e;
+    border-radius: 12px;
+    font-size: 17px;
+}
+.label {
+    width: 220px;
+    height: 30px;
+    font-size: 18px;
+}
+.switch {
+    width: 64px;
+    height: 34px;
+    background: #9aa3b8;
+    border: 3px solid #161b2e;
+    border-radius: 17px;
+}
+.switchOn {
+    background: #3ddc54;
+}
+.knob {
+    width: 26px;
+    height: 26px;
+    background: #ffffff;
+    border: 2px solid #161b2e;
+    border-radius: 13px;
+}
+.track {
+    width: 332px;
+    height: 18px;
+    background: #dbe3f7;
+    border: 3px solid #161b2e;
+    border-radius: 9px;
+}
+.level {
+    width: 60%;
+    height: 100%;
+    background: #2f8cff;
+    border-radius: 9px;
+}

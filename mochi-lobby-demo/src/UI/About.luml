@@ -1,0 +1,14 @@
+<ui name="About">
+  <link href="world.luss" />
+
+  <surface id="board" adornee="workspace.Boards.AboutWall">
+    <frame class="back about">
+        <text class="welcomeTitle outline" text-scaled="true">How Mochi Works</text>
+        <text class="intro" text-scaled="true" text-wrapped="false">Build your UI with familiar files, compile it, and bring it to life in Roblox.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">.luml defines your interface, while .luss handles styling with an HTML and CSS-inspired workflow.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">Run 'mochi check' to validate your project and 'mochi build' to compile your UI into Luau.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">Require the generated module in your client code and call 'mount()' to display your interface.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">Use 'mochi serve' alongside the Studio plugin to sync your project files directly into Roblox Studio.</text>
+    </frame>
+  </surface>
+</ui>

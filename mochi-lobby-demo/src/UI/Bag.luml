@@ -1,0 +1,30 @@
+<ui name="Bag" z-index-behavior="Sibling" display-order="5">
+  <link href="kit.luss" />
+  <link href="windows.luss" />
+  <import name="Btn" from="./Btn.luml" />
+  <import name="Slot" from="./Slot.luml" />
+
+  <frame class="screen center">
+    <frame class="window panel" id="window" visible="false">
+      <frame class="titlebar"><text class="title outline">Inventory</text><Btn id="close" label="X" color="red" size="square" /></frame>
+      <frame class="slotRow">
+        <Slot id="s1" icon="🗡️" note="" />
+        <Slot id="s2" icon="🛡️" note="" />
+        <Slot id="s3" icon="🧪" note="x5" />
+        <Slot id="s4" icon="🔑" note="" />
+      </frame>
+      <frame class="slotRow">
+        <Slot id="s5" icon="🍎" note="x12" />
+        <Slot id="s6" icon="" note="" />
+        <Slot id="s7" icon="" note="" />
+        <Slot id="s8" icon="" note="" />
+      </frame>
+      <frame class="tabs">
+        <Btn id="tabPets" label="Pets" color="blue" size="small" />
+        <Btn id="tabHats" label="Hats" color="gray" size="small" />
+        <Btn id="tabTrails" label="Trails" color="gray" size="small" />
+      </frame>
+      <text class="text" id="pane">Your pets show up here.</text>
+    </frame>
+  </frame>
+</ui>

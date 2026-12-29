@@ -1,4 +1,9 @@
-# Mochi — Roblox UI Framework
+# Mochi - Roblox UI Framework
+
+[![CI](https://github.com/cosmic-fi/Mochi-Framework/actions/workflows/ci.yml/badge.svg)](https://github.com/cosmic-fi/Mochi-Framework/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/mochi-roblox-ui.svg)](https://www.npmjs.com/package/mochi-roblox-ui)
+[![npm downloads](https://img.shields.io/npm/dm/mochi-roblox-ui.svg)](https://www.npmjs.com/package/mochi-roblox-ui)
+[![License](https://img.shields.io/npm/l/mochi-roblox-ui.svg)](https://github.com/cosmic-fi/Mochi-Framework/blob/main/LICENSE)
 
 Mochi is a file-driven UI framework for Roblox. Define interface structure
 with `.luml`, style it using `.luss`, compile it to Luau, and mount the

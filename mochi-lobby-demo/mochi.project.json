@@ -1,0 +1,24 @@
+{
+  "id": "2cc78295-3283-401e-9a6a-9e542262f588",
+  "name": "Mochi Lobby Demo",
+  "uiTarget": "ReplicatedStorage/MochiUI",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/Shared"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "src/Server"
+    },
+    "StarterGui": {
+      "$path": "src/UI"
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "src/Client"
+      }
+    }
+  }
+}

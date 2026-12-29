@@ -214,7 +214,7 @@ function Flex.mount(parent)
 	layout_node7.Wraps = false
 	layout_node7.Padding = UDim.new(0, 0)
 	layout_node7.VerticalAlignment = Enum.VerticalAlignment.Center
-	layout_node7.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	layout_node7.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	layout_node7.ItemLineAlignment = Enum.ItemLineAlignment.End
 	layout_node7.Parent = flow_node7
 	node7.Parent = screen
@@ -271,8 +271,8 @@ function Flex.mount(parent)
 	layout_node9.Wraps = false
 	layout_node9.Padding = UDim.new(0, 0)
 	layout_node9.HorizontalAlignment = Enum.HorizontalAlignment.Left
-	layout_node9.VerticalAlignment = Enum.VerticalAlignment.Top
 	layout_node9.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
+	layout_node9.VerticalAlignment = Enum.VerticalAlignment.Center
 	layout_node9.ItemLineAlignment = Enum.ItemLineAlignment.Center
 	layout_node9.Parent = flow_node9
 	node9.Parent = screen

@@ -1,0 +1,51 @@
+<ui name="Hud" z-index-behavior="Sibling">
+  <link href="kit.luss" />
+  <link href="hud.luss" />
+  <import name="Btn" from="./Btn.luml" />
+  <import name="Slot" from="./Slot.luml" />
+
+  <frame class="screen">
+    <frame class="stats">
+      <frame class="bar"><frame class="fill hpFill" id="hpFill" /><text class="barText outline" id="hpText">75 / 100</text></frame>
+      <frame class="bar"><frame class="fill lvFill" /><text class="barText outline">Level 7</text></frame>
+      <frame class="coin">
+        <frame class="dot" />
+        <text class="coinText outline" id="coins">12,450</text>
+      </frame>
+    </frame>
+
+    <frame class="menu">
+      <frame class="menuRow">
+        <Btn id="openBag" label="🎒 Bag" color="blue" size="small" />
+        <Btn id="openShop" label="🛒 Shop" color="green" size="small" />
+      </frame>
+      <frame class="menuRow">
+        <Btn id="openDaily" label="🎁 Daily" color="gold" size="small" />
+        <Btn id="openSettings" label="⚙ Menu" color="blue" size="small" />
+      </frame>
+    </frame>
+
+    <frame class="board panel">
+      <text class="head outline">Leaderboard</text>
+      <text class="rank first">1. BlockyBen   9,820</text>
+      <text class="rank">2. NoobMaster   7,415</text>
+      <text class="rank" id="myRank">3. You   6,300</text>
+    </frame>
+
+    <frame class="quest panel">
+      <text class="head outline">Daily quest</text>
+      <text class="questText">Collect 10 gems</text>
+      <frame class="bar questBar"><frame class="fill questFill" id="questFill" /><text class="barText outline" id="questText">7 / 10</text></frame>
+      <Btn id="gem" label="Collect gem" color="gold" size="wide" />
+    </frame>
+
+    <frame class="hotbar">
+      <Slot id="hot1" icon="🗡️" note="1" />
+      <Slot id="hot2" icon="🏹" note="2" />
+      <Slot id="hot3" icon="🧪" note="3" />
+    </frame>
+
+    <text class="toast outline" id="toast" visible="false">Toast</text>
+    <text class="versiontext">Mochi Framework // v0.1.3 // Preiview Experience</text>
+  </frame>
+</ui>

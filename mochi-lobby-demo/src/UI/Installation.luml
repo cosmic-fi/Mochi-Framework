@@ -1,0 +1,18 @@
+
+<ui name="Installation">
+  <link href="world.luss" />
+
+  <surface id="board" adornee="workspace.Boards.InstallationWall">
+    <frame class="back installation">
+      <text class="welcomeTitle outline" text-scaled="true">Getting Started</text>
+      <text class="intro" text-scaled="true">Get Mochi installed and your first Roblox project up and running.</text>
+      <scroll class="installScroll" active="true" elastic-behavior="WhenScrollable">
+        <text class="fact" text-scaled="false" text-wrapped="true">1. 📦 Install Node.js 24 or newer, then run 'npm install -g mochi-roblox-ui' to install the Mochi CLI.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">2. 📁 Create an empty project folder, open a terminal inside it, and run 'mochi init -y' to generate your project structure.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">3. 🔌 Install the Mochi Studio plugin by enabling Plugin Debugging, loading the plugin source, and saving it through Plugins -> Save as Local Plugin.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">4. 🚀 Run 'mochi serve' in your project folder, open the Mochi toolbar in Studio, and click Connect. Allow the requested permissions.</text>
+        <text class="fact" text-scaled="false" text-wrapped="true">✨ That's it! Edit your files and Mochi will sync your project changes into Studio.</text>
+      </scroll>
+    </frame>
+  </surface>
+</ui>

@@ -1,0 +1,8 @@
+<component name="Btn" props="label: string, color: string, size: string">
+  <link href="Btn.luss" />
+  <frame class="lip {size}">
+    <button class="face {size} {color}" id="face">
+      <text class="cap outline">{label}</text>
+    </button>
+  </frame>
+</component>

@@ -26,7 +26,7 @@ test("Studio plugin has no visual preview and retains sync", async () => {
 test("Studio plugin uses matcha accents with readable button text", async () => {
 	const source = await readFile(path.join(pluginRoot, "src", "Plugin.server.luau"), "utf8");
 
-	assert.match(source, /local TOOLBAR_ICON = "rbxassetid:\/\/140467371397819"/);
+	assert.match(source, /local TOOLBAR_ICON = "rbxassetid:\/\/104083065348406"/);
 	assert.match(source, /CreateButton\("Mochi Sync", "Connect to the Mochi project sync server", TOOLBAR_ICON\)/);
 	assert.match(source, /local brandMark = Instance\.new\("ImageLabel"\)/);
 	assert.match(source, /brandMark\.Image = TOOLBAR_ICON/);

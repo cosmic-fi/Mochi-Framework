@@ -1,0 +1,7 @@
+<component name="Slot" props="icon: string, note: string">
+  <link href="Slot.luss" />
+  <button class="slot">
+    <text class="icon">{icon}</text>
+    <text class="note">{note}</text>
+  </button>
+</component>

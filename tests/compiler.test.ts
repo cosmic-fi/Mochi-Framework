@@ -393,7 +393,7 @@ test("lowers explicit flex containers and items through deterministic flow conta
 		assert.match(source, /layout_node7\.FillDirection = Enum\.FillDirection\.Vertical/);
 		assert.match(source, /layout_node7\.Padding = UDim\.new\(8 \/ parentSize\.Y, 0\)/);
 		assert.match(source, /layout_node7\.VerticalAlignment = Enum\.VerticalAlignment\.Center/);
-		assert.match(source, /layout_node7\.HorizontalAlignment = Enum\.HorizontalAlignment\.Left/);
+		assert.match(source, /layout_node7\.HorizontalAlignment = Enum\.HorizontalAlignment\.Right/);
 		assert.match(source, /flexItem_node8\.FlexMode = Enum\.UIFlexMode\.Custom/);
 		assert.match(source, /flexItem_node8\.ShrinkRatio = 0/);
 		assert.match(source, /layout_node9\.HorizontalFlex = Enum\.UIFlexAlignment\.SpaceBetween/);

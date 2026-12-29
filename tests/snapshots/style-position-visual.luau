@@ -50,6 +50,7 @@ function Position.mount(parent)
 		["Color"] = Color3.fromHex("ffffff"),
 		["Transparency"] = 0,
 		["Thickness"] = 2,
+		["ApplyStrokeMode"] = Enum.ApplyStrokeMode.Border,
 	})
 	Runtime.addStyleRule(styleSheet, ".box::UICorner", 70, {
 		["CornerRadius"] = UDim.new(0, 0),

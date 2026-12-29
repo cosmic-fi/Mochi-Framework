@@ -846,7 +846,7 @@ function emitResponsiveStyleBindings(
 	if (radius?.offset) {
 		const corner = `corner_${info.variable}`;
 		emitResponsiveBinding(lines, info.variable, corner, bindings, indent, [
-			`${corner}.CornerRadius = UDim.new(0, ${number(radius.offset)})`,
+			`${corner}.CornerRadius = UDim.new(${number(radius.offset)} / math.min(parentSize.X, parentSize.Y), 0)`,
 		]);
 	}
 
@@ -1005,7 +1005,7 @@ function emitResponsiveMarkupBindings(
 		const radius = Number.parseFloat(info.element.attributes.radius);
 		if (Number.isFinite(radius) && radius > 0) {
 			emitResponsiveBinding(lines, parent, info.variable, bindings, "\t", [
-				`${info.variable}.CornerRadius = UDim.new(0, ${number(radius)})`,
+				`${info.variable}.CornerRadius = UDim.new(${number(radius)} / math.min(parentSize.X, parentSize.Y), 0)`,
 			]);
 		}
 	}

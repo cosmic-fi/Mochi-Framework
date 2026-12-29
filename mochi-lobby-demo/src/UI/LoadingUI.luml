@@ -1,0 +1,20 @@
+<ui name="LoadingUI" z-index-behavior="Sibling" display-order="50">
+  <link href="kit.luss" />
+  <link href="loading.luss" />
+  <import name="Btn" from="./Btn.luml" />
+
+  <frame class="screen">
+    <frame class="backdrop" id="backdrop">
+      <text class="loadTitle outline">Mochi Framework</text>
+      <image class="loadIcon" id="icon" src="rbxassetid://135944955461285" />
+      <frame class="loadBar">
+        <frame class="loadFill" id="loadFill" />
+        <text class="barText outline" id="percent">0%</text>
+      </frame>
+      <text class="tip" id="tip">Loading...</text>
+      <Btn id="skip" label="Skip" color="blue" size="small" />
+
+      <text class="versiontext" text-scaled="true">Mochi Framework // v0.1.3 // Preiview Experience</text>
+    </frame>
+  </frame>
+</ui>
