@@ -7,7 +7,7 @@ those files before they reach Studio. The standalone plugin source is
 
 ## Install the published plugin
 
-Open [Mochi Sync on the Roblox Creator Store](https://create.roblox.com/store/asset/78442838543392/Mochi-Sync)
+Open [Mochi Sync on the Roblox Creator Store](https://create.roblox.com/store/asset/71019578641454/Mochi-Sync)
 and install it in Studio.
 
 ## Install or refresh the local plugin
@@ -20,10 +20,11 @@ and install it in Studio.
 5. Remove the temporary `ServerStorage` script. When refreshing an existing
    plugin, replace its saved source and use **Save and Reload Plugin**.
 
-## Toolbar icon
+## Asset and permission disclosures
 
-The toolbar button uses the fixed Roblox asset `rbxassetid://104083065348406`.
-There is no icon-entry field or per-user plugin setting.
+The plugin uses the built-in Studio `PluginManagement/Plugins.png` texture for
+its toolbar icon and native Studio UI/text for the header mark. It has no
+external Creator Store asset dependencies.
 
 The plugin is native Studio plugin source. It does not require a Rojo project or
 create game instances until it applies a project snapshot.
@@ -43,6 +44,12 @@ create game instances until it applies a project snapshot.
 The plugin requests `http://localhost:34900/v2/sync`; the Node server binds to
 `127.0.0.1:34900` and rejects requests carrying an `Origin` header. The
 `localhost` hostname is intentional.
+
+The plugin receives a complete project snapshot from that local server and
+writes generated `Source` values to managed `Script`, `LocalScript`, and
+`ModuleScript` instances in the open place. It does not use
+`require(assetId)`, `loadstring`, `InsertService:LoadAsset`,
+`AssetService:LoadAssetAsync`, or `ModuleScript.LinkedSource`.
 
 Roblox limits a script's `Source` to fewer than 200,000 characters. Mochi Sync
 rejects an oversized generated module before changing the project; split a

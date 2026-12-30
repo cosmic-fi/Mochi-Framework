@@ -1,0 +1,9 @@
+<component name="WallBtn" props="label: string, color: string">
+  <link href="world.luss" />
+  <link href="play.luss" />
+  <frame class="lip wallLip">
+    <button class="face {color}" id="face">
+      <text class="cap outline" text-scaled="true">{label}</text>
+    </button>
+  </frame>
+</component>

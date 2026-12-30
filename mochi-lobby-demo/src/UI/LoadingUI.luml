@@ -6,7 +6,7 @@
   <frame class="screen">
     <frame class="backdrop" id="backdrop">
       <text class="loadTitle outline">Mochi Framework</text>
-      <image class="loadIcon" id="icon" src="rbxassetid://135944955461285" />
+      <image class="loadIcon" id="icon" src="rbxassetid://109132309169194" />
       <frame class="loadBar">
         <frame class="loadFill" id="loadFill" />
         <text class="barText outline" id="percent">0%</text>

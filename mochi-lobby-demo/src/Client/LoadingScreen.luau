@@ -7,11 +7,12 @@ local TweenService = game:GetService("TweenService")
 local modules = ReplicatedStorage:WaitForChild("MochiUI")
 local LoadingUI = require(modules:WaitForChild("LoadingUI"))
 
-local MIN_SECONDS = 10
+local MIN_SECONDS = 5
 local TIPS = {
 	"Tip: press 1, 2 or 3 to switch items",
 	"Tip: claim your daily reward",
 	"Tip: visit the Pet Shop",
+	"Tip: Made with 😀 and 🧋",
 }
 
 local LoadingScreen = {}

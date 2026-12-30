@@ -285,17 +285,53 @@ task.spawn(function()
 	board.LightInfluence = 0
 	decorate(board, 20)
 
-	local joined = false
-	onWorldClick(ui.join, function()
-		joined = not joined
-		ui.join:FindFirstChildWhichIsA("TextLabel", true).Text = if joined then "Joined ✔" else "Join raid"
+	local popId = 0
+	local function pop(message)
+		popId += 1
+		local mine = popId
+		ui.toast.Text = message
+		task.delay(1.8, function()
+			if mine == popId then ui.toast.Text = " " end
+		end)
+	end
+
+	for name, label in { blue = "Blue", red = "Red", gold = "Gold" } do
+		onWorldClick(ui[name .. "_face"], function()
+			ui.pressed.Text = "You pressed " .. label .. "!"
+		end)
+	end
+
+	local progress = 20
+	onWorldClick(ui.add_face, function()
+		progress = if progress >= 100 then 0 else progress + 10
+		ui.fill.Size = UDim2.fromScale(progress / 100, 1)
+		ui.fill.Visible = progress > 0
+		ui.percent.Text = "Progress " .. progress .. "%"
+		if progress == 100 then pop("Full!") end
 	end)
 
-	local seconds = 120
+	onWorldClick(ui.pop_face, function() pop("Hello from Mochi!") end)
+
+	local party = false
+	ui.party.Activated:Connect(function()
+		party = not party
+		ui.partyDot.Position = UDim2.fromScale(if party then 0.54 else 0.06, 0.1)
+		ui.party.BackgroundColor3 = Color3.fromHex(if party then "3ddc54" else "9aa3b8")
+		pop(if party then "Party time! 🎉" else "Party over")
+	end)
+
+	-- the header cycles colours while party mode is on
+	local header
+	for _, object in board:GetDescendants() do
+		if object:IsA("TextLabel") and string.find(object.Text, "PLAYGROUND") then
+			header = object
+		end
+	end
+	local hue = 0
 	while true do
-		ui.timer.Text = string.format("%02d:%02d", seconds // 60, seconds % 60)
-		task.wait(1)
-		seconds = if seconds > 0 then seconds - 1 else 120
+		hue = (hue + 0.05) % 1
+		header.TextColor3 = if party then Color3.fromHSV(hue, 0.7, 1) else Color3.new(1, 1, 1)
+		task.wait(0.1)
 	end
 end)
 

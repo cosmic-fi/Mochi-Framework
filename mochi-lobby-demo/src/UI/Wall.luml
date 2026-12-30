@@ -1,29 +1,32 @@
 <ui name="Wall">
   <link href="world.luss" />
+  <link href="play.luss" />
+  <import name="WallBtn" from="./WallBtn.luml" />
 
   <surface id="board" adornee="workspace.Boards.WallPart">
     <frame class="back">
-      <text class="header outline" text-scaled="true">🏆 SKY ISLAND BOARD</text>
-      <frame class="columns">
+      <text class="header outline" text-scaled="true">MOCHI PLAYGROUND</text>
+      <frame class="columns playColumns">
         <frame class="card">
-          <text class="head outline" text-scaled="true">Top players</text>
-          <text class="rank first" text-scaled="true">1. BlockyBen   9,820</text>
-          <text class="rank" text-scaled="true">2. NoobMaster   7,415</text>
-          <text class="rank" text-scaled="true">3. You   6,300</text>
-          <text class="rank" text-scaled="true">4. PixelPia   5,900</text>
+          <text class="head outline" text-scaled="true">Buttons</text>
+          <frame class="row"><WallBtn id="blue" label="Blue" color="blue" /></frame>
+          <frame class="row"><WallBtn id="red" label="Red" color="red" /></frame>
+          <frame class="row"><WallBtn id="gold" label="Gold" color="gold" /></frame>
+          <text class="info" id="pressed" text-scaled="true">Press a button!</text>
         </frame>
         <frame class="card">
-          <text class="head outline" text-scaled="true">Next event</text>
-          <text class="big" text-scaled="true">🐉</text>
-          <text class="info" text-scaled="true">Dragon Raid</text>
-          <text class="timer outline" id="timer" text-scaled="true">02:00</text>
-          <frame class="lip joinLip">
-            <button class="face green" id="join">
-              <text class="cap outline" text-scaled="true">Join raid</text>
-            </button>
+          <text class="head outline" text-scaled="true">Widgets</text>
+          <frame class="toggleLine">
+            <text class="toggleLabel" text-scaled="true">Party mode</text>
+            <button class="toggle" id="party"><frame class="dot" id="partyDot" /></button>
           </frame>
+          <frame class="track"><frame class="fill" id="fill" /></frame>
+          <text class="info" id="percent" text-scaled="true">Progress 20%</text>
+          <frame class="row"><WallBtn id="add" label="Add +10%" color="green" /></frame>
+          <frame class="row"><WallBtn id="pop" label="Show toast" color="blue" /></frame>
         </frame>
       </frame>
+      <text class="pop outline" id="toast" text-scaled="true"> </text>
     </frame>
   </surface>
 </ui>

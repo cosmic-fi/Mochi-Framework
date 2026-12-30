@@ -369,8 +369,9 @@ anything; mount it to see the UI during Play.
 
 ## Studio sync and ownership
 
-Install or refresh the Mochi Studio plugin using the
-[plugin installation guide][plugin-installation-guide], start `mochi serve` in
+Install or refresh the Mochi Studio plugin from the
+[Mochi Sync Creator Store listing][mochi-sync-store], or follow the
+[plugin installation guide][plugin-installation-guide]. Start `mochi serve` in
 the manifest project, then connect from the **Mochi** toolbar widget. The
 server listens only on loopback and rejects requests carrying an `Origin`
 header. The plugin uses `http://localhost:34900/v2/sync`.
@@ -430,3 +431,4 @@ release.
 - [Security policy](SECURITY.md)
 
 [plugin-installation-guide]: https://github.com/cosmic-fi/Mochi-Framework/blob/main/plugin/README.md
+[mochi-sync-store]: https://create.roblox.com/store/asset/71019578641454/Mochi-Sync

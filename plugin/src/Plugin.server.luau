@@ -9,7 +9,7 @@ local PROJECT_ID_ATTRIBUTE = "MochiProjectId"
 local MANAGED_PROPERTIES_ATTRIBUTE = "MochiManagedProperties"
 
 local toolbar = plugin:CreateToolbar("Mochi")
-local TOOLBAR_ICON = "rbxassetid://104083065348406"
+local TOOLBAR_ICON = "rbxasset://textures/PluginManagement/Plugins.png"
 local toolbarButton = toolbar:CreateButton("Mochi Sync", "Connect to the Mochi project sync server", TOOLBAR_ICON)
 local widget = plugin:CreateDockWidgetPluginGuiAsync(
 	"MochiSyncWidget",
@@ -145,14 +145,16 @@ header.Size = UDim2.new(1, 0, 0, 52)
 header.LayoutOrder = 1
 header.Parent = content
 
-local brandMark = Instance.new("ImageLabel")
+local brandMark = Instance.new("TextLabel")
 brandMark.Name = "BrandMark"
 brandMark.BackgroundColor3 = BRAND_COLOR
 brandMark.BorderSizePixel = 0
 brandMark.Position = UDim2.fromOffset(0, 5)
 brandMark.Size = UDim2.fromOffset(40, 40)
-brandMark.Image = TOOLBAR_ICON
-brandMark.ScaleType = Enum.ScaleType.Fit
+brandMark.Font = Enum.Font.GothamBold
+brandMark.Text = "M"
+brandMark.TextColor3 = Color3.fromRGB(22, 27, 46)
+brandMark.TextSize = 19
 brandMark.Parent = header
 
 local brandMarkCorner = Instance.new("UICorner")

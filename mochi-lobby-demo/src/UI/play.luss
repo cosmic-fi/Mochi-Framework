@@ -1,0 +1,71 @@
+/* Playground board. Percentages only, like the rest of the world UI. */
+.playColumns {
+    width: 94%;
+    height: 70%;
+}
+.row {
+    width: 90%;
+    height: 14%;
+}
+.wallLip {
+    width: 100%;
+    height: 100%;
+}
+.blue {
+    background: linear-gradient(180deg, #82bcff 0%, #82bcff 45%, #2f8cff 46%, #2f8cff 100%);
+}
+.red {
+    background: linear-gradient(180deg, #ff949e 0%, #ff949e 45%, #ff4d5e 46%, #ff4d5e 100%);
+}
+.gold {
+    background: linear-gradient(180deg, #ffdc7f 0%, #ffdc7f 45%, #ffc629 46%, #ffc629 100%);
+}
+.toggleLine {
+    width: 90%;
+    height: 13%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.toggleLabel {
+    width: 60%;
+    height: 90%;
+    color: #161b2e;
+    font-family: FredokaOne;
+}
+.toggle {
+    width: 30%;
+    height: 100%;
+    background: #9aa3b8;
+    border: 3px solid #161b2e;
+    border-radius: 16px;
+}
+.dot {
+    width: 40%;
+    height: 80%;
+    left: 6%;
+    top: 10%;
+    position: absolute;
+    background: #ffffff;
+    border: 3px solid #161b2e;
+    border-radius: 16px;
+}
+.track {
+    width: 90%;
+    height: 10%;
+    background: #dbe3f7;
+    border: 3px solid #161b2e;
+    border-radius: 16px;
+}
+.fill {
+    width: 20%;
+    height: 100%;
+    background: #3ddc54;
+    border-radius: 16px;
+}
+.pop {
+    width: 70%;
+    height: 8%;
+    color: #ffffff;
+    font-family: FredokaOne;
+}
