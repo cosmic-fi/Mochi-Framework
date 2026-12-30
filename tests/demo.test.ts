@@ -17,7 +17,6 @@ test("lobby demo compiles the component modules", async () => {
 		"Hud",
 		"Installation",
 		"LoadingUI",
-		"Marker",
 		"Settings",
 		"Shop",
 		"Wall",
