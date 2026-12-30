@@ -16,6 +16,9 @@
 			<a href="/docs/quick-start">Quick Start</a>
 			<a href="/docs/reference/roblox-ui">UI Reference</a>
 			<a href="/downloads">Get Mochi</a>
+			<a href="/terms">Terms</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/cookies">Cookies</a>
 		</nav>
 	</div>
 </footer>

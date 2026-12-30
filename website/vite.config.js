@@ -5,7 +5,9 @@ import { defineConfig } from "vite";
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter(),
+			adapter: adapter({
+				fallback: "404.html",
+			}),
 		}),
 	],
 });

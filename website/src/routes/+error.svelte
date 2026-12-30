@@ -6,14 +6,16 @@
 
 <svelte:head>
 	<title>{page.status} - Mochi</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <main>
 	<Brand href="/" />
 	<p>{page.status}</p>
 	<h1>{page.status === 404 ? "This page wandered off." : "Something went wrong."}</h1>
-	<p>{page.status === 404 ? "The documentation article you requested does not exist." : pageError?.message}</p>
-	<a href="/docs">Back to documentation</a>
+	<p>{page.status === 404 ? "The page you requested does not exist or may have moved." : pageError?.message}</p>
+	<a href="/">Return home</a>
+	<a href="/docs">Browse documentation</a>
 </main>
 
 <style>
