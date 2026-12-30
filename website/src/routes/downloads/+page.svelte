@@ -34,7 +34,7 @@
 			<span class="number">02</span>
 			<h2>Studio plugin</h2>
 			<p>Install the plugin and connect it to a Mochi project server.</p>
-			<a href="https://create.roblox.com/store/asset/78442838543392/Mochi-Sync" target="_blank" rel="noopener noreferrer">
+			<a href="https://create.roblox.com/store/asset/71019578641454/Mochi-Sync" target="_blank" rel="noopener noreferrer">
 				Install Mochi Sync <ExternalLink size={15} aria-hidden="true" />
 			</a>
 			<a href="/docs/studio-plugin">Read plugin setup</a>

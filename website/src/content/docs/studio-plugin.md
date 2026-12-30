@@ -7,7 +7,7 @@ order: 3
 
 # Studio Plugin
 
-Install the [Mochi Sync plugin from the Roblox Creator Store](https://create.roblox.com/store/asset/78442838543392/Mochi-Sync).
+Install the [Mochi Sync plugin from the Roblox Creator Store](https://create.roblox.com/store/asset/71019578641454/Mochi-Sync).
 It is the primary installation method.
 
 To install or refresh it from source instead:
