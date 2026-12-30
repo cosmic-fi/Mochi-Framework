@@ -1,5 +1,19 @@
+/**
+ * @author Cosmic-fi
+ * @file src/animation.ts
+ * @module Mochi Animation
+ * @description Animation implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlDiagnostic } from "./parser/markup.ts";
 
+/**
+ * Describes one Mochi animation attached to a named UI class.
+ *
+ * @remarks Frame values stay in CSS form until {@link emitAnimations} converts
+ * them into Roblox property values.
+ */
 export interface Animation {
 	className: string;
 	frames: { at: number; values: Record<string, string> }[];
@@ -15,12 +29,18 @@ const EASINGS: Record<string, [string, string]> = {
 	"ease-in-out": ["Sine", "InOut"], "back-out": ["Back", "Out"], "bounce-out": ["Bounce", "Out"],
 };
 
-// Removes @keyframes and animation declarations from a stylesheet and returns them as data.
+/**
+ * Extracts keyframes and animation declarations from LUSS source.
+ *
+ * @param input - Complete LUSS source to inspect.
+ * @param file - Source path used for diagnostics.
+ * @returns Remaining style source, extracted animations, and diagnostics.
+ * @remarks Removed constructs are blanked to preserve source positions.
+ */
 export function extractAnimations(input: string, file: string) {
 	const diagnostics: LumlDiagnostic[] = [];
 	const animations: Animation[] = [];
 	const keyframes = new Map<string, Animation["frames"]>();
-	// Keep newlines so later diagnostics still point at the right line.
 	const blank = (text: string) => text.replace(/[^\r\n]/g, "");
 	let source = input.replace(/\/\*[\s\S]*?\*\//g, blank);
 	const fail = (index: number, message: string) => {
@@ -122,6 +142,12 @@ export function extractAnimations(input: string, file: string) {
 	return { source, animations, diagnostics };
 }
 
+/**
+ * Emits deterministic Luau calls for compiled Mochi animations.
+ *
+ * @param animations - Animation definitions produced by {@link extractAnimations}.
+ * @returns Luau source that invokes `Runtime.animate` for each definition.
+ */
 export function emitAnimations(animations: Animation[]): string {
 	return animations.map((item) => {
 		const frames = item.frames.map((frame) => {

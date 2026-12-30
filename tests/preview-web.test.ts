@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/preview-web.test.ts
+ * @module Mochi tests Preview Web Test
+ * @description Tests for Preview Web behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

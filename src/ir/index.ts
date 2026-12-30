@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/ir/index.ts
+ * @module Mochi Index
+ * @description Index implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlElement, LumlPosition } from "../parser/markup.ts";
 import type { StyleDeclaration, StyleRule } from "../parser/style.ts";
 

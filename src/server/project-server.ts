@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/server/project-server.ts
+ * @module Mochi Project Server
+ * @description Project Server implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -51,7 +59,13 @@ const BROWSER_PREVIEW_ASSETS = new Map([
 	["/preview/favicon.ico", { fileName: "favicon.ico", contentType: "image/x-icon" }],
 ]);
 
-// Turns a Roblox asset id into the public CDN address of its thumbnail.
+/**
+ * Resolves a Roblox asset identifier to its public thumbnail URL.
+ *
+ * @param assetId - Numeric Roblox asset identifier.
+ * @param fetchThumbnail - Fetch implementation used to retrieve thumbnail metadata.
+ * @returns CDN image URL when thumbnail lookup succeeds.
+ */
 async function thumbnailUrl(assetId: string, fetchThumbnail: typeof fetch): Promise<string | undefined> {
 	try {
 		const response = await fetchThumbnail(
@@ -95,7 +109,6 @@ export function createProjectSyncServer(options: ProjectSyncServerOptions): Serv
 	}
 
 	return createServer((request, response) => {
-		// Images are answered outside the queue so a slow lookup cannot stall live reload.
 		const imageId = options.enableBrowserPreview && request.method === "GET" && !request.headers.origin
 			? /^\/v2\/preview-image\?id=([1-9]\d{0,19})$/.exec(request.url ?? "")?.[1]
 			: undefined;

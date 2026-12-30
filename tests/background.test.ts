@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/background.test.ts
+ * @module Mochi tests Background Test
+ * @description Tests for Background behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";

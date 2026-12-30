@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/color.ts
+ * @module Mochi Color
+ * @description Color implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 export interface MochiColor {
 	r: number;
 	g: number;

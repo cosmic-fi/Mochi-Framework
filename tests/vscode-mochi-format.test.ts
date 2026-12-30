@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-format.test.ts
+ * @module Mochi tests Vscode Mochi Format Test
+ * @description Tests for Vscode Mochi Format behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";

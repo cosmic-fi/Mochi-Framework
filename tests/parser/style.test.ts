@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/parser/style.test.ts
+ * @module Mochi tests Style Test
+ * @description Tests for Style behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 

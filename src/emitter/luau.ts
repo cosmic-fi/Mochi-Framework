@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/emitter/luau.ts
+ * @module Mochi Luau
+ * @description Luau implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlElement } from "../parser/markup.ts";
 import type { StyleDeclaration } from "../parser/style.ts";
 import type { UiIR } from "../ir/index.ts";
@@ -275,7 +283,6 @@ export function emitLuau(ir: UiIR): string {
 		lines.push(`\thandle.templates[${luaString(name)}] = function(templateParent, data)`);
 		const templateRoot = templateNodes.find((info) => info.variable === variable);
 		const flow = templateRoot ? generatedParent(templateRoot, "") : "";
-		// Use the caller's container, or its flex layout frame when it has one.
 		if (flow) lines.push(`\t\ttemplateParent = templateParent or ${flow}`);
 		lines.push(`\t\tfor _, child in if templateParent then templateParent:GetChildren() else {} do`);
 		lines.push(`\t\t\tif string.sub(child.Name, 1, 12) == "__MochiFlow_" then templateParent = child break end`);
@@ -1179,7 +1186,6 @@ function styleRuleProperties(declarations: StyleDeclaration[], isUiRoot = false)
 				break;
 			case "background":
 				if (parseLinearGradient(declaration.value)) {
-					// UIGradient multiplies the background, so it needs an opaque white base.
 					result.BackgroundColor3 = "Color3.new(1, 1, 1)";
 					result.BackgroundTransparency = "0";
 				} else {

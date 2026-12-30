@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/demo.test.ts
+ * @module Mochi tests Demo Test
+ * @description Tests for Demo behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";

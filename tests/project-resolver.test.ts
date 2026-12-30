@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/project-resolver.test.ts
+ * @module Mochi tests Project Resolver Test
+ * @description Tests for Project Resolver behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";

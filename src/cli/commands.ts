@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/cli/commands.ts
+ * @module Mochi Commands
+ * @description Commands implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { randomUUID } from "node:crypto";
 import { access, mkdir, readFile, rename, rm, watch, writeFile } from "node:fs/promises";
 import path from "node:path";

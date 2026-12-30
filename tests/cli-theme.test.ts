@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/cli-theme.test.ts
+ * @module Mochi tests Cli Theme Test
+ * @description Tests for Cli Theme behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 

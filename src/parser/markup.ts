@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/parser/markup.ts
+ * @module Mochi Markup
+ * @description Markup implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 export interface LumlPosition {
 	line: number;
 	column: number;

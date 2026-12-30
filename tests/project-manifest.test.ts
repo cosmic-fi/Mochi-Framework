@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/project-manifest.test.ts
+ * @module Mochi tests Project Manifest Test
+ * @description Tests for Project Manifest behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";

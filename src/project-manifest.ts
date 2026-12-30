@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/project-manifest.ts
+ * @module Mochi Project Manifest
+ * @description Project Manifest implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 

@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/index.ts
+ * @module Mochi Index
+ * @description Index implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 export { initProject, type InitProjectOptions } from "./project.ts";
 export {
 	buildMochiProject,

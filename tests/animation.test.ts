@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/animation.test.ts
+ * @module Mochi tests Animation Test
+ * @description Tests for Animation behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";

@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-components.test.ts
+ * @module Mochi tests Vscode Mochi Components Test
+ * @description Tests for Vscode Mochi Components behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";

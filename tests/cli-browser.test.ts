@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/cli-browser.test.ts
+ * @module Mochi tests Cli Browser Test
+ * @description Tests for Cli Browser behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 

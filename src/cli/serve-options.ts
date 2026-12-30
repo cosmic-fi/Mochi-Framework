@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/cli/serve-options.ts
+ * @module Mochi Serve Options
+ * @description Serve Options implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 export interface ServeOptions {
 	projectDirectory: string | undefined;
 	live: boolean;

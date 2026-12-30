@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/cli.test.ts
+ * @module Mochi tests Cli Test
+ * @description Tests for Cli behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";

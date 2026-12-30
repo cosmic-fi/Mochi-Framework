@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/checker/index.ts
+ * @module Mochi Index
+ * @description Index implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlDiagnostic, LumlElement } from "../parser/markup.ts";
 import type { StyleDeclaration, StyleSheet, StyleRule } from "../parser/style.ts";
 import { parseLinearGradient, parseMochiColor } from "../color.ts";

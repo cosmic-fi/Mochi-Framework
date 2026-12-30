@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/compiler.ts
+ * @module Mochi Compiler
+ * @description Compiler implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -66,7 +74,6 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 		if (!parsed.document) continue;
 
 		const root = parsed.document.root;
-		// Component files are compiled where they are imported, not as UIs of their own.
 		if (root.tag === "component") continue;
 		const expansion = await expandComponents(root, relativeMarkupPath, absoluteInput);
 		diagnostics.push(...expansion.diagnostics);
@@ -176,7 +183,6 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 			? path.relative(absoluteInput, path.resolve(absoluteInput, path.dirname(relativeMarkupPath), links[0].attributes.href)).split(path.sep).join("/")
 			: relativeMarkupPath;
 		diagnostics.push(...checkStyles(checkedStyles, styleFile, root));
-		// The image is layered inside the element, which only works for these tags.
 		const supported = ["frame", "canvas", "button", "text"];
 		const checkBackgrounds = (element: LumlElement) => {
 			const classes = (element.attributes.class ?? "").split(/\s+/);

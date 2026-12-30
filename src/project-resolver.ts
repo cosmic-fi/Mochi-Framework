@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/project-resolver.ts
+ * @module Mochi Project Resolver
+ * @description Project Resolver implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/preview/model.ts
+ * @module Mochi Model
+ * @description Model implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { Background } from "../background.ts";
 import type { UiIR } from "../ir/index.ts";
 import { parseLinearGradient, parseMochiColor } from "../color.ts";
@@ -131,7 +139,12 @@ export function createPreviewUi(ir: UiIR, sourceFile: string, backgrounds: Backg
 	return ui;
 }
 
-// background-image is removed from the stylesheet before parsing, so add it back by class.
+/**
+ * Applies extracted background image metadata to matching preview nodes.
+ *
+ * @param node - Preview node currently being processed.
+ * @param backgrounds - Extracted background definitions keyed by UI class.
+ */
 function applyBackgrounds(node: PreviewNode, backgrounds: Background[]): void {
 	for (const background of backgrounds) {
 		if (!node.classes.includes(background.className)) continue;
@@ -301,7 +314,12 @@ function previewStyleProperties(
 	return properties;
 }
 
-// Mirrors absolutePositionProperties in the Luau emitter.
+/**
+ * Converts CSS position declarations to preview position values.
+ *
+ * @param declarations - CSS-style position declarations from a preview rule.
+ * @returns Preview-compatible position values.
+ */
 function previewPosition(declarations: Record<string, string>): Record<string, PreviewValue> {
 	const [left, right, top, bottom] = ["left", "right", "top", "bottom"].map((side) => {
 		const value = declarations[side];

@@ -1,4 +1,12 @@
 #!/usr/bin/env node
+/**
+ * @author Cosmic-fi
+ * @file src/cli/index.ts
+ * @module Mochi Index
+ * @description Index implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";

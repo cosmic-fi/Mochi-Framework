@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/cli/open-browser.ts
+ * @module Mochi Open Browser
+ * @description Open Browser implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { spawn } from "node:child_process";
 
 export const BROWSER_PREVIEW_URL = "http://127.0.0.1:34900/preview";

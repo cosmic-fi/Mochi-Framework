@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/server/server.ts
+ * @module Mochi Server
+ * @description Server implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

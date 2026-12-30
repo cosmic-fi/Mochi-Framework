@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-extension.test.ts
+ * @module Mochi tests Vscode Mochi Extension Test
+ * @description Tests for Vscode Mochi Extension behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test, { afterEach } from "node:test";

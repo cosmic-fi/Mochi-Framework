@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/preview.test.ts
+ * @module Mochi tests Preview Test
+ * @description Tests for Preview behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";

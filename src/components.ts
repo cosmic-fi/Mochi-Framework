@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/components.ts
+ * @module Mochi Components
+ * @description Components implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseMarkup, type LumlDiagnostic, type LumlElement } from "./parser/markup.ts";
@@ -19,7 +27,13 @@ interface Prop {
 	fallback?: string;
 }
 
-// "title: string, price: number = 0"
+/**
+ * Parses a component prop declaration list.
+ *
+ * @param source - Comma-separated declarations such as `title: string`.
+ * @param fail - Callback used to report malformed declarations.
+ * @returns Parsed prop names, types, and optional fallback values.
+ */
 function parseProps(source: string, fail: (message: string) => void): Map<string, Prop> {
 	const props = new Map<string, Prop>();
 	for (const part of source.split(",").map((item) => item.trim()).filter(Boolean)) {
@@ -33,7 +47,16 @@ function parseProps(source: string, fail: (message: string) => void): Map<string
 	return props;
 }
 
-// Expands <Component /> usages in place, so later compiler stages only see plain elements.
+/**
+ * Expands component usages into ordinary UI elements.
+ *
+ * @param root - UI tree that may contain component usages.
+ * @param file - Source file containing the UI tree.
+ * @param inputDir - Project input directory used to resolve component imports.
+ * @returns Expanded styles and diagnostics from component resolution.
+ * @remarks Expansion runs before later compiler stages so they operate on
+ * concrete UI elements only.
+ */
 export async function expandComponents(
 	root: LumlElement,
 	file: string,
@@ -129,7 +152,6 @@ export async function expandComponents(
 		}
 
 		const fill = (text: string) => text.replace(/\{([A-Za-z_]\w*)\}/g, (all, key) => values.get(key) ?? all);
-		// Substitute props and scope classes and ids, leaving slot content untouched.
 		const instantiate = (node: LumlElement, isRoot: boolean): LumlElement => {
 			const attributes = Object.fromEntries(Object.entries(node.attributes).map(([key, value]) => [key, fill(value)]));
 			if (attributes.class) {
@@ -167,7 +189,13 @@ export async function expandComponents(
 	return { styles: [...styles.values()], diagnostics };
 }
 
-// Prefixes class selectors so a component's styles cannot leak into other elements.
+/**
+ * Scopes component class selectors to prevent style leakage.
+ *
+ * @param source - Component stylesheet source.
+ * @param scope - Unique component scope prefix.
+ * @returns A stylesheet whose class selectors are scoped to the component.
+ */
 export function scopeStyles(source: string, scope: string): string {
 	return source.replace(/(^|\})([^{}]*)\{/g, (_all, end: string, selector: string) =>
 		`${end}${selector.replace(/(?<![\w-])\.([A-Za-z_][\w-]*)|(?<=[\w-])\.([A-Za-z_][\w-]*)/g, (_m, a, b) => `.${scope}-${a ?? b}`)}{`);

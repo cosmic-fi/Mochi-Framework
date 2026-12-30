@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/project.ts
+ * @module Mochi Project
+ * @description Project implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import { randomUUID } from "node:crypto";
 import { access, mkdir, rmdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";

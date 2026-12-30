@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/server.test.ts
+ * @module Mochi tests Server Test
+ * @description Tests for Server behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";

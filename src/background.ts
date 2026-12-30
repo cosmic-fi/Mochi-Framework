@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/background.ts
+ * @module Mochi Background
+ * @description Background implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlDiagnostic } from "./parser/markup.ts";
 
 export interface Background {
@@ -9,7 +17,14 @@ export interface Background {
 
 const SIZES = { stretch: "Stretch", cover: "Crop", contain: "Fit" } as const;
 
-// Removes background-image, background-size and background-slice and returns them as data.
+/**
+ * Extracts supported background declarations from LUSS source.
+ *
+ * @param input - Complete LUSS source to inspect.
+ * @param file - Source path used for diagnostics.
+ * @returns Remaining style source, extracted backgrounds, and diagnostics.
+ * @remarks Removed constructs are blanked to preserve source positions.
+ */
 export function extractBackgrounds(input: string, file: string) {
 	const diagnostics: LumlDiagnostic[] = [];
 	const backgrounds: Background[] = [];
@@ -26,7 +41,6 @@ export function extractBackgrounds(input: string, file: string) {
 			const className = selector.trim().match(/^\.([\w-]+)$/)?.[1];
 			const image = found.image?.match(/^url\(\s*["']((?:rbxassetid|rbxasset|rbxthumb):\/\/[^"']+)["']\s*\)$/)?.[1];
 			const size = found.size ?? "stretch";
-			// inset, then the source image's width and height
 			const slice = found.slice?.match(/^(\d+)px\s+(\d+)px\s+(\d+)px$/)?.slice(1).map(Number);
 			if (!className) fail("Background images are only supported on a single class selector.");
 			else if (!image) fail("background-image needs url() with a Roblox asset address, in the same rule as its options.");

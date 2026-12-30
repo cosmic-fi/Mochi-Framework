@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/cli/theme.ts
+ * @module Mochi Theme
+ * @description Theme implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 export function ansi(text: string, code: string, enabled: boolean): string {
 	return enabled ? `\u001b[${code}m${text}\u001b[0m` : text;
 }

@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/compiler.test.ts
+ * @module Mochi tests Compiler Test
+ * @description Tests for Compiler behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";

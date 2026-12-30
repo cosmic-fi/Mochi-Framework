@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-animations.test.ts
+ * @module Mochi tests Vscode Mochi Animations Test
+ * @description Tests for Vscode Mochi Animations behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";

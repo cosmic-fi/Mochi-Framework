@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-reference.test.ts
+ * @module Mochi tests Vscode Mochi Reference Test
+ * @description Tests for Vscode Mochi Reference behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

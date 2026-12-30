@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/vscode-mochi-luau-intellisense.test.ts
+ * @module Mochi tests Vscode Mochi Luau Intellisense Test
+ * @description Tests for Vscode Mochi Luau Intellisense behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";

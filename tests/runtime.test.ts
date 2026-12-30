@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/runtime.test.ts
+ * @module Mochi tests Runtime Test
+ * @description Tests for Runtime behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

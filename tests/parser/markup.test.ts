@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/parser/markup.test.ts
+ * @module Mochi tests Markup Test
+ * @description Tests for Markup behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 

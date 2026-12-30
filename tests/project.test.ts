@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file tests/project.test.ts
+ * @module Mochi tests Project Test
+ * @description Tests for Project behavior.
+ * @license MIT
+ */
+
 import assert from "node:assert/strict";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";

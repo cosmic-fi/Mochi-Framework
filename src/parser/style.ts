@@ -1,3 +1,11 @@
+/**
+ * @author Cosmic-fi
+ * @file src/parser/style.ts
+ * @module Mochi Style
+ * @description Style implementation for the Mochi Framework.
+ * @license MIT
+ */
+
 import type { LumlDiagnostic, LumlPosition } from "./markup.ts";
 
 export interface StyleDeclaration {
