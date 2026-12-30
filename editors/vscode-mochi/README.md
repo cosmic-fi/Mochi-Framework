@@ -45,12 +45,10 @@ Run **Format Document** to format the current `.luml` or `.luss` file.
 | --- | --- | --- |
 | `mochi.checkOnSave` | `true` | Run `mochi check` when a `.luml` or `.luss` file opens or saves |
 | `mochi.command` | `mochi` | CLI executable used for diagnostics and UI handle IntelliSense |
-| `mochi.docsBaseUrl` | `""` | Documentation site base URL used by hover links; when empty, links open the corresponding Markdown file on GitHub |
+| `mochi.docsBaseUrl` | `"https://mochi.cosmicfi.net"` | Documentation site base URL used by hover links |
 
-For example, set `mochi.docsBaseUrl` to `https://mochi.example.com` when
-hosting the docs there. Hover links preserve any path prefix in the configured
-URL. If unset or blank, the extension links to the repository's documentation
-sources on GitHub.
+Set `mochi.docsBaseUrl` to another site when hosting the docs elsewhere. Hover
+links preserve any path prefix in the configured URL.
 
 ## Package locally
 

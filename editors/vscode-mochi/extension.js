@@ -15,13 +15,13 @@ const richReference = JSON.parse(fs.readFileSync(path.join(__dirname, "reference
 const lumlTags = Object.keys(richReference.elements);
 const lumlAttributes = Object.keys(richReference.attributes);
 const lussProperties = Object.keys(richReference.lussProperties);
-const githubDocsBaseUrl = "https://github.com/cosmic-fi/Mochi-Framework/blob/main/website/src/content/docs";
+const defaultDocsBaseUrl = "https://mochi.cosmicfi.net";
 
 function getDocsUrl(docs) {
 	if (!docs?.route || !docs?.source) return null;
 	const configuredBaseUrl = vscode.workspace.getConfiguration("mochi").get("docsBaseUrl", "");
 	const baseUrl = typeof configuredBaseUrl === "string" ? configuredBaseUrl.trim().replace(/\/+$/, "") : "";
-	return baseUrl ? `${baseUrl}${docs.route}` : `${githubDocsBaseUrl}/${docs.source}`;
+	return `${baseUrl || defaultDocsBaseUrl}${docs.route}`;
 }
 
 function addDocsLink(markdown, docs) {

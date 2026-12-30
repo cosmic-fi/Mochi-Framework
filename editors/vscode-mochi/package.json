@@ -2,7 +2,7 @@
   "name": "mochi-lang-tool",
   "displayName": "Mochi Language",
   "description": "Language tooling for Mochi .luml and .luss files.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "Cosmicfi",
   "license": "MIT",
   "repository": {
@@ -66,8 +66,8 @@
         },
         "mochi.docsBaseUrl": {
           "type": "string",
-          "default": "",
-          "description": "Base URL of the Mochi documentation site. When empty, hovers link to the documentation Markdown on GitHub."
+          "default": "https://mochi.cosmicfi.net",
+          "description": "Base URL of the Mochi documentation site used by hover reference links."
         }
       }
     }
