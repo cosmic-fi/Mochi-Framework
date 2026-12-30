@@ -197,8 +197,8 @@ test("links keyframe hovers to keyframe documentation", () => {
 	assert.match(stop.contents.value, /\[Read more\]\(https:\/\/docs\.example\.test\/docs\/reference\/luss-properties#keyframes\)/);
 });
 
-test("uses GitHub Markdown links when the docs base URL is unset or blank", () => {
-	const expected = /\[Read more\]\(https:\/\/github\.com\/cosmic-fi\/Mochi-Framework\/blob\/main\/website\/src\/content\/docs\/reference\/luml-elements\.md#button\)/;
+test("uses the Mochi documentation site when the docs base URL is unset or blank", () => {
+	const expected = /\[Read more\]\(https:\/\/mochi\.cosmicfi\.net\/docs\/reference\/luml-elements#button\)/;
 	for (const value of [undefined, "   "]) {
 		mochiDocsBaseUrl = value;
 		activate({ subscriptions: [] });
