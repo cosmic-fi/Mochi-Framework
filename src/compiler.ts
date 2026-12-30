@@ -200,7 +200,7 @@ export async function compileProjectArtifacts(inputDir: string, includePreview =
 		const ir = createUiIR(moduleName, root, resolvedRules);
 		const luau = emitLuau(ir).replace("\treturn handle\n", () => `${emitBackgrounds(backgrounds)}${emitAnimations(animations)}\treturn handle\n`);
 		files.push({ path: moduleName, source: luau });
-		if (includePreview) uis.push(createPreviewUi(ir, relativeMarkupPath));
+		if (includePreview) uis.push(createPreviewUi(ir, relativeMarkupPath, backgrounds));
 	}
 
 	return {

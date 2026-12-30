@@ -9,6 +9,8 @@ import type { PreviewUi } from "../preview/model.ts";
 export interface ProjectSyncServerOptions {
 	projectRoot: string;
 	enableBrowserPreview?: boolean;
+	/** Replaceable so tests do not call Roblox. */
+	fetchThumbnail?: typeof fetch;
 }
 
 interface ProjectSyncDiagnostic {
@@ -45,7 +47,27 @@ const BROWSER_PREVIEW_ASSETS = new Map([
 	["/preview/preview.css", { fileName: "preview.css", contentType: "text/css; charset=utf-8" }],
 	["/preview/preview.js", { fileName: "preview.js", contentType: "text/javascript; charset=utf-8" }],
 	["/preview/renderer.js", { fileName: "renderer.js", contentType: "text/javascript; charset=utf-8" }],
+	["/preview/mochi-logo.png", { fileName: "mochi-logo.png", contentType: "image/png" }],
+	["/preview/favicon.ico", { fileName: "favicon.ico", contentType: "image/x-icon" }],
 ]);
+
+// Turns a Roblox asset id into the public CDN address of its thumbnail.
+async function thumbnailUrl(assetId: string, fetchThumbnail: typeof fetch): Promise<string | undefined> {
+	try {
+		const response = await fetchThumbnail(
+			`https://thumbnails.roblox.com/v1/assets?assetIds=${assetId}&size=420x420&format=Png`,
+			{ signal: AbortSignal.timeout(8000) },
+		);
+		if (!response.ok) return undefined;
+		const body = await response.json() as { data?: Array<{ state?: string; imageUrl?: string }> };
+		const image = body.data?.[0];
+		if (image?.state !== "Completed" || !image.imageUrl) return undefined;
+		const url = new URL(image.imageUrl);
+		return url.protocol === "https:" && url.hostname.endsWith(".rbxcdn.com") ? url.href : undefined;
+	} catch {
+		return undefined;
+	}
+}
 
 export function createProjectSyncServer(options: ProjectSyncServerOptions): Server {
 	let revision = 0;
@@ -57,7 +79,30 @@ export function createProjectSyncServer(options: ProjectSyncServerOptions): Serv
 	let lastGoodPreviewSignature: string | undefined;
 	let responseQueue = Promise.resolve();
 
+	const thumbnails = new Map<string, string>();
+
+	async function respondWithImage(assetId: string, response: ServerResponse): Promise<void> {
+		const location = thumbnails.get(assetId)
+			?? await thumbnailUrl(assetId, options.fetchThumbnail ?? fetch);
+		if (!location) {
+			sendJson(response, 404, { error: "Roblox has no public image for this asset." });
+			return;
+		}
+		thumbnails.set(assetId, location);
+		response.statusCode = 302;
+		response.setHeader("Location", location);
+		response.end();
+	}
+
 	return createServer((request, response) => {
+		// Images are answered outside the queue so a slow lookup cannot stall live reload.
+		const imageId = options.enableBrowserPreview && request.method === "GET" && !request.headers.origin
+			? /^\/v2\/preview-image\?id=([1-9]\d{0,19})$/.exec(request.url ?? "")?.[1]
+			: undefined;
+		if (imageId) {
+			void respondWithImage(imageId, response);
+			return;
+		}
 		responseQueue = responseQueue.then(
 			() => respond(request, response),
 		).catch((error: unknown) => {

@@ -19,7 +19,7 @@ const SUPPORTED_PROPERTIES = new Set([
 	"TextColor3", "TextTransparency", "TextSize", "Font", "TextWrapped",
 	"TextXAlignment", "PlaceholderText", "PlaceholderColor3", "TextEditable",
 	"MultiLine", "Image", "ImageColor3", "ImageTransparency", "CornerRadius",
-	"Thickness", "Color", "Transparency", "BackgroundGradient", "TextScaled",
+	"Thickness", "Color", "Transparency", "BackgroundGradient", "TextScaled", "BackgroundImage", "BackgroundImageFit", "ScaleType",
 ]);
 
 // Same virtual design resolution as runtime/MochiRuntime.luau.
@@ -27,12 +27,79 @@ const DESIGN = { width: 960, height: 500 };
 
 // The preview cannot know the size of a part face, so these are stand-ins.
 const WORLD_SIZES = {
-	surface: { width: 800, height: 600 },
+	surface: { width: 800, height: 500 },
 	billboard: { width: 320, height: 220 },
 };
 
 function screenScale(viewport) {
 	return Math.min(viewport.width / DESIGN.width, viewport.height / DESIGN.height, 2.5);
+}
+
+// The preview server looks the asset up on Roblox and redirects to the picture.
+function assetImageUrl(asset) {
+	const id = /^rbxassetid:\/\/([1-9]\d*)$/.exec(String(asset ?? ""))?.[1];
+	return id ? `/v2/preview-image?id=${id}` : undefined;
+}
+
+function placeholderImage(documentRef) {
+	const image = documentRef.createElement("span");
+	image.className = "preview-image-placeholder";
+	image.textContent = "Image asset";
+	return image;
+}
+
+// Roblox TextSize is the height of a line; a CSS font-size of the same number draws larger.
+const FONT_PER_TEXT_SIZE = 0.85;
+const MAX_SCALED_TEXT_SIZE = 100;
+
+function setTextSize(span, size) {
+	span.style.fontSize = `${size * FONT_PER_TEXT_SIZE}px`;
+	span.style.lineHeight = `${size}px`;
+}
+
+/** Sizes and clips text the way Roblox does. Needs real layout, so call it after insertion. */
+function fitPreviewText(rootElement, documentRef = document) {
+	let clipped = 0;
+	for (const element of rootElement.querySelectorAll?.("[data-text-fit]") ?? []) {
+		let span = element.querySelector(":scope > .preview-text");
+		if (!span) {
+			const textNode = [...element.childNodes].find((child) => child.nodeType === 3);
+			if (!textNode) continue;
+			span = documentRef.createElement("span");
+			span.className = "preview-text";
+			span.textContent = textNode.textContent;
+			element.replaceChild(span, textNode);
+		}
+		const width = element.clientWidth;
+		const height = element.clientHeight;
+		if (!width || !height) continue;
+		const fit = element.dataset.textFit;
+		span.style.maxHeight = "";
+		span.style.overflow = "visible";
+		span.style.whiteSpace = fit === "single" ? "pre" : "pre-wrap";
+		span.style.width = fit === "single" ? "auto" : "100%";
+		if (fit === "scaled") {
+			let low = 1;
+			let high = Math.min(MAX_SCALED_TEXT_SIZE, height);
+			while (low < high) {
+				const size = Math.ceil((low + high) / 2);
+				setTextSize(span, size);
+				if (span.scrollHeight <= height && span.scrollWidth <= width) low = size;
+				else high = size - 1;
+			}
+			setTextSize(span, low);
+			continue;
+		}
+		const size = Number(element.dataset.textSize);
+		setTextSize(span, size);
+		// Roblox does not draw wrapped lines that do not fit.
+		if (fit === "wrapped" && span.scrollHeight > height + 1) {
+			span.style.maxHeight = `${Math.max(1, Math.floor(height / size)) * size}px`;
+			span.style.overflow = "hidden";
+			clipped += 1;
+		}
+	}
+	return clipped;
 }
 
 function selectPreviewUi(uis, selectedName) {
@@ -282,30 +349,29 @@ function renderPreviewNode(node, parentIsFlex, warnings, documentRef, path, sele
 	applyNodeProperties(element, node, warnings, parentIsFlex);
 
 	if (isImage) {
-		const image = documentRef.createElement("span");
-		image.className = "preview-image-placeholder";
-		image.textContent = "Image asset";
-		element.append(image);
-		warnings.add("Roblox image assets are represented by placeholders in the browser preview.");
+		const url = assetImageUrl(node.properties.Image);
+		if (url) {
+			const image = documentRef.createElement("img");
+			image.className = "preview-image";
+			image.alt = "";
+			const scaleType = node.properties.ScaleType?.name;
+			image.style.objectFit = scaleType === "Fit" ? "contain" : scaleType === "Crop" ? "cover" : "fill";
+			// Private and moderated assets have no public picture.
+			image.onerror = () => image.replaceWith(placeholderImage(documentRef));
+			image.src = url;
+			element.append(image);
+		} else {
+			element.append(placeholderImage(documentRef));
+			warnings.add("Only rbxassetid:// images can be shown in the browser preview.");
+		}
 	}
 	if (node.properties.Text !== undefined && !isImage) {
 		const text = String(node.properties.Text);
 		if ("value" in element && node.className === "TextBox") element.value = text;
-		else if (node.properties.TextScaled === true) element.append(scaledText(text, documentRef));
 		else element.textContent = text;
 	}
 	renderChildren(element, node, warnings, documentRef, path, selectedNodeKey);
 	return element;
-}
-
-// TextScaled: as large as fits the box, estimated from the number of characters.
-function scaledText(text, documentRef) {
-	const span = documentRef.createElement("span");
-	span.textContent = text;
-	const length = Math.max(1, [...text].length);
-	span.style.fontSize = `min(80cqh, ${Math.round(170 / length * 100) / 100}cqw)`;
-	span.style.lineHeight = "1";
-	return span;
 }
 
 function applyNodeProperties(element, node, warnings, parentIsFlexContainer) {
@@ -329,7 +395,9 @@ function applyNodeProperties(element, node, warnings, parentIsFlexContainer) {
 	}
 	element.style.zIndex = Number(properties.ZIndex ?? 1);
 	element.style.transform = `rotate(${Number(properties.Rotation ?? 0)}deg)`;
-	element.style.overflow = properties.ClipsDescendants === true ? "hidden" : "visible";
+	// A ScrollingFrame always clips to its own window.
+	element.style.overflow = node.className === "ScrollingFrame" ? "auto"
+		: properties.ClipsDescendants === true ? "hidden" : "visible";
 
 	const size = properties.Size;
 	if (size?.$type === "UDim2") {
@@ -358,6 +426,15 @@ function applyNodeProperties(element, node, warnings, parentIsFlexContainer) {
 	if (typeof properties.BackgroundGradient === "string") {
 		element.style.backgroundImage = properties.BackgroundGradient;
 	}
+	const backgroundUrl = assetImageUrl(properties.BackgroundImage);
+	if (backgroundUrl) {
+		const layers = [`url("${backgroundUrl}")`, properties.BackgroundGradient].filter(Boolean);
+		element.style.backgroundImage = layers.join(", ");
+		const fit = properties.BackgroundImageFit;
+		element.style.backgroundSize = fit === "Crop" ? "cover" : fit === "Fit" ? "contain" : "100% 100%";
+		element.style.backgroundPosition = "center";
+		element.style.backgroundRepeat = "no-repeat";
+	}
 	const borderColor = cssColor(properties.BorderColor3);
 	const borderSize = Number(properties.BorderSizePixel ?? 0);
 	if (borderColor && borderSize > 0) {
@@ -378,14 +455,20 @@ function applyNodeProperties(element, node, warnings, parentIsFlexContainer) {
 			{ left: "start", center: "center", right: "end" }[alignment(properties.TextXAlignment)],
 		);
 	}
-	if (properties.TextScaled === true) element.style.containerType = "size";
+	if (isText) {
+		// fitPreviewText() measures these once they are on screen.
+		element.dataset.textFit = properties.TextScaled === true ? "scaled"
+			: properties.TextWrapped === true ? "wrapped" : "single";
+		element.dataset.textSize = String(Number(properties.TextSize ?? 14));
+	}
 	element.style.whiteSpace = properties.TextWrapped === true ? "normal" : "pre";
 	if (properties.TextTransparency !== undefined) {
 		const color = cssColor(properties.TextColor3) ?? "rgb(0 0 0)";
 		element.style.color = withOpacity(color, 1 - Number(properties.TextTransparency));
 	}
-	const font = fontFamily(properties.Font);
-	if (font) element.style.fontFamily = font;
+	if (["TextLabel", "TextButton", "TextBox"].includes(node.className)) {
+		applyFont(element, properties.Font, element.ownerDocument ?? globalThis.document);
+	}
 	if (properties.PlaceholderText !== undefined && "placeholder" in element) {
 		element.placeholder = String(properties.PlaceholderText);
 	}
@@ -443,11 +526,52 @@ function alignment(value) {
 	return "center";
 }
 
-function fontFamily(value) {
-	if (value?.$type !== "EnumItem") return undefined;
-	if (value.name.includes("Code")) return "monospace";
-	if (value.name.includes("Serif")) return "serif";
-	return "Arial, sans-serif";
+// Roblox font -> [web font, weight]. Fonts that are not free get a close stand-in.
+const WEB_FONTS = {
+	SourceSans: ["Source Sans 3", 400], SourceSansLight: ["Source Sans 3", 300],
+	SourceSansSemibold: ["Source Sans 3", 600], SourceSansBold: ["Source Sans 3", 700],
+	SourceSansItalic: ["Source Sans 3", 400],
+	Gotham: ["Montserrat", 400], GothamMedium: ["Montserrat", 500], GothamSemibold: ["Montserrat", 600],
+	GothamBold: ["Montserrat", 700], GothamBlack: ["Montserrat", 900],
+	BuilderSans: ["Figtree", 400], BuilderSansMedium: ["Figtree", 500],
+	BuilderSansBold: ["Figtree", 700], BuilderSansExtraBold: ["Figtree", 800],
+	Arial: ["Arimo", 400], ArialBold: ["Arimo", 700], Legacy: ["Arimo", 400],
+	Roboto: ["Roboto", 400], RobotoCondensed: ["Roboto Condensed", 400], RobotoMono: ["Roboto Mono", 400],
+	Code: ["Inconsolata", 400], Arcade: ["Press Start 2P", 400], Cartoon: ["Comic Neue", 700],
+	FredokaOne: ["Fredoka", 600], LuckiestGuy: ["Luckiest Guy", 400], Bangers: ["Bangers", 400],
+	Nunito: ["Nunito", 400], Ubuntu: ["Ubuntu", 400], Oswald: ["Oswald", 400],
+	Merriweather: ["Merriweather", 400], Michroma: ["Michroma", 400], TitilliumWeb: ["Titillium Web", 400],
+	JosefinSans: ["Josefin Sans", 400], Jura: ["Jura", 400], Kalam: ["Kalam", 400],
+	PatrickHand: ["Patrick Hand", 400], PermanentMarker: ["Permanent Marker", 400],
+	IndieFlower: ["Indie Flower", 400], AmaticSC: ["Amatic SC", 400], Creepster: ["Creepster", 400],
+	DenkOne: ["Denk One", 400], Fondamento: ["Fondamento", 400], GrenzeGotisch: ["Grenze Gotisch", 400],
+	Sarpanch: ["Sarpanch", 400], SpecialElite: ["Special Elite", 400], Garamond: ["EB Garamond", 400],
+	Bodoni: ["Libre Bodoni", 400], Highway: ["Overpass", 400], SciFi: ["Orbitron", 400],
+	Fantasy: ["Balthazar", 400], Antique: ["Almendra", 400],
+};
+
+// One stylesheet per font, added only when a UI uses it.
+function loadWebFont(family, weight, documentRef) {
+	const head = documentRef?.head;
+	if (!head?.querySelector) return;
+	const name = `${family}:${weight}`;
+	if (head.querySelector(`link[data-preview-font="${name}"]`)) return;
+	const link = documentRef.createElement("link");
+	link.rel = "stylesheet";
+	link.dataset.previewFont = name;
+	const axis = weight === 400 ? "" : `:wght@${weight}`;
+	link.href = `https://fonts.googleapis.com/css2?family=${family.replaceAll(" ", "+")}${axis}&display=swap`;
+	head.append(link);
+}
+
+// Sets the typeface of a text element. Roblox text is SourceSans unless told otherwise.
+function applyFont(element, value, documentRef) {
+	const name = value?.$type === "EnumItem" ? value.name : "SourceSans";
+	const [family, weight] = WEB_FONTS[name] ?? WEB_FONTS.SourceSans;
+	element.style.fontFamily = `"${family}", Arial, sans-serif`;
+	element.style.fontWeight = String(weight);
+	if (name.endsWith("Italic")) element.style.fontStyle = "italic";
+	loadWebFont(family, weight, documentRef);
 }
 
 function flexJustification(value) {
@@ -470,6 +594,7 @@ function flexAlignment(value) {
 
 globalThis.MochiPreviewRenderer = {
 	renderPreviewUi,
+	fitPreviewText,
 	selectPreviewUi,
 	updatePreviewState,
 	previewGuiKind,

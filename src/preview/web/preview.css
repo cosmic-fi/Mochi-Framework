@@ -9,7 +9,7 @@
 	--surface-hover: #303138;
 	--border: #35363d;
 	--text-muted: #92939c;
-	--accent: #df8eae;
+	--accent: #A8D672;
 	--grid-minor: 8px;
 	--grid-major: 64px;
 	--canvas-x: 0px;
@@ -689,4 +689,18 @@ a:focus-visible,
 	.viewport-buttons button {
 		padding: 0 6px;
 	}
+}
+
+.preview-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+.preview-text {
+	display: block;
+	flex: 0 0 auto;
+	text-align: inherit;
 }

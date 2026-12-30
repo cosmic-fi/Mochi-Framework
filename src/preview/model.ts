@@ -1,3 +1,4 @@
+import type { Background } from "../background.ts";
 import type { UiIR } from "../ir/index.ts";
 import { parseLinearGradient, parseMochiColor } from "../color.ts";
 import { resolvedStyleDeclarationsForUi, robloxClassForTag, robloxSelectorForPreview } from "../emitter/luau.ts";
@@ -114,9 +115,9 @@ const ENUM_ATTRIBUTES: Record<string, string> = {
 	"sort-order": "SortOrder",
 };
 
-export function createPreviewUi(ir: UiIR, sourceFile: string): PreviewUi {
+export function createPreviewUi(ir: UiIR, sourceFile: string, backgrounds: Background[] = []): PreviewUi {
 	const resolvedStyles = resolvedStyleDeclarationsForUi(ir);
-	return {
+	const ui: PreviewUi = {
 		name: ir.moduleName,
 		sourceFile,
 		root: createPreviewNode(ir.root, resolvedStyles),
@@ -126,6 +127,18 @@ export function createPreviewUi(ir: UiIR, sourceFile: string): PreviewUi {
 			properties: previewStyleProperties(rule.selector === "ui", rule.declarations),
 		})).filter((rule) => Object.keys(rule.properties).length > 0),
 	};
+	applyBackgrounds(ui.root, backgrounds);
+	return ui;
+}
+
+// background-image is removed from the stylesheet before parsing, so add it back by class.
+function applyBackgrounds(node: PreviewNode, backgrounds: Background[]): void {
+	for (const background of backgrounds) {
+		if (!node.classes.includes(background.className)) continue;
+		node.properties.BackgroundImage = background.image;
+		node.properties.BackgroundImageFit = background.size;
+	}
+	for (const child of node.children) applyBackgrounds(child, backgrounds);
 }
 
 function collectTemplateNames(element: LumlElement, names: string[] = []): string[] {

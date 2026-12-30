@@ -35,6 +35,7 @@ const emptyState = document.querySelector("#preview-empty");
 const inspector = document.querySelector("#preview-inspector");
 const diagnosticsPanel = document.querySelector("#preview-diagnostics");
 const diagnosticList = document.querySelector("#diagnostic-list");
+let currentRendered;
 const warningsPanel = document.querySelector("#preview-warnings");
 const warningList = document.querySelector("#warning-list");
 
@@ -311,6 +312,9 @@ function renderSelectedUi(shouldFit = false) {
 		selectedNodeKey,
 	);
 	canvasWorld.replaceChildren(rendered.element);
+	currentRendered = rendered.element;
+	const clipped = previewRenderer.fitPreviewText(rendered.element);
+	if (clipped > 0) rendered.warnings.push(`${clipped} text element(s) do not fit their box. Roblox hides the extra lines.`);
 	emptyState.hidden = true;
 	updateModuleList();
 	updateLayerTree(ui);
@@ -318,6 +322,11 @@ function renderSelectedUi(shouldFit = false) {
 	renderWarnings(rendered.warnings);
 	if (shouldFit) fitCanvas();
 }
+
+// Web fonts load late and change text widths, so measure again when they arrive.
+document.fonts?.addEventListener("loadingdone", () => {
+	if (currentRendered) previewRenderer.fitPreviewText(currentRendered);
+});
 
 function fitCanvas() {
 	const ui = previewRenderer.selectPreviewUi(state.uis, selectedUiName);

@@ -31,7 +31,7 @@ test("package metadata exposes the public CLI and typed library entrypoints", as
 	});
 	assert.ok(packageJson.files.includes("icon.png"));
 
-	for (const asset of ["index.html", "preview.css", "preview.js", "renderer.js"]) {
+	for (const asset of ["index.html", "preview.css", "preview.js", "renderer.js", "mochi-logo.png", "favicon.ico"]) {
 		await access(path.resolve("dist", "preview", "web", asset));
 	}
 

@@ -27,6 +27,27 @@ async function stopFixture(fixture: Awaited<ReturnType<typeof startFixture>>): P
 	await rm(fixture.root, { recursive: true, force: true });
 }
 
+test("preview server redirects asset ids to their Roblox thumbnail", async (t) => {
+	const server = createProjectSyncServer({
+		projectRoot: ".",
+		enableBrowserPreview: true,
+		fetchThumbnail: async (input) => Response.json({
+			data: [String(input).includes("assetIds=7&")
+				? { state: "Completed", imageUrl: "https://tr.rbxcdn.com/picture.png" }
+				: { state: "Blocked", imageUrl: "" }],
+		}),
+	});
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	t.after(() => server.close());
+	const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/v2/preview-image?id=`;
+
+	const found = await fetch(`${base}7`, { redirect: "manual" });
+	assert.equal(found.status, 302);
+	assert.equal(found.headers.get("location"), "https://tr.rbxcdn.com/picture.png");
+	assert.equal((await fetch(`${base}8`, { redirect: "manual" })).status, 404);
+	assert.equal((await fetch(`${base}7%26x`, { redirect: "manual" })).status, 404);
+});
+
 test("serves a complete sorted protocol-v2 snapshot", async () => {
 	const fixture = await startFixture();
 	try {
@@ -263,6 +284,8 @@ test("serves only the browser preview assets when enabled", async () => {
 		const stylesheet = await fetch(`${liveFixture.url}/preview/preview.css`);
 		const script = await fetch(`${liveFixture.url}/preview/preview.js`);
 		const renderer = await fetch(`${liveFixture.url}/preview/renderer.js`);
+		const logo = await fetch(`${liveFixture.url}/preview/mochi-logo.png`);
+		const favicon = await fetch(`${liveFixture.url}/preview/favicon.ico`);
 		const rendererWithOrigin = await fetch(`${liveFixture.url}/preview/renderer.js`, {
 			headers: { Origin: liveFixture.url },
 		});
@@ -274,6 +297,7 @@ test("serves only the browser preview assets when enabled", async () => {
 
 		assert.equal(page.status, 200);
 		assert.match(page.headers.get("content-type") ?? "", /^text\/html/);
+		assert.match(pageMarkup, /type="image\/png" sizes="32x32" href="\/preview\/mochi-logo\.png\?v=2"/);
 		assert.match(pageMarkup, /defer src="\/preview\/renderer\.js"/);
 		assert.match(pageMarkup, /defer src="\/preview\/preview\.js"/);
 		assert.doesNotMatch(pageMarkup, /type="module"/);
@@ -284,6 +308,10 @@ test("serves only the browser preview assets when enabled", async () => {
 		assert.equal(renderer.status, 200);
 		assert.match(renderer.headers.get("content-type") ?? "", /^text\/javascript/);
 		assert.match(await renderer.text(), /MochiPreviewRenderer/);
+		assert.equal(logo.status, 200);
+		assert.match(logo.headers.get("content-type") ?? "", /^image\/png/);
+		assert.equal(favicon.status, 200);
+		assert.match(favicon.headers.get("content-type") ?? "", /^image\/x-icon/);
 		assert.equal(rendererWithOrigin.status, 403);
 		assert.equal(crossOrigin.status, 403);
 		assert.equal(unknown.status, 404);
