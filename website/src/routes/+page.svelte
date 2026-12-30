@@ -22,6 +22,9 @@
 						<span>Start a project</span>
 						<ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
 					</a>
+					<a class="hero-demo" href="https://www.roblox.com/games/92305032566236/Mochi-Framework" target="_blank" rel="noopener noreferrer">
+						Try the demo on Roblox
+					</a>
 				</div>
 			</div>
 		</div>
@@ -183,6 +186,21 @@
 	}
 	.hero-cta:hover { background: var(--color-green); transform: translateY(-2px); }
 	.hero-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-ink); }
+	.hero-demo {
+		display: inline-flex;
+		min-height: 3rem;
+		align-items: center;
+		padding: 0.65rem 1.1rem;
+		border: 3px solid var(--color-outline);
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font-size: 0.95rem;
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: 0 4px 0 var(--color-ink);
+	}
+	.hero-demo:hover { background: var(--color-blue); color: var(--color-blue-foreground); }
 	.file-roles {
 		padding: clamp(2.5rem, 4vw, 4rem) 0;
 	}

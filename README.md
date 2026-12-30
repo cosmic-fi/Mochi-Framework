@@ -16,6 +16,10 @@ workflow.
 The Node side parses, checks, and compiles source. The Studio plugin applies a
 complete protocol-v2 snapshot; it never parses `.luml` or `.luss`.
 
+## Demo
+
+Try the [Mochi Roblox demo experience](https://www.roblox.com/games/92305032566236/Mochi-Framework).
+
 ## Install
 
 Mochi requires Node.js 24 or newer. Install the CLI globally:
