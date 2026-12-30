@@ -1,0 +1,5 @@
+{
+	"buildCommand": "cd website && npm run build",
+	"installCommand": "cd website && npm ci",
+	"outputDirectory": "website/build"
+}
