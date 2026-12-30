@@ -1,6 +1,6 @@
 {
   "name": "mochi-roblox-ui",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "description": "A UI framework for Roblox with a TypeScript CLI, .luml markup, .luss styles, and Studio sync.",
   "license": "MIT",
