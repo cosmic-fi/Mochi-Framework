@@ -21,6 +21,18 @@
 <svelte:head>
 	<title>{article.title} - Mochi Docs</title>
 	<meta name="description" content={article.description} />
+	{@html `<script type="application/ld+json">${JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "TechArticle",
+		headline: article.title,
+		description: article.description,
+		url: `https://mochi.cosmicfi.net/docs/${article.slug}`,
+		inLanguage: "en",
+		author: { "@type": "Organization", name: "Cosmic-fi", url: "https://github.com/cosmic-fi" },
+		publisher: { "@type": "Organization", name: "Cosmic-fi", url: "https://github.com/cosmic-fi" },
+		mainEntityOfPage: `https://mochi.cosmicfi.net/docs/${article.slug}`,
+		keywords: ["Mochi", "Roblox UI", "Luau", "LUML", "LUSS", article.category]
+	})}</script>`}
 </svelte:head>
 
 <DocsHeader
