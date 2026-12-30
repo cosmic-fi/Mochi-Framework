@@ -7,6 +7,7 @@
 	<link rel="icon" type="image/png" sizes="32x32" href="/preview/mochi-logo.png?v=2">
 	<link rel="alternate icon" href="/preview/favicon.ico" sizes="any">
 	<link rel="stylesheet" href="/preview/preview.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
 	<div class="app-shell">
@@ -28,12 +29,6 @@
 					<button type="button" data-viewport="Tablet" aria-pressed="false">Tablet</button>
 					<button type="button" data-viewport="Desktop" aria-pressed="false">Desktop</button>
 				</div>
-				<span id="preview-size" class="viewport-size">844 × 390</span>
-			</div>
-			<div class="header-divider" aria-hidden="true"></div>
-			<div class="canvas-actions">
-				<button id="fit-canvas" class="icon-button" type="button" aria-label="Fit artboard to canvas" title="Fit artboard">Fit</button>
-				<span id="zoom-readout" class="zoom-readout">100%</span>
 			</div>
 			<p id="preview-status" class="connection-status" role="alert" aria-live="assertive" hidden>
 				<span id="status-message"></span>
@@ -65,11 +60,27 @@
 				</section>
 			</aside>
 			<section class="canvas-panel" aria-label="Preview canvas">
-				<div id="canvas-viewport" class="canvas-viewport" tabindex="0" aria-label="Canvas. Alt+left-drag or right-drag to pan, scroll to zoom.">
+				<div class="canvas-toolbar" aria-label="Canvas view controls">
+					<div class="canvas-readout">
+						<span id="preview-size" class="viewport-size">844 × 390</span>
+						<span class="canvas-readout-separator">|</span>
+						<span id="zoom-readout" class="zoom-readout">100%</span>
+					</div>
+					<div class="canvas-actions">
+						<button id="fit-canvas" class="icon-button" type="button" aria-label="Fit artboard to canvas" title="Fit artboard">Fit</button>
+					</div>
+				</div>
+				<div id="canvas-viewport" class="canvas-viewport" tabindex="0" aria-label="Canvas. Left-drag to pan, scroll to zoom.">
 					<div id="preview-empty" class="empty-state">Waiting for a compiled UI...</div>
 					<div id="canvas-world" class="canvas-world"></div>
 				</div>
-				<div class="canvas-hint" aria-hidden="true">Alt+left-drag or right-drag to pan <span>·</span> Scroll to zoom</div>
+				<div class="canvas-hint" aria-hidden="true">
+					<span class="keybind"><kbd>LMB</kbd></span>
+					<span class="keybind-label">Pan</span>
+					<span class="keybind-separator">·</span>
+					<span class="keybind"><kbd>Wheel</kbd></span>
+					<span class="keybind-label">Zoom</span>
+				</div>
 			</section>
 			<aside class="sidebar sidebar--inspector" aria-label="Read-only inspector">
 				<div class="inspector-scroll">

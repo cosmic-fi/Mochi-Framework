@@ -97,7 +97,7 @@ canvasViewport.addEventListener("contextmenu", (event) => {
 });
 
 canvasViewport.addEventListener("pointerdown", (event) => {
-	if (event.button !== 2 && !(event.button === 0 && event.altKey)) return;
+	if (event.button !== 0) return;
 	event.preventDefault();
 	activePan = {
 		pointerId: event.pointerId,

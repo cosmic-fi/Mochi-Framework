@@ -586,7 +586,7 @@ test("uses distinct stroke-only icons for pages, modules, and layer types", asyn
 	assert.notEqual(frameIcon.children[0].attributes.get("d"), textIcon.children[0].attributes.get("d"));
 });
 
-test("pans with right mouse and zooms at the wheel pointer without default actions", async () => {
+test("ignores right mouse panning and zooms at the wheel pointer without default actions", async () => {
 	const preview = await startPreviewClient([
 		createPreviewResponse([createPreviewUi("Shop", "Hello")]),
 	]);
@@ -606,8 +606,8 @@ test("pans with right mouse and zooms at the wheel pointer without default actio
 		clientY: 150,
 	});
 	canvas.dispatchEvent("pointerup", { pointerId: 7 });
-	assert.equal(pointerDown.defaultPrevented, true);
-	assert.notEqual(world.style.transform, initialTransform);
+	assert.equal(pointerDown.defaultPrevented, false);
+	assert.equal(world.style.transform, initialTransform);
 	assert.equal(canvas.dispatchEvent("contextmenu").defaultPrevented, true);
 
 	const transformBeforeZoom = String(world.style.transform).match(
@@ -639,7 +639,7 @@ test("pans with right mouse and zooms at the wheel pointer without default actio
 	assert.notEqual(canvas.style["--grid-minor"], undefined);
 });
 
-test("pans with Alt+left-drag while an unmodified left drag does not pan", async () => {
+test("pans with left-drag", async () => {
 	const preview = await startPreviewClient([
 		createPreviewResponse([createPreviewUi("Shop", "Hello")]),
 	]);
@@ -651,7 +651,6 @@ test("pans with Alt+left-drag while an unmodified left drag does not pan", async
 
 	const altDown = canvas.dispatchEvent("pointerdown", {
 		button: 0,
-		altKey: true,
 		pointerId: 8,
 		clientX: 100,
 		clientY: 120,
@@ -665,19 +664,6 @@ test("pans with Alt+left-drag while an unmodified left drag does not pan", async
 	)!;
 	assert.equal(Number(afterAltPan[1]) - Number(initial[1]), 30);
 	assert.equal(Number(afterAltPan[2]) - Number(initial[2]), 25);
-
-	const beforePlainDrag = world.style.transform;
-	const plainDown = canvas.dispatchEvent("pointerdown", {
-		button: 0,
-		altKey: false,
-		pointerId: 9,
-		clientX: 100,
-		clientY: 120,
-	});
-	canvas.dispatchEvent("pointermove", { pointerId: 9, clientX: 150, clientY: 170 });
-	canvas.dispatchEvent("pointerup", { pointerId: 9 });
-	assert.equal(plainDown.defaultPrevented, false);
-	assert.equal(world.style.transform, beforePlainDrag);
 });
 
 test("falls back when the selected module disappears on a later poll", async () => {
