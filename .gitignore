@@ -14,7 +14,7 @@ patches/
 *.patch
 .svelte-kit/
 build/
-/website/
-/mochi-lobby-demo/out/
+website/build
+mochi-lobby-demo/out/
 .sup*
 *STORE_L*.md
